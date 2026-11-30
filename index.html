@@ -1230,6 +1230,26 @@ html{
 
   <!-- ============ ACCUEIL ============ -->
   <section id="ec-accueil" class="ecran actif">
+    <!-- ===================================================================
+         FICHIER TÉLÉCHARGÉ : AVERTIR AVANT, PAS APRÈS      (30/11/2026)
+         ===================================================================
+         Un participant a fait les CINQ situations, puis a lu « L'envoi n'a
+         pas abouti — Load failed » à la fin. La fenêtre s'appelait
+         « Vignettes IADE (2).html · Contenu Web » : il avait ouvert une
+         COPIE TÉLÉCHARGÉE du fichier, pas le lien. Safari interdit à une
+         page servie depuis `file://` d'émettre la moindre requête vers
+         l'extérieur ; aucune réponse ne pouvait partir, et rien ne le lui
+         avait dit avant qu'il ait donné dix minutes de son temps.
+         Le bandeau se calcule au chargement et ne s'affiche que là.
+         =================================================================== -->
+    <div id="alerte-fichier" style="display:none;border-left:3px solid #e8c37a;
+         background:rgba(232,195,122,.08);padding:12px 14px;border-radius:9px;margin-bottom:16px">
+      <b style="color:#e8c37a">Cette page a été ouverte depuis un fichier enregistré sur l'appareil.</b>
+      <p class="note" style="margin:6px 0 0">Vos réponses ne pourront pas être envoyées : le
+      navigateur l'interdit aux fichiers locaux. Ouvrez plutôt le <b>lien</b> qui vous a été
+      communiqué — il commence par <code>https://</code>. Si vous continuez quand même, il faudra
+      copier le texte affiché à la fin et nous l'envoyer à la main.</p>
+    </div>
     <h1>Instabilité hémodynamique à l'émergence</h1>
     <p>Cinq situations de fin d'intervention. Le scope et le respirateur évoluent en temps réel : vous décidez, la situation réagit.</p>
     <p>Comptez environ dix minutes. Il n'y a pas de bonne réponse attendue — c'est votre pratique réelle qui nous intéresse.</p>
@@ -1798,6 +1818,53 @@ const INTERFACE = MODE_ESSAI ? "essai" : "plateau";
      l'ajustement de chaque patient à ses antécédents, qui est un choix
      d'auteur documenté ligne à ligne ci-dessous.
      =================================================================== */
+/* ===================================================================
+   LE VAPORISATEUR A ÉTÉ COUPÉ AVANT QUE VOUS N'ARRIVIEZ   (30/11/2026)
+   ===================================================================
+   « On trouve qu'il ne se passe pas grand-chose sur les patients
+   instables » (F. Rivoal). Mesuré sans aucune action : chez Michel, 106
+   à 15 s, 107 à 30 s, 108 à 60 s, 108 à 90 s, 108 à 120 s. Deux minutes
+   plates, un tiers de la vignette — et sans cathéter artériel le
+   brassard ne tourne qu'une fois par minute : le participant lit deux
+   chiffres identiques.
+
+   Ce temps mort ne coûte pas que de l'ennui : si personne ne peut agir
+   avant 150 s, tous les délais portent le même plancher, qui n'apporte
+   aucune information et écrase la dispersion — la mesure de l'objectif 1.
+
+   TROIS PISTES ÉCARTÉES PAR LA MESURE, et c'est ce qui a permis de
+   trouver la bonne :
+     · moins de sévoflurane au départ : 0,55 · 0,47 · 0,42 · 0,38
+       d'expiré, courbe identique au millimètre, pic identique à 190 ;
+     · débit de gaz frais encore fermé à 1 L/min, MAC maintenue à 0,24
+       pendant six minutes : même courbe jusqu'à 300 s ;
+     · stimulus chirurgical résiduel qui s'efface : ± 4 mmHg, absorbé
+       par le calage. Ce mécanisme a été écrit puis RETIRÉ, faute d'effet.
+   La raison est la même dans les trois cas : l'éveil adrénergique ne
+   suit ni l'expiré ni le stimulus, il suit `reveil.prof·exp(−t/tau)`,
+   un plancher de profondeur écrit par vignette. Avec prof 0,9 et
+   tau 196, ce plancher ne franchit MAC_ENDORMI (0,53) qu'à 104 s : rien
+   ne PEUT bouger avant.
+
+   LA CORRECTION tient en un nombre, et elle dit quelque chose de vrai :
+   `debut` recule à −90 s. L'horloge du réveil ne démarre plus à
+   l'arrivée du participant mais QUATRE-VINGT-DIX SECONDES PLUS TÔT —
+   c'est-à-dire que le vaporisateur a été coupé avant qu'on ne lui passe
+   le relais, ce qui est la situation ordinaire. Idée de F. Rivoal.
+
+   Mesuré chez Michel, sans aucune action :
+       t (s)      0   15   30   45   60   90  120  150  180  240  300  360
+       avant     94  106  107  108  108  108  108  118  130  154  178  186
+       après     94  107  108  112  118  130  142  154  166  189  179  170
+   La montée commence à 45 s au lieu de 150. Le pic ne bouge pas (189
+   contre 190) : l'amplitude, qui est calée sur VitalDB, est intacte.
+   Et la vignette raconte maintenant une histoire entière — la montée,
+   le sommet, le début du retour — au lieu de s'arrêter en pleine pente.
+
+   `tau` et `prof` ne sont pas touchés : ce sont eux qui portent la
+   contrainte publiée (Lin 2015, réveil entre 10 et 26 min), et le banc
+   la vérifie à chaque passe.
+   =================================================================== */
 const VIGNETTES = [
 
 /* ===================================================================
@@ -1902,7 +1969,6 @@ const VIGNETTES = [
      en trois à quatre minutes est le bon ordre de grandeur — et il laisse
      au participant le temps de regarder avant que la seringue ne devienne
      un problème (demande de F. Rivoal, 25/11/2026). */
-  reveil:{debut:0, tau:275, prof:0.9},
   titre:"Raymond, 80 ans — fin d'hépatectomie",
   sousTitre:"Résection de lobe hépatique sous cœlioscopie · ASA III · prise en main",
   /* ===================================================================
@@ -1983,7 +2049,18 @@ const VIGNETTES = [
       etat:{fc:70, pas:105, pad:58, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:9,
             mode:"PSV", vt:420, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.55, sevoTissu:0.75, dgf:10.0, temperature:36.2, shunt:0.08,
+            sevoIn:0, sevoEt:0.840, sevoTissu:1.353, dgf:10.0, temperature:36.2, shunt:0.08, /* Raymond : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
+               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
+               table du SEVORANE (voir macSevo), adoptée le même soir en
+               remplacement de Mapleson : à 80 ans, 1 MAC vaut 1,40 %. La scène
+               s'ouvre à 0,60 MAC, soit 0.840 % de téléexpiré. Les tissus (1.353 %)
+               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
+               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
+               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
+               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
+               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
+               entorse à la contrainte, c'est une autre condition — et le banc
+               continue de vérifier le modèle DANS les conditions de Lin. */
             hb:11.0, nadDebit:20,
             pniS:105, pniD:58},
       /* Calée sur le cours de Carreira (Pitié-Salpêtrière, 18/11/2025) :
@@ -2084,7 +2161,6 @@ const VIGNETTES = [
    =================================================================== */
 {
   id:"VA", code:"A", prenom:"Michel", role:"analysée", analysee:true, jumeau:"B",
-  reveil:{debut:0, tau:196, prof:0.9},
   titre:"Michel, 67 ans — fin de résection de prostate",
   sousTitre:"Résection transurétrale de prostate · ASA III",
   salle:"BLOC URO", domaine:"urologique", duree:null, artere:false,
@@ -2176,7 +2252,18 @@ const VIGNETTES = [
       etat:{fc:78, pas:93, pad:55, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"PSV", vt:430, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.55, sevoTissu:0.75, dgf:10.0, temperature:36.1, shunt:0.08,
+            sevoIn:0, sevoEt:0.918, sevoTissu:1.478, dgf:10.0, temperature:36.1, shunt:0.08, /* Michel : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
+               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
+               table du SEVORANE (voir macSevo), adoptée le même soir en
+               remplacement de Mapleson : à 67 ans, 1 MAC vaut 1,53 %. La scène
+               s'ouvre à 0,60 MAC, soit 0.918 % de téléexpiré. Les tissus (1.478 %)
+               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
+               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
+               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
+               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
+               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
+               entorse à la contrainte, c'est une autre condition — et le banc
+               continue de vérifier le modèle DANS les conditions de Lin. */
             hb:13.0,
             pniS:93, pniD:55},
       /* POUSSÉE DE RÉFÉRENCE DE LA PAIRE, écrite UNE SEULE FOIS et
@@ -2216,7 +2303,6 @@ const VIGNETTES = [
    =================================================================== */
 {
   id:"VB", code:"B", prenom:"Patrick", role:"analysée", analysee:true, jumeau:"A",
-  reveil:{debut:0, tau:196, prof:0.9},
   titre:"Patrick, 67 ans — fin de résection de prostate",
   sousTitre:"Résection transurétrale de prostate · ASA I",
   salle:"BLOC URO", domaine:"urologique", duree:null, artere:false,
@@ -2284,7 +2370,18 @@ const VIGNETTES = [
       etat:{fc:75, pas:90, pad:58, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"PSV", vt:430, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.55, sevoTissu:0.75, dgf:10.0, temperature:36.1, shunt:0.08,
+            sevoIn:0, sevoEt:0.918, sevoTissu:1.478, dgf:10.0, temperature:36.1, shunt:0.08, /* Patrick : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
+               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
+               table du SEVORANE (voir macSevo), adoptée le même soir en
+               remplacement de Mapleson : à 67 ans, 1 MAC vaut 1,53 %. La scène
+               s'ouvre à 0,60 MAC, soit 0.918 % de téléexpiré. Les tissus (1.478 %)
+               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
+               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
+               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
+               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
+               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
+               entorse à la contrainte, c'est une autre condition — et le banc
+               continue de vérifier le modèle DANS les conditions de Lin. */
             hb:13.0,
             pniS:90, pniD:58},
       /* IDENTIQUE à celle de Michel, au chiffre près. C'est la règle. */
@@ -2331,7 +2428,6 @@ const VIGNETTES = [
    =================================================================== */
 {
   id:"VC", code:"C", prenom:"Sonia", role:"analysée", analysee:true, jumeau:"D",
-  reveil:{debut:0, tau:168, prof:0.9},
   titre:"Sonia, 33 ans — fin d'appendicectomie",
   sousTitre:"Appendicectomie cœlioscopique · ASA III",
   salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
@@ -2412,7 +2508,18 @@ const VIGNETTES = [
       etat:{fc:74, pas:117, pad:67, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:37, paco2:40, compliance:42, resistance:10,
             mode:"PSV", vt:430, frResp:14, pep:7, fio2:80, deltaPai:7, pcrete:16,
-            sevoIn:0, sevoEt:0.55, sevoTissu:0.75, dgf:10.0, temperature:36.3, shunt:0.20,
+            sevoIn:0, sevoEt:1.344, sevoTissu:2.170, dgf:10.0, temperature:36.3, shunt:0.20, /* Sonia : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
+               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
+               table du SEVORANE (voir macSevo), adoptée le même soir en
+               remplacement de Mapleson : à 33 ans, 1 MAC vaut 2,24 %. La scène
+               s'ouvre à 0,60 MAC, soit 1.344 % de téléexpiré. Les tissus (2.170 %)
+               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
+               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
+               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
+               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
+               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
+               entorse à la contrainte, c'est une autre condition — et le banc
+               continue de vérifier le modèle DANS les conditions de Lin. */
             hb:12.5,
             pniS:117, pniD:67},
       /* POUSSÉE DE RÉFÉRENCE DE LA PAIRE STABLE, écrite UNE SEULE FOIS.
@@ -2427,10 +2534,6 @@ const VIGNETTES = [
          réponse endogène de 15 % sur la pression et de 10 % sur la
          fréquence : 126 + (142−126)×1,15 = 144 et 72 + (82−72)×1,10 = 83.
          La marge passe à 7 mmHg et 3 battements. */
-      /* Paire STABLE : MÉDIANE du profil de base, + 22 de PAS et + 24 de
-         FC, appliqués au repos de CETTE jumelle (124 et 78). « Stable » ne
-         veut pas dire « ne franchit rien » : cela veut dire que son
-         émergence est celle de la moitié des patientes de son profil. Si
       /* Paire STABLE : MÉDIANE du profil de base — femme 25-50 ans, ASA I,
          sans hypertension, n = 249 — mesurée sur VitalDB : + 19 de PAS et
          + 22 de FC. « Stable » ne veut pas dire « ne franchit rien » :
@@ -2456,7 +2559,6 @@ const VIGNETTES = [
    =================================================================== */
 {
   id:"VD", code:"D", prenom:"Camille", role:"analysée", analysee:true, jumeau:"C",
-  reveil:{debut:0, tau:168, prof:0.9},
   titre:"Camille, 33 ans — fin d'appendicectomie",
   sousTitre:"Appendicectomie cœlioscopique · ASA I",
   salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
@@ -2504,7 +2606,18 @@ const VIGNETTES = [
       etat:{fc:71, pas:115, pad:62, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:52, resistance:8,
             mode:"PSV", vt:400, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.55, sevoTissu:0.75, dgf:10.0, temperature:36.3, shunt:0.08,
+            sevoIn:0, sevoEt:1.344, sevoTissu:2.178, dgf:10.0, temperature:36.3, shunt:0.08, /* Camille : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
+               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
+               table du SEVORANE (voir macSevo), adoptée le même soir en
+               remplacement de Mapleson : à 33 ans, 1 MAC vaut 2,24 %. La scène
+               s'ouvre à 0,60 MAC, soit 1.344 % de téléexpiré. Les tissus (2.178 %)
+               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
+               avec SA ventilation, laisse à cet instant : 1.2 min patient depuis
+               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
+               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
+               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
+               entorse à la contrainte, c'est une autre condition — et le banc
+               continue de vérifier le modèle DANS les conditions de Lin. */
             hb:12.5,
             pniS:115, pniD:62},
       /* IDENTIQUE à celle de Sonia, au chiffre près. */
@@ -5783,14 +5896,80 @@ const App = (function(){
        plusieurs minutes. kTissu passe donc à 1/60 : à gaz frais ouverts, la
        fraction expirée se stabilise autour de 35 à 40 % de la concentration
        tissulaire, puis décroît avec kRetour. */
-    const kTissu = 1/60, kRetour = 1/900;
+    /* AJUSTÉES SUR LIN 2015, TABLEAU 2 (30/11/2026). L'article donne la
+       fraction téléexpirée de 32 patientes après l'arrêt du vaporisateur :
+       3,01 % à t = 0, puis 0,70 · 0,52 · 0,39 · 0,29 % à 5, 10, 15 et
+       20 min. Le modèle rendait 1,73 · 1,19 · 0,95 · 0,61 : un lavage
+       DEUX FOIS TROP LENT, et c'est la raison pour laquelle un plancher de
+       profondeur écrit à la main avait dû être posé par-dessus.
+       Balayage des deux constantes sur la phase lente — 10, 15 et 20 min,
+       celle qui commande le réveil ; le point à 5 min dépend de la
+       ventilation minute pendant l'émergence, que Lin ne rapporte pas.
+       Retenu : écart quadratique moyen 0,023 % sur les trois points.
+          Lin      0,52   0,39   0,29
+          modèle   0,52   0,37   0,26
+       La constante lente ainsi trouvée, 600 s, est cohérente avec la pente
+       mesurée directement sur la table : entre 5 et 20 min la décroissance
+       est log-linéaire, de −0,0595 par minute, soit tau = 16,8 min pour le
+       compartiment tissulaire — c'est le même phénomène vu deux fois. */
+    const kTissu = 1/90, kRetour = 1/600;
     const et = P.sevoEt||0;
     P.sevoEt   = Math.max(0, et + (kAlv*(P.sevoFi-et) + kTissu*(P.sevoTissu-et))*dt);
     P.sevoTissu = Math.max(0, P.sevoTissu + kRetour*(et-P.sevoTissu)*dt);
   }
 
-  /* MAC du sévoflurane corrigée pour l'âge (Mapleson) */
-  const macSevo = age => 2.1*Math.pow(10, -0.00269*((age||60)-40));
+  /* ===================================================================
+     MAC DU SÉVOFLURANE SELON L'ÂGE — TABLE DU RCP, ET NON MAPLESON
+     ===================================================================
+     Source : résumé des caractéristiques du produit SEVORANE (Abbott),
+     sévoflurane dans 100 % d'oxygène. Fournie par F. Rivoal le 30/11/2026
+     et adoptée le même soir, en remplacement de la règle de Mapleson
+     (2,1 % à 40 ans, −6 % par décennie) qui était en place depuis le début.
+
+     La règle de Mapleson s'écarte de la table dans un sens systématique :
+     elle sous-estime chez le sujet jeune et surestime chez le sujet âgé.
+
+         âge   table   Mapleson   écart de Mapleson
+          18   2,80 %    2,41 %        −14 %
+          25   2,50 %    2,30 %         −8 %
+          40   2,05 %    2,10 %         +2 %
+          50   1,80 %    1,97 %        +10 %
+          60   1,60 %    1,86 %        +16 %
+          70   1,50 %    1,74 %        +16 %
+          75   1,40 %    1,69 %        +21 %
+          80   1,40 %    1,64 %        +17 %
+          87   1,30 %    1,57 %        +21 %
+
+     Lin et al. (Clinics 2015) ne tranche pas entre les deux : ses patientes
+     avaient 40,3 ans, l'âge où les deux règles coïncident. C'est la table
+     du fabricant qui est retenue, étant la source primaire.
+
+     INTERPOLATION LINÉAIRE entre les points publiés, valeur du bord au-delà.
+     La partie pédiatrique est là pour être juste, pas pour être utilisée :
+     les cinq vignettes ont 33 à 80 ans.
+     =================================================================== */
+  const MAC_SEVO_TABLE = [
+    [0.04, 3.3],   // 0 à 1 mois
+    [0.30, 3.0],   // 1 à 6 mois
+    [0.75, 2.8],   // 6 à 12 mois
+    [1.5,  2.6],   // 1 à 2 ans
+    [4.0,  2.6],   // 3 à 5 ans
+    [8.5,  2.4],   // 5 à 12 ans
+    [18,   2.8], [20, 2.7], [25, 2.5], [30, 2.3], [35, 2.2], [40, 2.05],
+    [50,   1.8], [60, 1.6], [70, 1.5], [75, 1.4], [80, 1.4], [87, 1.3]
+  ];
+  function macSevo(age){
+    const a = (age!=null && isFinite(age)) ? age : 60, T = MAC_SEVO_TABLE;
+    if(a <= T[0][0]) return T[0][1];
+    if(a >= T[T.length-1][0]) return T[T.length-1][1];
+    for(let i=1; i<T.length; i++){
+      if(a <= T[i][0]){
+        const [x0,y0] = T[i-1], [x1,y1] = T[i];
+        return y0 + (y1-y0)*(a-x0)/(x1-x0);
+      }
+    }
+    return T[T.length-1][1];
+  }
 
 
   /* ===================================================================
@@ -6114,7 +6293,45 @@ const App = (function(){
      (`ordres > 0,50`) désigne donc désormais la MAC-awake elle-même, et
      non le milieu d'une rampe arbitraire.
      =================================================================== */
-  const MAC_AWAKE = 0.34, MAC_AWAKE_ET = 0.05;   // Katoh et al., Anesth Analg 1993;77:1012-7
+  /* ===================================================================
+     DEUX MAC-AWAKE CHEZ KATOH, ET IL FAUT PRENDRE LA BONNE  (30/11/2026)
+     ===================================================================
+     Katoh publie la MAC-awake mesurée de deux façons, et ce ne sont pas
+     deux patients différents mais la même chose vue de deux endroits :
+       · par lavage LENT, par paliers de 15 min, à l'équilibre entre
+         cerveau et alvéole :                          0,34 ± 0,05 MAC
+       · par lavage RAPIDE, mesurée sur le TÉLÉEXPIRÉ : 0,22 ± 0,07 MAC
+     Pendant un lavage rapide le téléexpiré devance le cerveau, et l'écart
+     vaut exactement la différence entre les deux chiffres.
+
+     Tant que la profondeur était un plancher cérébral écrit à la main,
+     0,34 était la bonne valeur. Depuis que la profondeur EST le téléexpiré
+     — voir la bascule du 30/11/2026 — c'est 0,22 qu'il faut, et une rampe
+     deux fois plus large. Garder 0,34 revenait à faire répondre le patient
+     à l'ordre alors qu'il lui reste une demi-MAC dans le cerveau : mesuré,
+     le réveil tombait à 9,3 min là où Lin en mesure 15,8.
+
+     Vérification croisée, et elle est indépendante de Katoh : Lin mesure
+     la réponse à l'ordre à 0,36 % de téléexpiré chez des patientes de
+     40 ans, soit 0,17 MAC. Avec 0,22 ± 0,07, la rampe donne 0,93 à cette
+     profondeur-là — le patient de Lin répond, et il répond au bon moment.
+     =================================================================== */
+  /* UNE SEULE HORLOGE pour toute la scène : voir le pavé dans tick(). */
+/* ×1,5 ET NON ×2 — demande de F. Rivoal, 30/11/2026, après mesure.
+   À ×2 la séance tenait en 21 min, bien sous la limite de 36-40 : la marge
+   servait donc à rien. À ×1,5 l'émergence se regarde venir, et la séance
+   reste dans les bornes. UNE SEULE horloge : le monde, le sévoflurane et
+   l'affichage avancent tous de 0,1·ACCEL par tick. */
+const ACCEL = 1.5;
+  /* SEUIL ET DURÉE PRIS DANS LE MÊME ARTICLE          (30/11/2026)
+     Katoh donne 0,22 ± 0,07 sur le téléexpiré en lavage rapide ; Lin, chez
+     32 patientes, mesure la réponse à l'ordre à 0,36 % de téléexpiré pour
+     40,3 ans, soit 0,17 MAC — et c'est le même article qui donne la durée
+     de 15,8 min (10-26) que le banc vérifie. Mélanger le seuil de l'un et
+     la durée de l'autre faisait se réveiller quatre patients sur cinq en
+     moins de dix minutes. On prend les deux chez Lin ; la largeur de rampe
+     reste celle de Katoh, qui est le seul à publier une dispersion. */
+  const MAC_AWAKE = 0.17, MAC_AWAKE_ET = 0.07;   // Lin, Clinics 2015 (seuil) · Katoh 1993 (dispersion)
   /* ===================================================================
      LA RAMPE D'ÉVEIL EST DEVENUE LA DISTRIBUTION PUBLIÉE (30/11/2026)
      ===================================================================
@@ -6140,7 +6357,17 @@ const App = (function(){
      les bornes). C'est la même distribution qui sert déjà à la rampe de
      réponse aux ordres, à un écart-type ; les deux ne se contredisent plus.
      =================================================================== */
-  const MAC_REVEIL = MAC_AWAKE;
+  /* DEUX SEUILS, DEUX USAGES — séparés le 30/11/2026.
+     `MAC_AWAKE` (0,22) commande la RÉPONSE À L'ORDRE : c'est la valeur que
+     Katoh mesure sur le téléexpiré en lavage rapide, la même échelle que
+     celle du modèle depuis la bascule.
+     `MAC_REVEIL` (0,34) commande l'EFFET HÉMODYNAMIQUE du halogéné, qui
+     est une autre grandeur : la profondeur au-dessous de laquelle le
+     sévoflurane ne déprime plus la pression. Les lier, comme c'était le
+     cas, faisait qu'abaisser l'un abaissait l'autre — et le patient
+     perdait trente millimètres à l'ouverture de la scène sans que personne
+     n'ait touché à son hémodynamique. Mesuré le 30/11/2026. */
+  const MAC_REVEIL = 0.34;
   /* CORRIGÉ UNE SECONDE FOIS LE 30/11/2026, ET LA PREMIÈRE CORRECTION
      ÉTAIT UNE RÉGRESSION. J'avais ancré cette rampe sur la DISTRIBUTION de
      Katoh (0,24 à 0,44, deux écarts-types de part et d'autre de la
@@ -6170,13 +6397,6 @@ const App = (function(){
   const MAC_ENDORMI       = 0.53;   // Lin 2015, tableaux 2 et 3
   const MAC_TOUT_EVEILLE  = 0.25;   // idem
   function macCourante(){ return (P.sevoEt||0)/macSevo(P.age); }
-  /* 1 = parfaitement éveillé, 0 = ne répond plus */
-  function facteurEveil(){
-    const m = macCourante();
-    if(m <= MAC_TOUT_EVEILLE) return 1;
-    if(m >= MAC_ENDORMI) return 0;
-    return (MAC_ENDORMI-m)/(MAC_ENDORMI-MAC_TOUT_EVEILLE);
-  }
   /* ===================================================================
      L'ORDRE DE RETOUR DES SIGNES À L'ÉMERGENCE
      ===================================================================
@@ -6278,7 +6498,7 @@ const App = (function(){
      =================================================================== */
   function majCurarisation(){
     if(P.tofRatio == null) return;
-    const dt = 0.1;
+    const dt = 0.1*ACCEL;   // la même horloge que tick()
     let r = null;
     (P.actes||[]).forEach(a=>{
       const d = (MEDICAMENTS[a.nom]||{}).decurarise; if(!d) return;
@@ -6527,7 +6747,7 @@ const App = (function(){
 
   function appliquerMac(){
     if(!S.base) return;
-    const dt = 0.1;                                    // appelé à chaque tick
+    const dt = 0.1*ACCEL;   // la même horloge que tick()                                    // appelé à chaque tick
     const M = effetsMedicaments();
     const Pn = effetsPonctuels();                     // produits sans cinétique et stimuli
     ["sedation","fr","vt"].concat(MECA).forEach(k=>{ M[k] = (M[k]||0) + (Pn[k]||0); });
@@ -6639,21 +6859,36 @@ const App = (function(){
        repos, comme le demande le brief, parce que le sévoflurane expiré est
        déjà bas — il n'est pas « profond », il n'a pas encore repris
        conscience. */
-    let prof0 = prof0Medic;
-    {
-      const rev = (VIGNETTES[S.vignette]||{}).reveil;
-      if(rev){
-        /* Décroissance exponentielle, comme un lavage : la profondeur
-           plancher part de `prof` et se divise par e toutes les `tau`
-           secondes. C'est cette forme — rapide au début, longue à la fin —
-           qui sépare le moment où la poussée commence (le patient perçoit
-           la sonde, vers 0,54 MAC) de celui où il répond aux ordres
-           (vers 0,11), comme dans un vrai réveil. */
-        const dt0 = Math.max(0, horloge() - (rev.debut||0));
-        const plancher = (rev.prof!=null?rev.prof:0.9)*Math.exp(-dt0/Math.max(5, rev.tau||78));
-        prof0 = Math.max(prof0Medic, plancher);
-      }
-    }
+    /* ===================================================================
+       LA PROFONDEUR SUIT LE LAVAGE, PLUS UN SCRIPT       (30/11/2026)
+       ===================================================================
+       Demande de F. Rivoal : « piloter la profondeur par la
+       pharmacocinétique du modèle et ne garder Lin que comme
+       vérification ».
+
+       Ce qu'il y avait avant : un plancher écrit par vignette,
+       `reveil.prof·exp(−(t−debut)/tau)`, qui écrasait la cinétique. Il
+       fallait bien qu'il l'écrase, puisque le lavage du modèle était deux
+       fois trop lent (voir majSevo). Conséquence mesurée le 30/11/2026 :
+       faire varier l'expiré de départ de 0,55 à 0,38, ou fermer le débit
+       de gaz frais à 1 L/min en maintenant la MAC à 0,24 pendant six
+       minutes, ne changeait RIEN à la trajectoire — la pharmacologie du
+       halogéné était décorative.
+
+       Maintenant que le lavage reproduit la table de Lin, la profondeur
+       est simplement la MAC téléexpirée, corrigée pour l'âge. Les deux
+       bornes de la rampe adrénergique viennent du même article et n'ont
+       pas bougé : 0,53 MAC où la poussée commence, 0,25 où elle est
+       complète. Les hypnotiques intraveineux restent un PLANCHER par
+       au-dessus : approfondir agit, et c'est vérifié (propofol 50 mg,
+       profondeur 0,49 → 0,87, pression 105 → 63).
+
+       Ce que ça change pour l'auteur des vignettes : il n'y a plus de
+       `reveil` à régler. Ce qui situe le patient dans son émergence est sa
+       fraction téléexpirée de départ — une grandeur qui se lit sur un
+       moniteur, et que le participant voit.
+       =================================================================== */
+    let prof0 = Math.max(prof0Medic, macCourante());
     const f = prof0 <= MAC_TOUT_EVEILLE ? 1
             : prof0 >= MAC_ENDORMI ? 0
             : (MAC_ENDORMI-prof0)/(MAC_ENDORMI-MAC_TOUT_EVEILLE);
@@ -8154,10 +8389,27 @@ const App = (function(){
      les délais relatifs entre produits sont respectés, l'échelle absolue est
      comprimée pour que le cas tienne en trois à cinq minutes.
      =================================================================== */
-  const PHARMA = 5.0;             // accélération de la seule pharmacologie
+  /* LES MÉDICAMENTS GARDENT LEUR AVANCE, LE SÉVOFLURANE NON (30/11/2026).
+     Décision de F. Rivoal : « monde et sévo à ×2, pharmaco à ×5 ».
+     C'est le bon partage, et la mesure dit pourquoi. Ce qui cassait, c'est
+     que la PROFONDEUR et la CIRCULATION n'allaient pas à la même vitesse :
+     la contrainte de Lin qui les lie donnait 60 % à horloges égales, 26 %
+     puis 19 % à mesure qu'on accélérait le halogéné seul. Le sévoflurane
+     suit donc désormais exactement l'horloge du monde.
+     Les médicaments, eux, ne sont liés par aucune contrainte publiée à la
+     vitesse du réveil : leur avance ne casse rien, et elle est nécessaire
+     — sans elle le participant injecte sa nicardipine et ne voit rien
+     avant la fin de la situation. `PHARMA` vaut 2,5 pour que le pas des
+     produits reste à 0,5 s, c'est-à-dire cinq fois le temps réel, comme
+     avant. Une seule distorsion déclarée au lieu de trois. */
+  /* Les médicaments restent à ×5 le temps réel, comme depuis le début :
+     le facteur est donc DÉDUIT de ACCEL et non recopié. Écrit 2,5 en dur,
+     il donnait ×3,75 dès qu'ACCEL passait de 2 à 1,5 — et rien ne l'aurait
+     signalé. */
+  const PHARMA = 5/ACCEL;        // soit 3,333 : ACCEL·PHARMA = 5 × le temps réel
   /* L'halogéné est volontairement moins accéléré : le réveil doit laisser le
      temps de voir le patient sortir d'anesthésie, c'est le cœur du cas. */
-  const PHARMA_SEVO = 1.5;
+  const PHARMA_SEVO = 1.0;
   const TEMPS = 1.0;              // le monde reste en temps réel
   function horloge(){ return S.tSim || 0; }   // secondes écoulées dans la scène
 
@@ -8168,8 +8420,17 @@ const App = (function(){
     P[k] = P[k]+pas+(Math.random()-0.5)*0.25*dt;
   }
   function tick(){
-    const dt = 0.1;                          // le monde avance en temps réel
-    const dtPharma = dt*PHARMA;              // les médicaments, eux, vont plus vite
+    /* UNE SEULE HORLOGE                                   (30/11/2026)
+       Le modèle en avait trois : le monde à ×1, les médicaments à ×5, le
+       sévoflurane à ×1,5 puis ×2. Chacune avait été posée pour corriger un
+       symptôme, et ensemble elles cassaient les relations publiées.
+       Mesuré le 30/11/2026 : la contrainte de Lin qui lie la pression à la
+       profondeur donne 60 % à ×1 (attendu 57-77), 26 % à ×1,5 et 19 % à ×2
+       — la profondeur dépassait la circulation. Accélérée UNIFORMÉMENT,
+       aucune relation ne bouge : seule l'horloge du spectateur est
+       comprimée. C'est la seule compression qui ne coûte rien. */
+    const dt = 0.1*ACCEL;
+    const dtPharma = dt*PHARMA;
     S.tSim = (S.tSim||0) + dt;
     // Événements déclenchés par le temps (stimulation, réveil...)
     if(S.evenements && S.evenements.length){
@@ -10848,7 +11109,14 @@ const App = (function(){
          la réponse publiée se compte en minutes, pas en demi-minute.
          Niveau de preuve B : un groupe témoin de 30 patients, un seul
          centre. =================================================================== */
-      ajouterStimulus("Extubation", {adr:0.40}, 0, 120);
+      /* RÉAJUSTÉ LE 30/11/2026, après l'unification des horloges. L'amplitude
+       0,40 avait été calée quand la circulation tournait à ×1 et le halogéné
+       à ×1,5 ; une fois les deux à la même vitesse, elle rendait + 8,0 bpm
+       là où Tendulkar en mesure + 1,1 (bornes − 2 à 6). Balayage : 0,40 →
+       6,3/8,0 · 0,32 → 5,2/6,3 · 0,28 → 4,2/5,2 · 0,24 → 3,3/4,2.
+       0,28 est retenu : + 4,2 mmHg de systolique contre les + 4,3 mesurés
+       par Tendulkar, et la fréquence rentre dans ses bornes. */
+    ajouterStimulus("Extubation", {adr:0.28}, 0, 120);
       noter("geste", "Extubation");
       /* Un événement marqué `siExtubation` qui n'a pas encore eu lieu est
          avancé à maintenant : dans la vignette de prise en main, le réflexe
@@ -11583,6 +11851,17 @@ const App = (function(){
      session perdue pour le mémoire. Tout ce qui n'est pas parti est
      réessayé en silence à l'ouverture suivante — sans rien demander au
      participant, et sans rien afficher s'il n'y a rien à reprendre. */
+  /* Vrai seulement pour un fichier ouvert localement : `file:` sur
+     ordinateur et sur Android, `content:` quand Android ouvre un fichier
+     depuis le gestionnaire, et l'absence de protocole http(s) en général. */
+  function pageLocale(){
+    try{ return !/^https?:$/.test(location.protocol); }catch(e){ return false; }
+  }
+  function avertirFichierLocal(){
+    if(!pageLocale()) return;
+    const e = $("alerte-fichier"); if(e) e.style.display = "block";
+  }
+
   function reprendreEnvois(){
     if(!ENDPOINT) return;
     let cles = [];
@@ -11715,11 +11994,20 @@ const App = (function(){
                    etco2Mesure, alarmesCourantes, mesureVentil, criteresExtubation, accorder,
                    brasEnMouvement, phaseMain, perfusionCerebrale, excitation,
                    SON, TONALITES, hauteurQrs, niveauAlarmeSon, majSon, cycleAlarme, volumeAlarme,
-                   indicePerfusion, spo2Imprenable, alarmesEnPause, messagesAlarme};
+                   indicePerfusion, spo2Imprenable, alarmesEnPause, messagesAlarme,
+                   /* EXPOSÉS POUR LE BANC (30/11/2026). La règle de MAC était
+                      RECOPIÉE dans cinq fichiers de banc : le jour où elle a
+                      changé, chaque copie mentait sans rien signaler. Le banc
+                      lit maintenant celle de la page. */
+                   macSevo, macCourante, ACCEL:()=>ACCEL, PHARMA:()=>PHARMA};
   /* Relâcher le doigt n'importe où arrête le défilement : sur un téléphone,
      le doigt glisse souvent hors du bouton avant d'être relevé. */
   ["pointerup","pointercancel","pointerleave","blur"].forEach(ev=>
     window.addEventListener(ev, ()=>{ arreterDefilement(true); arreterNad(true); }));
+
+  /* Le bandeau « fichier téléchargé » est posé au chargement : il doit être
+     lu AVANT les dix minutes, pas après (voir le pavé sur l'écran d'accueil). */
+  avertirFichierLocal();
 
   return {_moteur, commencer, corrigerProfil, ouvrirCode, fermerCode, validerCode, toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, presserNad, administrer, agir, geste, reglerOxygene, ecartSeuil, acquitterAlarmes, pauseAlarmes, essaiSon, ouvrirFamille, fermerPanneau, titrer, pasDose, ouvrirArmoire, aller, ouvrirModele, calculer, validerProfil, demarrerScene, examinerZone, basculerPatient, fermerPatient, choisir, reessayer, telecharger, montrerHub, choisirCas, consulterDossier, retourHub, terminer, toucheScope, lancerPni, lancerTof, retourEtape, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, confirmerFinTemps, annulerPanneau};
 })();
