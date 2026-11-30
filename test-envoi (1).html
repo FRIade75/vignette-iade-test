@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test du point de réception — vignettes IADE</title>
+<style>
+ :root{color-scheme:dark}
+ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#10131a;color:#e6ecf5;
+      margin:0;padding:22px;line-height:1.5;font-size:15px}
+ .boite{max-width:640px;margin:0 auto}
+ h1{font-size:1.25rem;margin:0 0 4px}
+ p.note{color:#9fb0c6;font-size:.88rem;margin:6px 0 18px}
+ label{display:block;font-size:.84rem;color:#9fb0c6;margin:14px 0 5px}
+ input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:9px;border:1px solid #2b3647;
+       background:#171c26;color:#e6ecf5;font-size:15px;font-family:inherit}
+ button{margin-top:16px;margin-right:8px;padding:11px 18px;border-radius:9px;border:0;
+        background:#3b6fb5;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+ button.sec{background:#2b3647}
+ pre{white-space:pre-wrap;word-break:break-word;background:#0b0e14;border:1px solid #2b3647;
+     border-radius:9px;padding:12px;font-size:12.5px;margin-top:16px;min-height:48px}
+ .ok{color:#7fd69a} .ko{color:#f0836f} .att{color:#e8c37a}
+ .verdict{font-weight:700;font-size:1rem;margin-top:16px}
+ .avert{border-left:3px solid #e8c37a;padding:8px 12px;margin-top:20px;color:#cbb88e;font-size:.84rem}
+</style>
+</head>
+<body>
+<div class="boite">
+<h1>Test du point de réception</h1>
+<p class="note">Cette page ne sert qu'à vérifier la chaîne d'envoi, en une seconde au lieu de rejouer
+cinq situations. Elle envoie UNE ligne reconnaissable, puis affiche telle quelle la réponse du serveur.</p>
+
+<label for="url">Adresse du point de réception (celle qui finit par /exec)</label>
+<input id="url" value="https://script.google.com/macros/s/AKfycbwzjs0-EHt-wDIruM7Erut1Md4lggkBJiRn6ytjfGkrzY8m_tRkqjNovYYIGzgRpuIZ/exec">
+
+<label for="secret">Phrase secrète — LA MÊME que la constante SECRET du script</label>
+<input id="secret" value="à-remplacer">
+
+<button onclick="verifier()">1 · Le déploiement répond-il ?</button>
+<button class="sec" onclick="envoyer()">2 · Envoyer une ligne d'essai</button>
+
+<div class="verdict" id="verdict"></div>
+<pre id="sortie">En attente.</pre>
+
+<div class="avert">L'essai écrit une vraie ligne dans la feuille, avec le participant
+<b>TEST-CHAINE</b> et la vignette <b>TEST</b>. Supprime-la avant le recueil — ou laisse-la : le contrôle
+« lignes rattachées à un participant listé » du classeur la repérera de toute façon.</div>
+</div>
+
+<script>
+const $ = i => document.getElementById(i);
+function dire(classe, verdict, texte){
+  $("verdict").className = "verdict " + classe;
+  $("verdict").textContent = verdict;
+  $("sortie").textContent = texte;
+}
+
+/* 1. SIMPLE GET. Dit si le déploiement vit, et SURTOUT quelle version est
+      servie : l'ancien script répond sans le champ `colonnes`, le nouveau
+      avec `colonnes: 43`. Redéployer sans créer une nouvelle version laisse
+      l'ancien code en place, silencieusement — c'est ce que ce bouton
+      attrape. */
+function verifier(){
+  dire("att", "…", "Requête en cours.");
+  fetch($("url").value.trim(), {method:"GET"})
+    .then(r => r.text().then(t => {
+      let d=null; try{ d = JSON.parse(t); }catch(e){}
+      if(!d){ dire("ko", "Réponse illisible",
+        "Statut HTTP " + r.status + "\n\n" + t.slice(0,600) +
+        "\n\nUne page HTML au lieu d'un JSON veut presque toujours dire que le déploiement n'est pas " +
+        "accessible à « tout le monde » : Déployer ▸ Gérer les déploiements ▸ crayon ▸ Qui a accès."); return; }
+      const v = (d.colonnes === 45)
+        ? "Script du 30/11/2026 — 45 colonnes. C'est le bon."
+        : "ATTENTION : c'est l'ANCIEN script. Il perd sept colonnes, dont le seuil haut de systolique. " +
+          "Redéploie en choisissant Version : nouvelle.";
+      dire(d.colonnes === 45 ? "ok" : "ko", "Le déploiement répond.",
+           v + "\n\nStatut HTTP " + r.status + "\n" + JSON.stringify(d, null, 1));
+    }))
+    .catch(e => dire("ko", "La requête n'est pas partie",
+      (e && e.message ? e.message : "erreur inconnue") +
+      "\n\nLa requête n'a pas quitté la page. C'est l'hébergement qui l'interdit, pas Google : " +
+      "une page d'artefact Claude bloque toute requête sortante. Sers cette page depuis GitHub Pages, " +
+      "Netlify ou l'espace web de l'université."));
+}
+
+/* 2. UN VRAI ENVOI, dans le format exact de l'application. */
+function envoyer(){
+  dire("att", "…", "Envoi en cours.");
+  const now = new Date().toISOString();
+  const corps = {
+    secret: $("secret").value,
+    session: "test-" + Date.now().toString(36),
+    participant: "TEST-CHAINE",
+    interface: "test-envoi",
+    date: now,
+    profil: {experience:"essai", viscerale:"essai", urologique:"essai"},
+    horodatage: {TEST:{debut:now, fin:now}},
+    journal: [{
+      vignette:"TEST", code:"TEST", participant:"TEST-CHAINE",
+      consult_pas:130, consult_pad:75, consult_fc:72,
+      bloc_pas:139, bloc_pad:85, bloc_fc:74,
+      debut_iso: now, fuseau_min: new Date().getTimezoneOffset(),
+      seuil_pas_haut:170, seuil_pas_haut_pct:30,
+      seuil_pam_bas:65,  seuil_pam_bas_pct:-15,
+      seuil_fc_haut:110, seuil_fc_haut_pct:40,
+      seuil_fc_bas:50,   seuil_fc_bas_pct:-25,
+      sequence:0, rang:0, etape:"test", categorie:"geste", nature:"intervention", cible:"voie_aerienne",
+      action:"Ligne d'essai de la chaîne d'envoi", delai_s:0,
+      fc:72, pas:130, pad:75, pam:93, spo2:99, fr:12,
+      pni_s:130, pni_d:75, pni_age_s:0
+    }]
+  };
+  fetch($("url").value.trim(), {
+    method:"POST", mode:"cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(corps)
+  })
+  .then(r => r.text().then(t => {
+    let d=null; try{ d = JSON.parse(t); }catch(e){}
+    if(d && d.ok === true){
+      dire("ok", "La ligne est écrite dans la feuille.",
+        JSON.stringify(d, null, 1) +
+        "\n\nLa chaîne entière fonctionne depuis cet hébergement : l'application y enverra ses données." +
+        (d.colonnes === 45 ? "" :
+         "\n\nMAIS le script est l'ANCIEN (colonnes ≠ 45) : il perd sept colonnes. Redéploie."));
+      return;
+    }
+    if(d && d.erreur === "secret"){
+      dire("ko", "Le secret ne correspond pas.",
+        JSON.stringify(d, null, 1) +
+        "\n\nLe champ ci-dessus et la constante SECRET du script doivent être identiques, caractère pour " +
+        "caractère — accents compris. C'est la panne la plus fréquente, et la plus silencieuse : le " +
+        "serveur répond, donc rien ne semble cassé, mais aucune ligne n'est écrite.");
+      return;
+    }
+    if(d){ dire("ko", "Le serveur a refusé.", JSON.stringify(d, null, 1)); return; }
+    dire("ko", "Réponse illisible",
+      "Statut HTTP " + r.status + "\n\n" + t.slice(0,600) +
+      "\n\nUne page HTML au lieu d'un JSON : le déploiement n'est probablement pas accessible à " +
+      "« tout le monde ».");
+  }))
+  .catch(e => dire("ko", "La requête n'est pas partie",
+    (e && e.message ? e.message : "erreur inconnue") +
+    "\n\nElle n'a pas quitté la page : c'est l'hébergement qui l'interdit. Sers cette page depuis " +
+    "GitHub Pages, Netlify ou l'espace web de l'université, pas depuis un artefact Claude."));
+}
+</script>
+</body>
+</html>
