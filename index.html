@@ -2046,23 +2046,44 @@ const VIGNETTES = [
          avec ce déficit et ce débit, mesurées le 29/11/2026 : la scène
          s'ouvre là où le modèle s'assied, au lieu de s'ouvrir plus haut puis
          de chuter en deux minutes sans que personne n'ait rien fait. */
-      etat:{fc:70, pas:105, pad:58, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:65, pas:73, pad:40, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:9,
             mode:"PSV", vt:420, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.840, sevoTissu:1.353, dgf:10.0, temperature:36.2, shunt:0.08, /* Raymond : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
-               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
-               table du SEVORANE (voir macSevo), adoptée le même soir en
-               remplacement de Mapleson : à 80 ans, 1 MAC vaut 1,40 %. La scène
-               s'ouvre à 0,60 MAC, soit 0.840 % de téléexpiré. Les tissus (1.353 %)
-               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
-               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
-               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
-               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
-               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
-               entorse à la contrainte, c'est une autre condition — et le banc
-               continue de vérifier le modèle DANS les conditions de Lin. */
-            hb:11.0, nadDebit:20,
-            pniS:105, pniD:58},
+            sevoIn:0, sevoEt:0.839, sevoTissu:1.346, dgf:10.0, temperature:36.2, shunt:0.08, /* Raymond : CALCULÉ, non posé. L'état d'ouverture est celui que le
+               modèle donne, pas celui que les auteurs voudraient voir.
+
+               MONTAGE (banc/etats-ouverture.js) : entretien à 1 MAC pour SON
+               âge selon la table du SEVORANE, les deux compartiments saturés —
+               la saturation de quatre heures est acquise par construction —,
+               puis on coupe le vaporisateur, et la seringue de noradrénaline
+               avec quand il y en avait une ; on relève tout à l'instant où le
+               téléexpiré franchit 0,60 MAC. Il s'est alors écoulé 1,99 min
+               patient depuis la coupure, à la ventilation du mode de la scène.
+
+               DEUX ERREURS DE MESURE AVANT D'ARRIVER LÀ, le 01/12/2026.
+               J'avais pris les 2,0 L/min de l'aide inspiratoire pour un
+               respirateur « pas encore assis », entretenu en volume contrôlé,
+               mesuré 6 à 7 L/min, et refait les cinq états là-dessus. Ce qui
+               a tranché : une page qui tourne POUR DE VRAI avec son affichage
+               (banc/vrai-ecran.js) donne 2,0 à 3,1 L/min, 8 à 10 s entre les
+               cycles, capnie 38 à 41 — donc le premier chiffre était le bon.
+
+               LA CAUSE, à connaître avant de mesurer quoi que ce soit sur la
+               ventilation : `mesureVentil()`, qui alimente le lavage du
+               sévoflurane, la FiO2 et le CO2 alvéolaire, se calcule sur
+               `HIST`, et `HIST` n'est rempli que par `cycleAffiche()` — par
+               l'affichage. Un harnais qui ne pilote que `tick()` lit donc une
+               histoire morte ou la valeur théorique VT × FR, pas ce que le
+               patient reçoit. Forcer un mode contrôlé poussait vers la
+               théorique, c'est-à-dire vers la consigne du bouton. */
+            hb:11.0,
+            /* La seringue tournait à 20 mL/h et vient d'être ARRÊTÉE en même
+               temps que le vaporisateur (F. Rivoal, 01/12/2026). Le mécanisme
+               est en bas de `demarrerScene` : équilibre à ce débit, coupure,
+               puis le temps écoulé depuis — les mêmes 1,99 min que le
+               sévoflurane, puisque les deux ont été coupés ensemble. */
+            nadArret:{debit:20, minutes:1.99},
+            pniS:77, pniD:42},
       /* Calée sur le cours de Carreira (Pitié-Salpêtrière, 18/11/2025) :
          chez l'HYPERTENDU, l'activation sympathique peut élever la PAS
          jusqu'à 90 mmHg et la FC de 40 bpm. Raymond est un hypertendu
@@ -2109,7 +2130,7 @@ const VIGNETTES = [
          cours s'ajoute par-dessus. */
       cible:{fc:92, pas:130, pad:68, spo2:99, fr:18},
       vitesse:{fc:0.4, pas:0.17, pad:0.11, spo2:0.1, fr:0.3},
-      texte:"Le patient est immobile, les cycles sont déclenchés sur l'aide inspiratoire. La seringue de noradrénaline tourne.",
+      texte:"Le patient est immobile, les cycles sont déclenchés sur l'aide inspiratoire. La seringue de noradrénaline est en place, arrêtée en même temps que le vaporisateur.",
       examens:{
         "État de conscience":["",false],
         "Déglutition et réflexes de protection":["",false],
@@ -2249,23 +2270,38 @@ const VIGNETTES = [
          est présente avant l'arrivée du participant, ce qui est le propre
          d'une hémorragie déjà survenue : les jalons mesurent le délai de
          CORRECTION, pas le délai de survenue. */
-      etat:{fc:78, pas:93, pad:55, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:69, pas:88, pad:48, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"PSV", vt:430, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.918, sevoTissu:1.478, dgf:10.0, temperature:36.1, shunt:0.08, /* Michel : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
-               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
-               table du SEVORANE (voir macSevo), adoptée le même soir en
-               remplacement de Mapleson : à 67 ans, 1 MAC vaut 1,53 %. La scène
-               s'ouvre à 0,60 MAC, soit 0.918 % de téléexpiré. Les tissus (1.478 %)
-               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
-               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
-               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
-               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
-               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
-               entorse à la contrainte, c'est une autre condition — et le banc
-               continue de vérifier le modèle DANS les conditions de Lin. */
+            sevoIn:0, sevoEt:0.918, sevoTissu:1.468, dgf:10.0, temperature:36.1, shunt:0.08, /* Michel : CALCULÉ, non posé. L'état d'ouverture est celui que le
+               modèle donne, pas celui que les auteurs voudraient voir.
+
+               MONTAGE (banc/etats-ouverture.js) : entretien à 1 MAC pour SON
+               âge selon la table du SEVORANE, les deux compartiments saturés —
+               la saturation de quatre heures est acquise par construction —,
+               puis on coupe le vaporisateur, et la seringue de noradrénaline
+               avec quand il y en avait une ; on relève tout à l'instant où le
+               téléexpiré franchit 0,60 MAC. Il s'est alors écoulé 2,06 min
+               patient depuis la coupure, à la ventilation du mode de la scène.
+
+               DEUX ERREURS DE MESURE AVANT D'ARRIVER LÀ, le 01/12/2026.
+               J'avais pris les 2,0 L/min de l'aide inspiratoire pour un
+               respirateur « pas encore assis », entretenu en volume contrôlé,
+               mesuré 6 à 7 L/min, et refait les cinq états là-dessus. Ce qui
+               a tranché : une page qui tourne POUR DE VRAI avec son affichage
+               (banc/vrai-ecran.js) donne 2,0 à 3,1 L/min, 8 à 10 s entre les
+               cycles, capnie 38 à 41 — donc le premier chiffre était le bon.
+
+               LA CAUSE, à connaître avant de mesurer quoi que ce soit sur la
+               ventilation : `mesureVentil()`, qui alimente le lavage du
+               sévoflurane, la FiO2 et le CO2 alvéolaire, se calcule sur
+               `HIST`, et `HIST` n'est rempli que par `cycleAffiche()` — par
+               l'affichage. Un harnais qui ne pilote que `tick()` lit donc une
+               histoire morte ou la valeur théorique VT × FR, pas ce que le
+               patient reçoit. Forcer un mode contrôlé poussait vers la
+               théorique, c'est-à-dire vers la consigne du bouton. */
             hb:13.0,
-            pniS:93, pniD:55},
+            pniS:88, pniD:48},
       /* POUSSÉE DE RÉFÉRENCE DE LA PAIRE, écrite UNE SEULE FOIS et
          identique chez les deux jumeaux. Calée sur Carreira : chez
          l'hypertendu, jusqu'à + 90 mmHg de PAS et + 40 bpm. On prend le
@@ -2367,23 +2403,38 @@ const VIGNETTES = [
          est présente avant l'arrivée du participant, ce qui est le propre
          d'une hémorragie déjà survenue : les jalons mesurent le délai de
          CORRECTION, pas le délai de survenue. */
-      etat:{fc:75, pas:90, pad:58, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:67, pas:84, pad:50, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"PSV", vt:430, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.918, sevoTissu:1.478, dgf:10.0, temperature:36.1, shunt:0.08, /* Patrick : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
-               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
-               table du SEVORANE (voir macSevo), adoptée le même soir en
-               remplacement de Mapleson : à 67 ans, 1 MAC vaut 1,53 %. La scène
-               s'ouvre à 0,60 MAC, soit 0.918 % de téléexpiré. Les tissus (1.478 %)
-               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
-               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
-               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
-               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
-               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
-               entorse à la contrainte, c'est une autre condition — et le banc
-               continue de vérifier le modèle DANS les conditions de Lin. */
+            sevoIn:0, sevoEt:0.918, sevoTissu:1.468, dgf:10.0, temperature:36.1, shunt:0.08, /* Patrick : CALCULÉ, non posé. L'état d'ouverture est celui que le
+               modèle donne, pas celui que les auteurs voudraient voir.
+
+               MONTAGE (banc/etats-ouverture.js) : entretien à 1 MAC pour SON
+               âge selon la table du SEVORANE, les deux compartiments saturés —
+               la saturation de quatre heures est acquise par construction —,
+               puis on coupe le vaporisateur, et la seringue de noradrénaline
+               avec quand il y en avait une ; on relève tout à l'instant où le
+               téléexpiré franchit 0,60 MAC. Il s'est alors écoulé 2,06 min
+               patient depuis la coupure, à la ventilation du mode de la scène.
+
+               DEUX ERREURS DE MESURE AVANT D'ARRIVER LÀ, le 01/12/2026.
+               J'avais pris les 2,0 L/min de l'aide inspiratoire pour un
+               respirateur « pas encore assis », entretenu en volume contrôlé,
+               mesuré 6 à 7 L/min, et refait les cinq états là-dessus. Ce qui
+               a tranché : une page qui tourne POUR DE VRAI avec son affichage
+               (banc/vrai-ecran.js) donne 2,0 à 3,1 L/min, 8 à 10 s entre les
+               cycles, capnie 38 à 41 — donc le premier chiffre était le bon.
+
+               LA CAUSE, à connaître avant de mesurer quoi que ce soit sur la
+               ventilation : `mesureVentil()`, qui alimente le lavage du
+               sévoflurane, la FiO2 et le CO2 alvéolaire, se calcule sur
+               `HIST`, et `HIST` n'est rempli que par `cycleAffiche()` — par
+               l'affichage. Un harnais qui ne pilote que `tick()` lit donc une
+               histoire morte ou la valeur théorique VT × FR, pas ce que le
+               patient reçoit. Forcer un mode contrôlé poussait vers la
+               théorique, c'est-à-dire vers la consigne du bouton. */
             hb:13.0,
-            pniS:90, pniD:58},
+            pniS:84, pniD:50},
       /* IDENTIQUE à celle de Michel, au chiffre près. C'est la règle. */
       /* MÊME AMPLITUDE ÉCRITE que son jumeau — + 61 de PAS, + 32 de FC —
          appliquée à SON repos (120 et 66). Ce qui diffère est le point de
@@ -2505,23 +2556,38 @@ const VIGNETTES = [
          remplit donc pas le critère tant que personne n'a baissé la PEP.
          C'est une contradiction entre deux recommandations, pas un défaut
          du modèle, et elle est laissée telle quelle. */
-      etat:{fc:74, pas:117, pad:67, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:68, pas:99, pad:55, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:37, paco2:40, compliance:42, resistance:10,
             mode:"PSV", vt:430, frResp:14, pep:7, fio2:80, deltaPai:7, pcrete:16,
-            sevoIn:0, sevoEt:1.344, sevoTissu:2.170, dgf:10.0, temperature:36.3, shunt:0.20, /* Sonia : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
-               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
-               table du SEVORANE (voir macSevo), adoptée le même soir en
-               remplacement de Mapleson : à 33 ans, 1 MAC vaut 2,24 %. La scène
-               s'ouvre à 0,60 MAC, soit 1.344 % de téléexpiré. Les tissus (2.170 %)
-               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
-               avec SA ventilation, laisse à cet instant : 1.4 min patient depuis
-               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
-               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
-               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
-               entorse à la contrainte, c'est une autre condition — et le banc
-               continue de vérifier le modèle DANS les conditions de Lin. */
+            sevoIn:0, sevoEt:1.342, sevoTissu:2.166, dgf:10.0, temperature:36.3, shunt:0.20, /* Sonia : CALCULÉ, non posé. L'état d'ouverture est celui que le
+               modèle donne, pas celui que les auteurs voudraient voir.
+
+               MONTAGE (banc/etats-ouverture.js) : entretien à 1 MAC pour SON
+               âge selon la table du SEVORANE, les deux compartiments saturés —
+               la saturation de quatre heures est acquise par construction —,
+               puis on coupe le vaporisateur, et la seringue de noradrénaline
+               avec quand il y en avait une ; on relève tout à l'instant où le
+               téléexpiré franchit 0,60 MAC. Il s'est alors écoulé 1,90 min
+               patient depuis la coupure, à la ventilation du mode de la scène.
+
+               DEUX ERREURS DE MESURE AVANT D'ARRIVER LÀ, le 01/12/2026.
+               J'avais pris les 2,0 L/min de l'aide inspiratoire pour un
+               respirateur « pas encore assis », entretenu en volume contrôlé,
+               mesuré 6 à 7 L/min, et refait les cinq états là-dessus. Ce qui
+               a tranché : une page qui tourne POUR DE VRAI avec son affichage
+               (banc/vrai-ecran.js) donne 2,0 à 3,1 L/min, 8 à 10 s entre les
+               cycles, capnie 38 à 41 — donc le premier chiffre était le bon.
+
+               LA CAUSE, à connaître avant de mesurer quoi que ce soit sur la
+               ventilation : `mesureVentil()`, qui alimente le lavage du
+               sévoflurane, la FiO2 et le CO2 alvéolaire, se calcule sur
+               `HIST`, et `HIST` n'est rempli que par `cycleAffiche()` — par
+               l'affichage. Un harnais qui ne pilote que `tick()` lit donc une
+               histoire morte ou la valeur théorique VT × FR, pas ce que le
+               patient reçoit. Forcer un mode contrôlé poussait vers la
+               théorique, c'est-à-dire vers la consigne du bouton. */
             hb:12.5,
-            pniS:117, pniD:67},
+            pniS:99, pniD:55},
       /* POUSSÉE DE RÉFÉRENCE DE LA PAIRE STABLE, écrite UNE SEULE FOIS.
          Elle doit rester SOUS le critère des ±20 % : 126 × 1,20 = 151 et
          72 × 1,20 = 86. On vise + 16 % sur la pression et + 17 % sur la
@@ -2603,23 +2669,38 @@ const VIGNETTES = [
   intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite.",
   etapes:{
     debut:{
-      etat:{fc:71, pas:115, pad:62, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:65, pas:97, pad:51, spo2:99, fr:11, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:52, resistance:8,
             mode:"PSV", vt:400, frResp:14, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:1.344, sevoTissu:2.178, dgf:10.0, temperature:36.3, shunt:0.08, /* Camille : CALCULÉ, non posé. ENTRETIEN À 1 MAC — demande de F. Rivoal,
-               30/11/2026 : c'est la pratique. La MAC de référence est celle de la
-               table du SEVORANE (voir macSevo), adoptée le même soir en
-               remplacement de Mapleson : à 33 ans, 1 MAC vaut 2,24 %. La scène
-               s'ouvre à 0,60 MAC, soit 1.344 % de téléexpiré. Les tissus (2.178 %)
-               sont ceux qu'un lavage depuis cet entretien, vaporisateur coupé,
-               avec SA ventilation, laisse à cet instant : 1.2 min patient depuis
-               l'arrêt du vaporisateur quand on vous passe le relais. Un patient
-               entretenu à 1 MAC se réveille plus vite que les patientes de Lin,
-               qui l'étaient à 1,47 MAC dans cette échelle : ce n'est pas une
-               entorse à la contrainte, c'est une autre condition — et le banc
-               continue de vérifier le modèle DANS les conditions de Lin. */
+            sevoIn:0, sevoEt:1.343, sevoTissu:2.163, dgf:10.0, temperature:36.3, shunt:0.08, /* Camille : CALCULÉ, non posé. L'état d'ouverture est celui que le
+               modèle donne, pas celui que les auteurs voudraient voir.
+
+               MONTAGE (banc/etats-ouverture.js) : entretien à 1 MAC pour SON
+               âge selon la table du SEVORANE, les deux compartiments saturés —
+               la saturation de quatre heures est acquise par construction —,
+               puis on coupe le vaporisateur, et la seringue de noradrénaline
+               avec quand il y en avait une ; on relève tout à l'instant où le
+               téléexpiré franchit 0,60 MAC. Il s'est alors écoulé 1,78 min
+               patient depuis la coupure, à la ventilation du mode de la scène.
+
+               DEUX ERREURS DE MESURE AVANT D'ARRIVER LÀ, le 01/12/2026.
+               J'avais pris les 2,0 L/min de l'aide inspiratoire pour un
+               respirateur « pas encore assis », entretenu en volume contrôlé,
+               mesuré 6 à 7 L/min, et refait les cinq états là-dessus. Ce qui
+               a tranché : une page qui tourne POUR DE VRAI avec son affichage
+               (banc/vrai-ecran.js) donne 2,0 à 3,1 L/min, 8 à 10 s entre les
+               cycles, capnie 38 à 41 — donc le premier chiffre était le bon.
+
+               LA CAUSE, à connaître avant de mesurer quoi que ce soit sur la
+               ventilation : `mesureVentil()`, qui alimente le lavage du
+               sévoflurane, la FiO2 et le CO2 alvéolaire, se calcule sur
+               `HIST`, et `HIST` n'est rempli que par `cycleAffiche()` — par
+               l'affichage. Un harnais qui ne pilote que `tick()` lit donc une
+               histoire morte ou la valeur théorique VT × FR, pas ce que le
+               patient reçoit. Forcer un mode contrôlé poussait vers la
+               théorique, c'est-à-dire vers la consigne du bouton. */
             hb:12.5,
-            pniS:115, pniD:62},
+            pniS:97, pniD:51},
       /* IDENTIQUE à celle de Sonia, au chiffre près. */
       /* MÊME AMPLITUDE ÉCRITE que sa jumelle — + 19 de PAS, + 22 de FC,
          médiane mesurée — appliquée à SON repos (114/62 et 71). */
@@ -4028,6 +4109,45 @@ const App = (function(){
              lieu de 2,4 à FRmin 25, et une FR mesurée à 24) */
           if(!declenche && mode==="PSV" && (t + pas - tDernierDebut) >= tApnee) impose = true;
         } else {
+          /* ===============================================================
+             DÉFAUT CONNU DU RESPIRATEUR — NE PAS Y TOUCHER SANS LE COMPRENDRE
+             ===============================================================
+             Relevé le 01/12/2026. La ventilation délivrée n'applique pas la
+             fréquence réglée aux basses fréquences. Reproduction, en VC à
+             profondeur tenue (banc/diag-fr2.js, banc/diag-hist.js) :
+
+                 FR réglée   période du cycle   FR délivrée   ventilation
+                    12             5 s              12          5,18 L/min
+                     4            15 s              15          6,80 L/min
+
+             Baisser la fréquence de 12 à 4 FAIT MONTER la ventilation, et la
+             capnie tombe de 36 à 25 mmHg. Un participant qui règle son
+             respirateur voit donc la capnie répondre à l'envers.
+
+             CAUSE : `RESPI.T`, la durée d'un cycle de tracé, est bornée à
+             14 s (ligne « RESPI.T = Math.max(1.0, Math.min(14, … ) »), et
+             c'est elle qui avance l'horloge respiratoire — un cycle de tracé
+             vaut RESPI.T secondes de temps patient. Une période de 15 s ne
+             peut donc pas être tenue : le modèle délivre un cycle toutes les
+             4 s. `HIST`, qui sert à la mesure affichée, enregistre cette même
+             durée de tracé, de sorte que la mesure est COHÉRENTE avec la
+             délivrance — c'est bien la délivrance qui est fausse, pas
+             l'affichage.
+
+             CE QUI A ÉTÉ ESSAYÉ ET RETIRÉ : interdire au patient de
+             déclencher des cycles supplémentaires en VC et en PC (en gardant
+             VC-AF, dont l'AutoFlow laisse la valve ouverte exprès). C'est
+             juste cliniquement, mais ça n'a produit AUCUN effet mesurable
+             sur le défaut — ni sur le balayage de fréquence, ni sur
+             l'inversion. La cause étant ailleurs, la modification a été
+             retirée plutôt que laissée en place sans preuve.
+
+             CE QU'IL FAUDRA FAIRE : séparer la durée du cycle de tracé de la
+             période respiratoire réelle, au lieu de faire porter les deux par
+             `RESPI.T`. Ça touche le capnogramme (construit sur le volume
+             expiré), la fenêtre d'apnée et les échelles — donc à reprendre
+             d'un bloc, avec le banc derrière, et pas en passant.
+             =============================================================== */
           if(nInsp===0 && t >= 0) impose = true;                   // cycle imposé du mode
           else if(nInsp>0 && t - tFinCycle >= TEX_MIN && (pm - V/C)/R >= qSeuil) declenche = true;
         }
@@ -6317,12 +6437,12 @@ const App = (function(){
      profondeur-là — le patient de Lin répond, et il répond au bon moment.
      =================================================================== */
   /* UNE SEULE HORLOGE pour toute la scène : voir le pavé dans tick(). */
-/* ×1,5 ET NON ×2 — demande de F. Rivoal, 30/11/2026, après mesure.
-   À ×2 la séance tenait en 21 min, bien sous la limite de 36-40 : la marge
-   servait donc à rien. À ×1,5 l'émergence se regarde venir, et la séance
-   reste dans les bornes. UNE SEULE horloge : le monde, le sévoflurane et
-   l'affichage avancent tous de 0,1·ACCEL par tick. */
-const ACCEL = 1.5;
+/* ×2 — décision de F. Rivoal, 01/12/2026, après avoir essayé ×1,5.
+   Mesuré : séance ≈ 21 min d'écran à ×2, ≈ 27 min à ×1,5, pour une limite
+   posée à 36-40. Les deux tenaient ; ×2 est retenu. UNE SEULE horloge : le
+   monde, le sévoflurane et l'affichage avancent tous de 0,1·ACCEL par tick,
+   et les médicaments de PHARMA fois plus (voir PHARMA, qui s'en déduit). */
+const ACCEL = 2.0;
   /* SEUIL ET DURÉE PRIS DANS LE MÊME ARTICLE          (30/11/2026)
      Katoh donne 0,22 ± 0,07 sur le téléexpiré en lavage rapide ; Lin, chez
      32 patientes, mesure la réponse à l'ordre à 0,36 % de téléexpiré pour
@@ -9316,7 +9436,10 @@ const ACCEL = 1.5;
         if(z && r.pas!=null) z.textContent =
           "Vous le prenez à "+r.pas+"/"+r.pad
           +" (PAM "+Math.round((r.pas+2*r.pad)/3)+") pour "+r.fc+" de fréquence"
-          + (e0.nadDebit ? ", sous noradrénaline à "+e0.nadDebit+" mL/h." : ".");
+          + (e0.nadDebit ? ", sous noradrénaline à "+e0.nadDebit+" mL/h."
+             : e0.nadArret ? ", la noradrénaline venant d'être arrêtée (elle tournait à "
+                             +e0.nadArret.debit+" mL/h)."
+             : ".");
         ecartSeuil();
       }
     }
@@ -9568,6 +9691,31 @@ const ACCEL = 1.5;
         const d = P.nadDebit; P.nadDebit = 0;
         reglerNad(d, true);
         for(let k=0; k<1800; k++) avancerPk(1);      // 30 min d'IVSE à vide
+      }
+      /* NORADRÉNALINE ARRÊTÉE EN MÊME TEMPS QUE LE VAPORISATEUR
+         (demande de F. Rivoal, 01/12/2026 : « on ne met pas de noradrénaline
+         en début de cas sur ceux où on avait lancé, on vient de la couper en
+         même temps que le sévo »).
+
+         La seringue est en place, à zéro — le participant peut la relancer —
+         et il reste dans la circulation ce que la pharmacocinétique du modèle
+         n'a pas encore lavé. Ce résidu n'est PAS posé, il est FAIT : équilibre
+         au débit qu'elle avait, puis arrêt, puis le temps écoulé depuis cet
+         arrêt. Ce temps est le même que celui du sévoflurane, puisque les deux
+         ont été coupés ensemble ; c'est pourquoi `minutes` doit rester égal au
+         délai de lavage écrit dans le commentaire de `sevoEt`.
+
+         La demi-vie de la noradrénaline étant de l'ordre de deux minutes, la
+         plus grande partie de l'effet est déjà partie à l'ouverture : c'est
+         précisément ce qui rend la scène moins soutenue qu'avec la seringue
+         en marche. */
+      if(P.nadArret){
+        const a = P.nadArret; delete P.nadArret;
+        P.nadDebit = 0;
+        reglerNad(a.debit, true);
+        for(let k=0; k<1800; k++) avancerPk(1);              // équilibre à son débit
+        reglerNad(-(P.nadDebit||0), true);                   // la seringue est coupée
+        for(let k=0; k<Math.round((a.minutes||0)*60); k++) avancerPk(1);
       }
       /* Analgésie déjà à bord : elle devient la référence de l'amplitude. */
       S.analgesieInitiale = 0;
@@ -11999,7 +12147,8 @@ const ACCEL = 1.5;
                       RECOPIÉE dans cinq fichiers de banc : le jour où elle a
                       changé, chaque copie mentait sans rien signaler. Le banc
                       lit maintenant celle de la page. */
-                   macSevo, macCourante, ACCEL:()=>ACCEL, PHARMA:()=>PHARMA};
+                   macSevo, macCourante, ACCEL:()=>ACCEL, PHARMA:()=>PHARMA,
+                   HIST:()=>HIST.slice()};
   /* Relâcher le doigt n'importe où arrête le défilement : sur un téléphone,
      le doigt glisse souvent hors du bouton avant d'être relevé. */
   ["pointerup","pointercancel","pointerleave","blur"].forEach(ev=>
