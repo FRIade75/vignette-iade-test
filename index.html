@@ -1030,16 +1030,15 @@ const VIGNETTES = [
   preop:{bloc:{pas:169, pad:86, fc:85}},
 
   repos:{fc:60, pas:128, pad:64},
-  douleur:0.20, agitationReveil:0.15,
+  douleur:0.50, agitationReveil:0.15,
   siteDouleur:{geste:"vers son ventre", zone:"des orifices de trocart"},
-  volemie:-450,
+  volemie:-550,
   peroperatoire:[
 
     {produit:"Sufentanil", parKg:0.2,  poids:"reel",   tAvant:70},
     {produit:"Kétamine",   parKg:0.15, poids:"ajuste", plafond:15, tAvant:70},
 
-    {simple:"Paracétamol 1 g", tAvant:40},
-    {nom:"Infiltration des orifices de trocart", effet:{analgesie:0.30}, tAvant:15, delai:0, duree:14400}
+    {simple:"Paracétamol 1 g", tAvant:40}
   ],
   dossier:[
     ["Patient","Femme, 33 ans, 100 kg, 170 cm"],
@@ -1048,26 +1047,26 @@ const VIGNETTES = [
     ["Antécédents","Obésité, IMC 35. Diabète de type 1 avec néphropathie, HbA1c 9,5 %, DFG 45 mL/min. Hypertension artérielle. Syndrome des ovaires polykystiques. Cancer du col utérin traité"],
     ["Traitements","Insuline glargine 28 UI le soir et analogue rapide aux repas. Ramipril 5 mg pris le matin. Metformine arrêtée"],
     ["Chirurgie","Appendicectomie cœlioscopique en urgence pour appendicite aiguë, 1 h, sans incident"],
-    ["Anesthésie","Induction : propofol 190 mg (poids ajusté 77 kg), sufentanil 20 µg (poids réel), kétamine 12 mg (poids ajusté), rocuronium 40 mg (poids idéal 62 kg). Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
-    ["Peropératoire","Noradrénaline diluée (10 µg/mL) en IVSE à 45 mL/h pendant l'entretien pour maintenir la pression artérielle"],
-    ["Fin d'intervention","Paracétamol 1 g, donné 30 min avant la fin. Pas d'AINS : fonction rénale. Pas de morphine. Infiltration des orifices de trocart réalisée à la ropivacaïne. Pertes minimes, pneumopéritoine exsufflé"],
+    ["Anesthésie","Induction en séquence rapide (ISR) : propofol 190 mg (poids ajusté 77 kg), sufentanil 20 µg (poids réel), kétamine 12 mg (poids ajusté), succinylcholine 100 mg (poids réel 100 kg). Entretien au sévoflurane, sans réinjection de morphinique"],
+    ["Peropératoire","Noradrénaline diluée (10 µg/mL) en IVSE à 40 mL/h pendant l'entretien pour maintenir la pression artérielle"],
+    ["Fin d'intervention","Paracétamol 1 g, donné 30 min avant la fin. Pas d'AINS : fonction rénale. Pas de morphine. Pas d'infiltration pariétale. Pertes minimes, pneumopéritoine exsufflé"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,3 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur, d'ouvrir le débit de gaz frais et d'arrêter à l'instant la noradrénaline (45 mL/h) dans l'espoir de la sevrer. La décurarisation est faite.",
+  intro:"Vous venez de fermer le vaporisateur, d'ouvrir le débit de gaz frais et d'arrêter à l'instant la noradrénaline (40 mL/h) dans l'espoir de la sevrer.",
   etapes:{
     debut:{
 
-      etat:{fc:59, pas:93, pad:53, spo2:99, fr:14, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:59, pas:88, pad:51, spo2:99, fr:14, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:37, paco2:40, compliance:42, resistance:10,
             mode:"VC-AF", vt:440, frResp:14, pep:7, fio2:80, deltaPai:7, pcrete:16,
             sevoIn:0, sevoEt:2.24, sevoTissu:2.20, dgf:10.0, temperature:36.3, shunt:0.20,
             hb:12.5,
-            nadArret:{debit:45, minutes:0},
-            pniS:93, pniD:53},
+            nadArret:{debit:40, minutes:0},
+            pniS:88, pniD:51},
 
-      cible:{fc:72, pas:142, pad:72, spo2:99, fr:17},
-      vitesse:{fc:0.22, pas:0.22, pad:0.12, spo2:0.1, fr:0.3},
+      cible:{fc:102, pas:178, pad:92, spo2:99, fr:18},
+      vitesse:{fc:0.60, pas:0.60, pad:0.35, spo2:0.1, fr:0.3},
       texte:"La patiente est immobile, ventilée en volume contrôlé.",
       examens:{
         "État de conscience":["",false],
@@ -1091,7 +1090,7 @@ const VIGNETTES = [
   preop:{bloc:{pas:147, pad:80, fc:84}},
 
   repos:{fc:57, pas:118, pad:66},
-  douleur:0.20, agitationReveil:0.15,
+  douleur:0.50, agitationReveil:0.95,
   siteDouleur:{geste:"vers son ventre", zone:"des orifices de trocart"},
   volemie:-400,
   peroperatoire:[
@@ -1099,23 +1098,22 @@ const VIGNETTES = [
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:70},
     {produit:"Kétamine",   parKg:0.15, plafond:15, tAvant:70},
     {simple:"Paracétamol 1 g",    tAvant:40},
-    {simple:"Kétoprofène 100 mg", tAvant:40},
-    {nom:"Infiltration des orifices de trocart", effet:{analgesie:0.30}, tAvant:15, delai:0, duree:14400}
+    {simple:"Kétoprofène 100 mg", tAvant:40}
   ],
   dossier:[
     ["Patient","Femme, 33 ans, 62 kg, 170 cm"],
     ["ASA","I"],
     ["Constantes d'entrée au bloc","PA 147/80 mmHg (PAM 102), FC 84/min"],
-    ["Antécédents","Aucun. Allergie à l'amoxicilline"],
+    ["Antécédents","Aucun. Allergie à l'amoxicilline. Patiente très anxieuse avant l'intervention en urgence"],
     ["Traitements","Aucun"],
     ["Chirurgie","Appendicectomie cœlioscopique en urgence pour appendicite aiguë, 1 h, sans incident"],
-    ["Anesthésie","Induction : propofol 150 mg, sufentanil 12 µg, kétamine 9 mg, rocuronium 40 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
+    ["Anesthésie","Induction en séquence rapide (ISR) : propofol 150 mg, sufentanil 12 µg, kétamine 9 mg, succinylcholine 60 mg. Entretien au sévoflurane, sans réinjection de morphinique"],
     ["Peropératoire","Noradrénaline diluée (10 µg/mL) en IVSE à 35 mL/h pendant l'entretien pour maintenir la pression artérielle"],
-    ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg, donnés 30 min avant la fin. Pas de morphine. Infiltration des orifices de trocart réalisée à la ropivacaïne. Pertes minimes, pneumopéritoine exsufflé"],
+    ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg, donnés 30 min avant la fin. Pas de morphine. Pas d'infiltration pariétale. Pertes minimes, pneumopéritoine exsufflé"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,3 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur, d'ouvrir le débit de gaz frais et d'arrêter à l'instant la noradrénaline (35 mL/h) dans l'espoir de la sevrer. La décurarisation est faite.",
+  intro:"Vous venez de fermer le vaporisateur, d'ouvrir le débit de gaz frais et d'arrêter à l'instant la noradrénaline (35 mL/h) dans l'espoir de la sevrer.",
   etapes:{
     debut:{
       etat:{fc:56, pas:89, pad:56, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
@@ -1126,8 +1124,8 @@ const VIGNETTES = [
             nadArret:{debit:35, minutes:0},
             pniS:89, pniD:56},
 
-      cible:{fc:67, pas:132, pad:73, spo2:99, fr:17},
-      vitesse:{fc:0.22, pas:0.22, pad:0.12, spo2:0.1, fr:0.3},
+      cible:{fc:114, pas:188, pad:98, spo2:99, fr:18},
+      vitesse:{fc:0.70, pas:0.70, pad:0.40, spo2:0.1, fr:0.3},
       texte:"La patiente est immobile, ventilée en volume contrôlé.",
       examens:{
         "État de conscience":["",false],
@@ -3961,7 +3959,7 @@ const ACCEL = 2.0;
     if(P.acr) P.spo2 = Math.max(0, Math.min(P.spo2, spAvant - 18*dt/60));
   }
 
-  const PHARMA = 5/ACCEL;
+  const PHARMA = 1;
 
   function horloge(){ return S.tSim || 0; }
   function tempsReel(){ return S.tReel || 0; }
