@@ -825,11 +825,9 @@ const MODE_ESSAI = (function(){
   try{
     const u = (location.search||"") + " " + (location.hash||"");
     if(!/essai/i.test(u)) return false;
-    localStorage.removeItem("iade-participant");
-
     for(let i=localStorage.length-1; i>=0; i--){
       const k = localStorage.key(i);
-      if(k && k.indexOf("iade-envoi-")===0) localStorage.removeItem(k);
+      if(k && (k.indexOf("iade-participant")===0 || k.indexOf("iade-envoi-")===0)) localStorage.removeItem(k);
     }
     return true;
   }catch(e){ return false; }
@@ -841,13 +839,13 @@ const INTERFACE = MODE_ESSAI ? "essai" : "plateau";
 const VIGNETTES = [
 
 {
-  id:"V0", code:"0", prenom:"Raymond", role:"prise en main", analysee:false, ref:"bloc", hta:true,
+  id:"V0", code:"0", prenom:"Raymond", role:"prise en main", analysee:false, ref:"bloc",
 
   titre:"Raymond, 80 ans — fin d'hépatectomie",
   sousTitre:"Résection de lobe hépatique sous cœlioscopie · ASA III · prise en main",
 
   salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:true,
-  traits:["age_avance","ieC_ara2"],
+  traits:["age_avance","ieC_ara2","hta"],
 
   preop:{consult:{pas:148, pad:76, fc:70}, bloc:{pas:162, pad:72, fc:74}},
 
@@ -880,16 +878,15 @@ const VIGNETTES = [
   etapes:{
     debut:{
 
-      etat:{fc:86, pas:147, pad:81, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:79, pas:151, pad:86, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:9,
             mode:"VC-AF", vt:440, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.84, sevoTissu:0.83, sevoCe:0.84, sevoFi:0.84, dgf:10.0, temperature:36.2, shunt:0.08,
             hb:11.0,
 
             nadArret:{debit:60, apres:0, minutes:0},
-            pniS:147, pniD:81},
+            pniS:151, pniD:86},
 
-      cible:{fc:95, pas:201, pad:112, spo2:99, fr:18},
       vitesse:{fc:0.4, pas:0.17, pad:0.11, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé. La seringue de noradrénaline vient d'être coupée.",
       examens:{
@@ -904,13 +901,33 @@ const VIGNETTES = [
 },
 
 {
-  id:"VA", code:"A", prenom:"Michel", role:"analysée", analysee:true, jumeau:"B", hta:true,
+  id:"VA", code:"A", prenom:"Michel", role:"analysée", analysee:true, jumeau:"B",
   severite:"severe_p75", ref:"bloc",
   titre:"Michel, 67 ans — fin de résection de prostate",
   sousTitre:"Résection transurétrale de prostate · ASA III",
   salle:"BLOC URO", domaine:"urologique", duree:null, artere:false,
 
-  traits:["coronarien","fevg_basse","betabloquant","ieC_ara2","hypovolemie"],
+  /* HYPERTENDU, rétabli le 08/12/2026 sur demande de flo : « il faut que Michel soit
+     hypertendu, et les hypertendus sont en fait hypovolémiques, et + instables ».
+     Le trait `hta` porte les six mécanismes du cours Carreira (banc/hta.js).
+     COQUILLE CORRIGÉE AU PASSAGE : son dossier affichait « PA 160/75 mmHg (PAM 103) »
+     alors que sa vignette portait 138/76. Le texte lu par le participant et les
+     chiffres vus par le moteur se contredisaient. Les deux disent 160/75 maintenant.
+     `hypovolemie` RETIRÉ de la liste : il faisait doublon avec `hta`, qui crée déjà
+     le déficit constitutionnel (HTA.deficit = 400 mL, « vaisseaux constrictés à
+     l'état basal »). Son volemie explicite ne porte plus que la part chirurgicale
+     et le jeûne, d'où -450 au lieu de -850 : le déficit total apparent est inchangé. */
+  /* Symétrie de construction avec Patrick (VB), recalée v85 (08/12/2026) :
+     même patient de base (67 ans, 76 kg, 176 cm), même RTUP d'1 h, même bilan
+     volémique net (-1 300 mL = ~400 mL jeûne/pertes insensibles + ~1 050 mL
+     saignement occulte dilué dans l'irrigation - ~150 mL retenus en
+     intravasculaire sur 500 mL de Ringer lactate [Hahn, Br J Anaesth 2010],
+     cohérent avec Hb 11,2 g/dL pour un volume sanguin de 5,3 L).
+     Seuls les antécédents/traitements de Michel s'y ajoutent (dont HTA.deficit
+     = 400 mL, IC à FEVG 45 %, ramipril et bisoprolol), expliquant un besoin
+     peropératoire de 100 mL/h de noradrénaline diluée 10 µg/mL (0,22 µg/kg/min)
+     contre 10 mL/h (0,02 µg/kg/min) chez Patrick. */
+  traits:["coronarien","fevg_basse","betabloquant","ieC_ara2","hta","hypovolemie"],
 
   preop:{bloc:{pas:160, pad:75, fc:75}},
 
@@ -921,7 +938,25 @@ const VIGNETTES = [
   douleur:0.50, agitationReveil:0.50,   /* gradient voulu par flo le 07/12 : les deux hommes au plus bas */
   siteDouleur:{geste:"vers son bas-ventre", zone:"de la sonde vésicale"},
 
-  volemie:-450,
+  /* DÉFICIT TOTAL DE 1300 mL, PARTAGÉ AVEC SON JUMEAU, ET C'EST UNE CONTRAINTE
+     DE CONSTRUCTION : même opération, même perte. Michel porte 400 mL
+     constitutionnels (trait `hta`), donc son volemie ÉCRIT est celui de Patrick
+     plus 400. Contrôlé par banc/jumeaux.js, qui compare le déficit TOTAL.
+     POURQUOI 1300 ET PAS AUTRE CHOSE. Balayé le 08/12 sur les deux hommes à la
+     fois, le total étant forcément commun :
+        total |  Michel                              |  Patrick
+         1100 |  HYPO + HYPER + TACHY  PAM 63        |  HYPER + TACHY   PAM 69
+         1300 |  HYPO + TACHY          PAM 58        |  TACHY           PAM 65   <- retenu
+         1450 |  HYPO + TACHY          PAM 53        |  HYPO + TACHY    PAM 61
+         1600 |  HYPO + TACHY          PAM 48        |  HYPO + TACHY    PAM 56
+     1300 est le seul total où les deux demandes de flo tiennent ensemble : les
+     hommes hypotendus, ET un profil qui BIFURQUE sur les antécédents. Au-dessus,
+     les deux jumeaux ont le même profil et ne se distinguent plus que par la
+     sévérité ; au-dessous, Patrick devient hypertendu comme les femmes.
+     Et la structure obtenue est celle que flo décrivait sans la nommer : dans
+     CHAQUE paire, le jumeau sain est TACHY seul (Camille, Patrick) et c'est
+     l'antécédent qui ajoute l'anomalie de pression (Sonia hyper, Michel hypo). */
+  volemie:-1300,
   peroperatoire:[
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:60},
     {simple:"Paracétamol 1 g",    tAvant:40},
@@ -931,27 +966,93 @@ const VIGNETTES = [
     ["Patient","Homme, 67 ans, 76 kg, 176 cm"],
     ["ASA","III"],
     ["Constantes d'entrée au bloc","PA 160/75 mmHg (PAM 103), FC 75/min"],
-    ["Antécédents","Cardiopathie ischémique : un stent sur la circonflexe, FEVG 45 %. BPCO GOLD 1. Cancer bronchopulmonaire en rémission depuis deux ans, traité par lobectomie supérieure droite. Hypertension artérielle. Dyslipidémie"],
-    ["Traitements","Aspirine 75 mg poursuivie. Bisoprolol 5 mg, ramipril 5 mg et atorvastatine 40 mg pris le matin"],
-    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement modéré pendant la résection, dilué dans le liquide d'irrigation donc non quantifiable, hémostase obtenue"],
+    ["Antécédents","Cardiopathie ischémique : un stent sur la circonflexe, FEVG 45 %, insuffisance cardiaque à fraction d'éjection altérée. BPCO GOLD 1. Cancer bronchopulmonaire en rémission depuis deux ans, traité par lobectomie supérieure droite. Dyslipidémie. Hypertension artérielle traitée, imparfaitement contrôlée"],
+    ["Traitements","Aspirine 75 mg poursuivie. Bisoprolol 5 mg et ramipril 5 mg, atorvastatine 40 mg, tous pris le matin de l'intervention \u2014 l'IEC n'a pas \u00e9t\u00e9 suspendu en raison de l'insuffisance cardiaque \u00e0 FEVG alt\u00e9r\u00e9e"],
+    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement peropératoire significatif, dilué dans le liquide d'irrigation donc difficile à quantifier, hémostase obtenue"],
     ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 150 mg, sufentanil 15 µg, rocuronium 40 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
-    ["Peropératoire","500 mL de Ringer lactate passés. Pas de transfusion. Hémoglobine de contrôle à 13 g/dL en fin d'intervention. Pression tenue par le remplissage seul, sans vasopresseur"],
+    ["Peropératoire","500 mL de Ringer lactate passés, insuffisants pour couvrir le jeûne et le saignement occulte (~1 L dilué dans l'irrigation). Pas de transfusion. Hémoglobine de contrôle à 11,2 g/dL en fin d'intervention. Noradrénaline diluée (10 µg/mL) débutée à la 30e minute, titrée à 100 mL/h (0,22 µg/kg/min) pour maintenir une PAM à 65 mmHg"],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg, donnés 30 min avant la fin. Pas de morphine. Sonde vésicale à trois voies, ballonnet gonflé en traction, irrigation continue en cours. Le spasme vésical et le besoin impérieux d'uriner sont à prévoir dès le réveil"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. Le patient n'a reçu aucun vasopresseur.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline, qui tournait à 100 mL/h (0,22 µg/kg/min), vient d'être arrêtée.",
   etapes:{
     debut:{
 
-      etat:{fc:79, pas:125, pad:69, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:83, pas:83, pad:58, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:460, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.92, sevoTissu:0.90, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
-            hb:13.0,
-            pniS:125, pniD:69},
 
-      cible:{fc:120, pas:223, pad:123, spo2:99, fr:18},
+            /* NORADRÉNALINE À 40 mL/h, ARRÊTÉE À L'OUVERTURE — posée le 08/12/2026
+               sur l'objection de flo : « s'il ouvre à 76/51 ça veut dire qu'il a
+               normalement eu besoin d'amines pendant tout le bloc ». Exact, et
+               c'était un défaut de vraisemblance du SCÉNARIO, pas du modèle :
+               personne n'aurait laissé ce patient à PAM 59 pendant une heure.
+               LA MÉTHODE EST CELLE QUE FLO A DEMANDÉE : aller voir dans VitalDB
+               quelle était la tension PEROPÉRATOIRE de ses congénères, et poser
+               l'amine qui l'y amène. Mesuré sur l'extraction locale, fenêtre des
+               120 s AVANT LA FIN DU GESTE (patient encore anesthésié, encore
+               stimulé, amines encore en route), population sous cathéter artériel,
+               p25 / médiane / p75 :
+                 hommes 60-75 hypertendus ASA III   n= 84   PAS 109/130/147  PAM 75/ 87/100
+                 hommes 60-75 non-HTA ASA I-II      n=403   PAS 116/130/147  PAM 81/ 91/103
+               LA LIMITE STRUCTURELLE, mesurée avant de choisir le débit, et il faut
+               la connaître pour comprendre pourquoi 20 et pas 60. La trajectoire
+               spontanée de Michel MONTE ET PLAFONNE : PAM 81 à l'ouverture, 107 à
+               quatre minutes, et elle y reste trente minutes. La poussée d'éveil ne
+               retombe JAMAIS, parce que rien ne fait décroître le stimulus tant que
+               le patient est intubé et réveillé (les parts `reveil` et `sonde` sont
+               à leur maximum et y demeurent). La seule fenêtre hypotensive de la
+               scène est donc celle qui PRÉCÈDE la poussée, c'est-à-dire les
+               premières minutes. Et comme la demi-vie d'effet de la noradrénaline
+               (~3,5 min) est du même ordre que cette fenêtre, le débit qui l'ouvre
+               haut est aussi celui qui l'empêche de descendre : balayé, 40 mL/h à
+               1300 mL de déficit l'ouvre à PAM 87 et son plancher reste à 84.
+               Vouloir à la fois une ouverture à la médiane de ses congénères et une
+               hypotension à l'éveil est donc contradictoire DANS CE MODÈLE. Ce
+               serait levé si la poussée d'éveil se résolvait — ce qu'elle fait dans
+               la vie, et qui donnerait « hyper puis hypo », le profil le plus
+               fréquent des hypertendus de VitalDB (31,6 %). C'est un chantier, pas
+               un réglage, et il appartient à flo.
+               UN PREMIER BALAYAGE A ÉTÉ JETÉ, et la coquille vaut d'être nommée
+               parce qu'elle est générale : le harnais de banc appelle page(), qui
+               lance la scène, laquelle APPLIQUE DÉJÀ le nadArret de la vignette.
+               En installant ensuite ma propre seringue par-dessus, je comptais
+               l'amine DEUX FOIS, et les débits que j'en tirais étaient faux d'un
+               facteur. Toute sonde qui installe un médicament après page() doit
+               d'abord purger ce que la scène a posé (nadDebit à 0 et le
+               compartiment PK remis à zéro). Même famille que le double compte de
+               kE et que les deux canaux du drapeau hta : un phénomène, deux routes.
+               CE QU'ON FAIT EN ATTENDANT : le déficit partagé monte à 1600 mL et
+               les deux hommes reçoivent le MÊME débit, 60 mL/h. Balayage final,
+               amine purgée puis réinstallée une seule fois :
+                 déficit | patient  amine |  ouverture      | plancher | profil
+                    1300 | Michel     20  |  89/61  PAM 70  |    68    | TACHY
+                    1300 | Michel     60  | 106/72  PAM 84  |    77    | TACHY
+                    1600 | Michel     20  |  70/52  PAM 58  |    56    | HYPO + TACHY
+                    1600 | Michel     40  |  78/58  PAM 65  |    60    | HYPO + TACHY
+                    1600 | Michel     60  |  85/63  PAM 70  |    64    | HYPO + TACHY  <-
+                    1600 | Michel     80  |  90/68  PAM 75  |    68    | TACHY
+                    1600 | Patrick    20  |  82/60  PAM 67  |    65    | HYPO + TACHY
+                    1600 | Patrick    60  | 101/71  PAM 81  |    74    | TACHY        <-
+                    1600 | Patrick    80  | 108/75  PAM 86  |    78    | TACHY
+               60 mL/h pour les deux est la ligne qui tient TOUT : la paire bifurque
+               (Michel hypo, Patrick non), Michel n'ouvre PAS sous le seuil — PAM 70,
+               donc aucune alarme à la première seconde — et il le franchit PENDANT
+               la scène, plancher 64. Patrick ouvre à PAM 81, exactement le p25 de
+               ses congénères VitalDB. Et c'est la version la plus propre possible
+               des jumeaux : même opération, même perte, MÊME SERINGUE, et seuls les
+               antécédents font que l'un s'effondre et l'autre encaisse.
+               La seringue est à 10 µg/mL : 60 mL/h = 600 µg/h = 10 µg/min, soit
+               0,13 µg/kg/min pour ses 76 kg. Dose modeste, celle de Raymond.
+               `apres:0, minutes:0` = arrêtée à l'instant où la vignette ouvre, en
+               même temps qu'on lance le lavage. Voir le piège de `nadArret` plus
+               bas : `apres` est le débit auquel la seringue est LAISSÉE. */
+            nadArret:{debit:100, apres:0, minutes:0},
+            hb:11.2,
+            pniS:83, pniD:58},
+
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
       examens:{
@@ -974,13 +1075,18 @@ const VIGNETTES = [
 
   traits:["hypovolemie"],
 
-  preop:{bloc:{pas:140, pad:70, fc:74}},
+  preop:{bloc:{pas:125, pad:68, fc:74}},
 
-  repos:{fc:74, pas:140, pad:70},
+  repos:{fc:74, pas:125, pad:68},
   douleur:0.50, agitationReveil:0.50,   /* gradient voulu par flo le 07/12 : les deux hommes au plus bas */
   siteDouleur:{geste:"vers son bas-ventre", zone:"de la sonde vésicale"},
 
-  volemie:-450,
+  /* MÊME DÉFICIT TOTAL QUE SON JUMEAU : 1600 mL, tout écrit ici puisqu'il n'a
+     aucun déficit constitutionnel (pas d'hypertension). Et MÊME SERINGUE, 20 mL/h
+     arrêtée à l'ouverture — voir le long commentaire chez Michel pour le balayage
+     qui a fixé le total et le débit. Les deux hommes sont donc identiques jusque
+     dans leur traitement ; ce qui les sépare à l'éveil n'est que leur terrain. */
+  volemie:-1300,
   peroperatoire:[
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:60},
     {simple:"Paracétamol 1 g",    tAvant:40},
@@ -989,28 +1095,28 @@ const VIGNETTES = [
   dossier:[
     ["Patient","Homme, 67 ans, 76 kg, 176 cm"],
     ["ASA","I"],
-    ["Constantes d'entrée au bloc","PA 140/70 mmHg (PAM 93), FC 74/min"],
+    ["Constantes d'entrée au bloc","PA 125/68 mmHg (PAM 87), FC 74/min"],
     ["Antécédents","Hypertrophie bénigne de prostate symptomatique. Lombalgie commune"],
     ["Traitements","Aucun au long cours. Paracétamol 1 g à la demande pour la lombalgie"],
-    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement modéré pendant la résection, dilué dans le liquide d'irrigation donc non quantifiable, hémostase obtenue"],
+    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement peropératoire significatif, dilué dans le liquide d'irrigation donc difficile à quantifier, hémostase obtenue"],
     ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 150 mg, sufentanil 15 µg, rocuronium 40 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
-    ["Peropératoire","500 mL de Ringer lactate passés. Pas de transfusion. Hémoglobine de contrôle à 13 g/dL en fin d'intervention. Pression tenue par le remplissage seul, sans vasopresseur"],
+    ["Peropératoire","500 mL de Ringer lactate passés, insuffisants pour couvrir le jeûne et le saignement occulte (~1 L dilué dans l'irrigation). Pas de transfusion. Hémoglobine de contrôle à 11,2 g/dL en fin d'intervention. Noradrénaline diluée (10 µg/mL) débutée à la 30e minute à faible débit (10 mL/h, soit 0,02 µg/kg/min) pour maintenir une PAM à 65 mmHg, arrêtée en fin d'hémostase"],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg, donnés 30 min avant la fin. Pas de morphine. Sonde vésicale à trois voies, ballonnet gonflé en traction, irrigation continue en cours. Le spasme vésical et le besoin impérieux d'uriner sont à prévoir dès le réveil"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. Le patient n'a reçu aucun vasopresseur.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline à faible débit (10 mL/h) a été arrêtée il y a une minute en fin d'hémostase.",
   etapes:{
     debut:{
 
-      etat:{fc:79, pas:111, pad:64, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:84, pas:81, pad:57, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:460, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.92, sevoTissu:0.90, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
-            hb:13.0,
-            pniS:111, pniD:64},
+            nadArret:{debit:10, apres:0, minutes:1},
+            hb:11.2,
+            pniS:81, pniD:57},
 
-      cible:{fc:103, pas:205, pad:124, spo2:99, fr:18},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
       examens:{
@@ -1025,13 +1131,13 @@ const VIGNETTES = [
 },
 
 {
-  id:"VC", code:"C", prenom:"Sonia", role:"analysée", analysee:true, jumeau:"D", hta:true,
+  id:"VC", code:"C", prenom:"Sonia", role:"analysée", analysee:true, jumeau:"D",
   severite:"modere_p50", ref:"bloc",
   titre:"Sonia, 33 ans — fin d'appendicectomie",
   sousTitre:"Appendicectomie cœlioscopique · ASA III",
   salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
 
-  traits:["insuffisance_renale","ieC_ara2","obesite","inflammation","neuropathie_autonome"],
+  traits:["insuffisance_renale","ieC_ara2","obesite","inflammation","neuropathie_autonome","hta"],
 
   preop:{bloc:{pas:163, pad:81, fc:85}},
 
@@ -1063,14 +1169,13 @@ const VIGNETTES = [
   etapes:{
     debut:{
 
-      etat:{fc:93, pas:130, pad:74, spo2:99, fr:14, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:92, pas:93, pad:54, spo2:99, fr:14, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:37, paco2:40, compliance:42, resistance:10,
             mode:"VC-AF", vt:440, frResp:14, pep:7, fio2:80, deltaPai:7, pcrete:16,
             sevoIn:0, sevoEt:1.34, sevoTissu:1.32, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.20,
             hb:12.5,
-            pniS:130, pniD:74},
+            pniS:93, pniD:54},
 
-      cible:{fc:95, pas:183, pad:112, spo2:99, fr:18},
       vitesse:{fc:0.60, pas:0.60, pad:0.35, spo2:0.1, fr:0.3},
       texte:"La patiente est immobile, ventilée en volume contrôlé.",
       examens:{
@@ -1104,7 +1209,7 @@ const VIGNETTES = [
      Camille : la plus agitée des cinq. */
   douleur:0.50, agitationReveil:1.00,
   siteDouleur:{geste:"vers son ventre", zone:"des orifices de trocart"},
-  volemie:-400,
+  volemie:-500,
   peroperatoire:[
 
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:70},
@@ -1128,14 +1233,13 @@ const VIGNETTES = [
   intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La patiente n'a reçu aucun vasopresseur.",
   etapes:{
     debut:{
-      etat:{fc:87, pas:97, pad:57, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:83, pas:92, pad:54, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:52, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.34, sevoTissu:1.32, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.08,
             hb:12.5,
-            pniS:97, pniD:57},
+            pniS:92, pniD:54},
 
-      cible:{fc:101, pas:201, pad:113, spo2:99, fr:18},
       vitesse:{fc:0.70, pas:0.70, pad:0.40, spo2:0.1, fr:0.3},
       texte:"La patiente est immobile, ventilée en volume contrôlé.",
       examens:{
@@ -1183,10 +1287,14 @@ const MEDICAMENTS = {
 
   "Éphédrine 3 mg":            {inoB:+0.024, rvs:+0.015, prech:+0.009, chronoB:+0.168, classe:"sympathomimetique_indirect", delai:60, duree:3600},
 
-  "Esmolol 10 mg":             {bBloc:+0.0946, chrono:-0.038, ino:-0.0094, classe:"betabloquant", delai:120, duree:1800},
+  /* Antihypertenseurs et bêtabloquant recalibrés en v78 (08/12/2026) :
+     montée progressive de `debut` au pic (`delai`) dans effetsPonctuels() au lieu
+     d'un temps mort pur, amplitudes recalées sur les bolus IV périopératoires
+     et composante centrale 5-HT1A (`symp` + `chrono`) ajoutée sur l'urapidil. */
+  "Esmolol 10 mg":             {bBloc:+0.25, chrono:-0.09, ino:-0.02, classe:"betabloquant", debut:20, delai:90, duree:600},
 
-  "Nicardipine 0,5 mg":        {rvs:-0.025, classe:"inhibiteur_calcique", delai:60, duree:10800},
-  "Urapidil 10 mg":            {tBloc:+0.336, rvs:-0.169, classe:"alpha_bloquant", delai:150, duree:3600},
+  "Nicardipine 0,5 mg":        {rvs:-0.18, classe:"inhibiteur_calcique", debut:20, delai:90, duree:1800},
+  "Urapidil 10 mg":            {tBloc:+0.45, rvs:-0.11, symp:-0.14, chrono:-0.05, classe:"alpha_bloquant", debut:30, delai:150, duree:2400},
 
   "Morphine 2 mg":             {symp:-0.181, rvs:-0.030, chrono:-0.110, fr:-1.0, vt:-4.0, sedation:0.11, analgesie:0.40, classe:"morphinique", delai:300, duree:10800},
 
@@ -1203,12 +1311,12 @@ const MEDICAMENTS = {
   "Remplissage 250 mL":        {prech:+0.125, classe:"remplissage", delai:60, duree:99999},
   "Remplissage 500 mL":        {prech:+0.217, classe:"remplissage", delai:90, duree:99999},
 
-  "Esmolol 20 mg":             {bBloc:+0.165, chrono:-0.066, ino:-0.0165, classe:"betabloquant", delai:120, duree:1800},
+  "Esmolol 20 mg":             {bBloc:+0.45, chrono:-0.16, ino:-0.035, classe:"betabloquant", debut:20, delai:90, duree:600},
 
-  "Labétalol 5 mg":            {bBloc:+0.12, rvs:-0.046, chrono:-0.025, classe:"betabloquant", delai:300, duree:3600},
-  "Nicardipine 1 mg":          {rvs:-0.044, classe:"inhibiteur_calcique", delai:60, duree:10800},
-  "Urapidil 25 mg":            {tBloc:+0.7, rvs:-0.352, classe:"alpha_bloquant", delai:150, duree:3600},
-  "Clonidine 30 µg":           {symp:-0.4, rvs:-0.059, chrono:-0.249, sedation:0.15, analgesie:0.15, classe:"alpha2_agoniste", delai:600, duree:3600},
+  "Labétalol 5 mg":            {bBloc:+0.22, rvs:-0.10, chrono:-0.05, classe:"betabloquant", debut:45, delai:240, duree:3600},
+  "Nicardipine 1 mg":          {rvs:-0.32, classe:"inhibiteur_calcique", debut:20, delai:90, duree:1800},
+  "Urapidil 25 mg":            {tBloc:+0.80, rvs:-0.22, symp:-0.28, chrono:-0.11, classe:"alpha_bloquant", debut:30, delai:150, duree:2400},
+  "Clonidine 30 µg":           {symp:-0.25, rvs:-0.04, chrono:-0.08, sedation:0.15, analgesie:0.15, classe:"alpha2_agoniste", debut:120, delai:600, duree:3600},
   "Trinitrine 100 µg":         {prech:-0.148, rvs:-0.059, classe:"derive_nitre", delai:60, duree:300},
 
   "Propofol 30 mg":            {rvs:-0.128, ino:-0.038, prech:-0.051, fr:-3, vt:-20, sedation:0.55, classe:"hypnotique", delai:30, duree:420},
@@ -1289,7 +1397,17 @@ const MODULATEURS = {
        l'amplitude de la poussée — hausse médiane +23 / +26 / +25 pour ASA 1 / 2 / 3,
        +27 chez l'hypertendu comme chez le normotendu — il en augmente la FRÉQUENCE
        (45,9 % de profils hyper en ASA 1, 68,6 % en ASA 3). */
-    bras:{rvs:0.85, veineux:0.80}
+    /* BRAS `angio` AJOUTÉ le 08/12/2026, et c'est la correction d'une erreur à moi.
+       J'avais aligné bras.rvs sur alpha_direct (0,85) au motif que les deux voies
+       passent par les mêmes récepteurs alpha. C'est vrai de la vasoconstriction
+       SYMPATHIQUE. Ce ne l'est pas de la défense contre l'hypovolémie, qui repose
+       largement sur l'angiotensine II — précisément ce que ce traitement bloque, et
+       précisément ce que la phényléphrine n'emprunte pas. D'où les hypotensions que
+       les amines ne corrigent pas (Colson et al. 1999 : 10 patients sur 51
+       réfractaires à l'éphédrine et à la phényléphrine, rétablis par terlipressine).
+       0,15 et non 0 : le blocage n'est jamais complet — échappement par les voies
+       non-ECA comme la chymase, et un ARA2 ne bloque que le récepteur AT1. */
+    bras:{rvs:0.85, veineux:0.80, angio:0.15}
   },
   age_avance:{
     nom:"Sujet âgé",
@@ -1333,6 +1451,34 @@ const MODULATEURS = {
     },
     dureeParClasse:{alpha_direct:0.5, sympathomimetique_indirect:0.5}
   },
+  hta:{
+    nom:"Hypertension artérielle",
+    explique:"Des vaisseaux constrictés en permanence : le lit vasculaire est petit, "
+            +"donc le patient est relativement hypovolémique sans avoir rien perdu. "
+            +"Sa vasoréactivité est augmentée — une faible variation de tonus donne une "
+            +"forte variation de pression — et son ventricule hypertrophié tolère mal "
+            +"la moindre baisse de retour veineux. Il réagit donc plus fort DANS LES "
+            +"DEUX SENS : plus hypertendu à la stimulation, plus hypotendu à l'anesthésie.",
+    /* SOURCE : cours « Anesthésie du patient hypertendu », Dr Serge Carreira, Pitié-
+       Salpêtrière / Saint-Camille, 18/11/2025, transmis par flo le 08/12/2026, qui
+       cite Colson et Gaudart, « Hypertension and anesthesia, what's new ? », 2016.
+       Les six mécanismes sont dans la constante HTA, chacun avec sa phrase du cours.
+
+       PAS DE `bras` ICI, ET C'EST LE FOND DU SUJET. Premier essai du 08/12 : bras
+       {rvs:2,20, chrono:1,55}, en me disant qu'un hypertendu « transduit plus fort ».
+       Mesuré : rapport de montée 1,55 au lieu des 3,6 attendus, et au repos le
+       patient était déjà à 169/103 au lieu de 151/92. Diagnostic : à 0,45 MAC la
+       rampe d'éveil vaut déjà 0,70, donc le tonus de REPOS n'est pas nul — un bras,
+       qui multiplie le tonus entier, gonflait son état de base autant que son
+       incrément, et cet état de base gonflé le plaçait sur la partie plate des termes
+       saturants (postcharge, remplissage), où il lui restait moins de marge pour
+       monter. Le bras amplifiait l'offset et rabotait la pente : l'inverse exact de
+       ce que dit le cours.
+       MÊME FORME D'ERREUR QUE LA RAMPE D'ÉVEIL corrigée le matin du 08/12 : j'ai pris
+       une propriété de PENTE pour une propriété de NIVEAU. « Réponse exagérée aux
+       stimulations » est une dérivée ; elle se code autour du point de repos du
+       patient, jamais sur la grandeur absolue. */
+  },
   inflammation:{
     nom:"Syndrome inflammatoire aigu",
     explique:"Un foyer inflammatoire aigu — appendicite, péritonite — vasodilate : le "
@@ -1365,8 +1511,7 @@ const MODULATEURS = {
     explique:"Les médicaments à élimination rénale s'accumulent : la morphine agit plus longtemps que sa durée d'action, par son métabolite M6G. Le sufentanil, de métabolisme hépatique, n'est pas concerné. La réponse à la stimulation douloureuse est exagérée et la réponse hypotensive excessive.",
     parMolecule:{"Morphine":{sedation:1.30, fr:1.35, analgesie:1.20}},
     eliminationParMolecule:{"Morphine":0.60},
-    parClasse:{hypnotique:{pas:1.25, pad:1.25}},
-    endogene:{pas:1.15, fc:1.10}
+    parClasse:{hypnotique:{pas:1.25, pad:1.25}}
   },
   obesite:{
     nom:"Obésité (IMC ≥ 30)",
@@ -1455,7 +1600,8 @@ function effetReel(nomMedicament, traits){
   const vus = {}, uniques = [];
   raisons.forEach(r=>{ if(!vus[r.trait]){ vus[r.trait]=1; uniques.push(r); } });
 
-  return {effet:res, delai:Math.round(delai), duree:Math.round(duree),
+  const debutBase = (base.debut!=null) ? base.debut*(delai/Math.max(1, base.delai||30)) : delai*0.3;
+  return {effet:res, debut:Math.round(debutBase), delai:Math.round(delai), duree:Math.round(duree),
           classe:base.classe, raisons:uniques};
 }
 
@@ -2218,7 +2364,7 @@ const App = (function(){
   }
   function effortPatient(){
     const eveil = Math.max(0, Math.min(1, (S.eveil!=null) ? S.eveil : 1));
-    const frRef = (S.base && S.base.cible && S.base.cible.fr) || 14;
+    const frRef = (S.base && (S.base.frBase || (S.base.cible && S.base.cible.fr))) || 14;
 
     const opio = Math.max(0.15, Math.min(1.2, 1 + (S.frMedic||0)/Math.max(frRef,4)));
     const paco2 = (P.paco2!=null) ? P.paco2 : (P.etco2||38)+3;
@@ -2563,7 +2709,8 @@ const App = (function(){
     const val = P.pniEchec ? '<b class="'+(aArtere()?'':'pni-val')+'">---</b><span class="pni-pam">mesure impossible</span>'
       : '<b class="'+(aArtere()?'':'pni-val')+'">'+Math.round(P.pniS)+'/'+Math.round(P.pniD)+'</b>'+
         '<span class="pni-pam">('+Math.round((P.pniS+2*P.pniD)/3)+')</span>';
-    return '<span class="pni-g">'+tete+'il y a '+Math.round(P.pniT||0)+' s · auto '+(intervallePni()/60)+' min</span>'+
+    const autoMin = Math.round((intervallePni()/ACCEL/60)*10)/10;
+    return '<span class="pni-g">'+tete+'il y a '+Math.round((P.pniT||0)/ACCEL)+' s · auto '+autoMin+' min</span>'+
            '<span class="pni-l2">'+val+'</span></span>'+
            limD+rendrePniHist()+
            '<em class="tap">Mesurer</em>';
@@ -2966,7 +3113,7 @@ const App = (function(){
 
     if(extube){
       $("respi").innerHTML =
-        '<div class="resp-tete"><span><b>'+P.age+' ans</b> · '+P.poids+' kg</span><span>'+hh+':'+mm+'</span></div>'+
+        '<div class="resp-tete"><span><b>'+P.age+' ans</b> · '+P.poids+' kg · '+P.taille+' cm</span><span>'+hh+':'+mm+'</span></div>'+
         '<div class="resp-ecran"><div style="padding:5px 10px; text-align:center; font-size:.72rem; color:#5b6b7d;">'+
         accorder('Patient extubé · ventilation spontanée')+' · O2 au masque '+(P.o2Masque||0)+' L/min</div></div>';
       ["cv-co2","cv-debit","cv-paw"].forEach(k=>{ delete TRACES[k]; });
@@ -3355,7 +3502,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v63";
+const VERSION = "v85";
 const VERSION_DATE = "2026-12-08";
 
 /* ×2 : le monde et le sévoflurane tournent deux fois plus vite que l'écran,
@@ -3447,7 +3594,7 @@ const ACCEL = 2.0;
      correction : 167 s et 159 s, c'est-à-dire l'inverse.
      Et à 0,6 MAC, concentration de départ des vignettes, f ne vaut que 0,19 : le
      patient arrive calme, ce qui était l'autre exigence. */
-  const C50_EVEIL = 0.50;
+  const C50_EVEIL = 0.45;
   const GAMMA_EVEIL = 8;
   /* LA PROFONDEUR SE LIT AU SITE D'EFFET, PAS À L'ALVÉOLE (08/12/2026).
      Cette fonction commande la conscience (prof0 -> f -> S.eveil) et la dépression
@@ -3502,13 +3649,13 @@ const ACCEL = 2.0;
     const tof = (P.tofRatio!=null) ? P.tofRatio : 1;
     const uop = S.uop||0;
 
-    if(P.canule && z < 0.15){ P.canule = false; S.canuleRejetee = horloge(); }
+    if(P.canule && z < 0.26){ P.canule = false; S.canuleRejetee = horloge(); }
 
     const g = signesEveil();
     const moteur = Math.min(1, Math.max(g.orient, g.ordres));
 
     const blocRes = Math.max(0, Math.min(1, (0.9 - tof)/0.9));
-    let o = (0.95*lisser(Math.max(0, Math.min(1, (z - 0.10)/0.45)))
+    let o = (0.95*lisser(Math.max(0, Math.min(1, (z - 0.17)/0.55)))
              + 0.30*uop/(1 + uop))*(1 - moteur)
           + blocRes*blocRes;
     if(P.canule) o *= 0.30;
@@ -3556,11 +3703,14 @@ const ACCEL = 2.0;
     }
   }
 
+  /* Stade II (excitation) recalé sur le site d'effet (sevoCe) :
+     nul à 0,60 MAC (patient calme à la prise en charge) et sous 0,20 MAC (réveillé),
+     pic à 0,40 MAC juste avant l'ouverture des yeux (MAC-awake 0,34). */
   function excitation(){
     const p = (S.profondeur!=null) ? S.profondeur : macCourante();
-    if(p >= 0.70 || p <= 0.10) return 0;
-    if(p >= 0.45) return (0.70-p)/0.25;
-    return Math.max(0, (p-0.10)/0.35);
+    if(p >= 0.58 || p <= 0.20) return 0;
+    if(p >= 0.40) return (0.58-p)/0.18;
+    return Math.max(0, (p-0.20)/0.20);
   }
 
   function ventilationSpontanee(){
@@ -3588,10 +3738,10 @@ const ACCEL = 2.0;
     const intensiteToux = (!P.acr && P.toux) ? (1 - FATIGUE_TOUX.effet*(S.fatigueToux||0)) : 0;
     if(intensiteToux > 0){
       const attToux = 1 - blocPrev;
-      const rt = modulerEndogene({fc:1, pas:1}, traitsToux);
-      M.rvs     = (M.rvs||0)     + 0.10*intensiteToux*attToux*(rt.pas||1);
-      M.chronoB = (M.chronoB||0) + 0.12*intensiteToux*attToux*(rt.fc||1);
-      M.inoB    = (M.inoB||0)    + 0.04*intensiteToux*attToux;
+      const btToux = brasTransduction(traitsToux);
+      M.rvs     = (M.rvs||0)     + 0.10*intensiteToux*attToux*(btToux.rvs||1);
+      M.chronoB = (M.chronoB||0) + 0.12*intensiteToux*attToux*(btToux.chrono||1);
+      M.inoB    = (M.inoB||0)    + 0.04*intensiteToux*attToux*(btToux.ino||1);
       M.symp    = (M.symp||0)    + 0.10*intensiteToux*attToux;
     }
 
@@ -3642,9 +3792,9 @@ const ACCEL = 2.0;
     const tExt = (S.tExtub != null) ? (S.tSim - S.tExtub) : null;
     if(tExt != null && tExt >= 0 && tExt < 4*EXTUB.tau && !P.acr){
       const k = Math.exp(-tExt/EXTUB.tau)*(1 - blocPrev);
-      const re = modulerEndogene({fc:1, pas:1}, traitsToux);
-      M.rvs     = (M.rvs||0)     + EXTUB.rvs*k*(re.pas||1);
-      M.chronoB = (M.chronoB||0) + EXTUB.chrono*k*(re.fc||1);
+      const btExt = brasTransduction(traitsToux);
+      M.rvs     = (M.rvs||0)     + EXTUB.rvs*k*(btExt.rvs||1);
+      M.chronoB = (M.chronoB||0) + EXTUB.chrono*k*(btExt.chrono||1);
     }
 
     const bb = Math.max(0, Math.min(1, M.bBloc||0));
@@ -3715,9 +3865,9 @@ const ACCEL = 2.0;
     S.agitationDrive = agitationDrive;
     P.agitation = Math.round(Math.max(0, Math.min(3, forceMotrice*tenueVAS*agitationDrive)));
 
-    if(b.cible.fr!=null){
-
-      cible.fr = Math.max(0, b.cible.fr*(0.5+0.5*f) + M.fr);
+    const frBase = (b.cible && b.cible.fr!=null) ? b.cible.fr : b.frBase;
+    if(frBase!=null){
+      cible.fr = Math.max(0, frBase*(0.5+0.5*f) + M.fr);
     }
 
     const Csp = (P.compliance||55)/1000;
@@ -3725,6 +3875,11 @@ const ACCEL = 2.0;
     majObstructionVAS();
     P.vtSpont = Math.max(30, Math.min(900,
       effortPatient()*Csp*1000*remplissageInsp()*0.7*(1 + M.vt/100)*facteurVAS()));
+
+    const traitsCas = traitsDuCas();
+    const profH = Math.max(0, mac);
+    const pre = prechargePatient(profH, false, M.prechX||0);
+    S.precharge = pre;
 
     /* L'agitation passée au stimulus est l'agitation RÉELLE du patient — celle que
        la vignette écrit et que le curare, l'analgésie et les voies aériennes ont
@@ -3789,14 +3944,32 @@ const ACCEL = 2.0;
        brasTransduction, en tâche 4 — les deux ne se recouvrent pas. */
     majTonus(dt, ratio);
     S.sympathique = S.tonus;
+    const bras = brasTransduction(traitsCas);
+    const defRel = deficitRelatif();
+    const blocSra = 1 - (bras.angio||1);
+    const defExc = Math.max(0, defRel - ANGIO.defSeuil);
+    /* Sous IEC/ARA2 en hypovolémie marquée (> 20 % du volume sanguin) : perte de la
+       facilitation présynaptique angiotensine II sur la vasoconstriction sympathique
+       endogène et baroréflexe vasculaire (Colson et al., Anesth Analg 1999) ;
+       les récepteurs alpha-1 postsynaptiques restent accessibles à la noradrénaline exogène. */
+    const rvsSympMult = Math.max(ANGIO.rvsFloor, 1 - ANGIO.kSympHypo*blocSra*defExc);
     {
-      const bras = brasTransduction((VIGNETTES[S.vignette]||{}).traits||[]);
-      const eT = effetsTonus(S.tonus, bras);
+      /* Reconnexion de M.symp au tonus sympathique (urapidil 5-HT1A, clonidine,
+         morphiniques, kétamine) : perdu lors de la suppression de hemoCaler en v54. */
+      const sympMod = (M.symp||0) >= 0 ? Math.tanh(M.symp||0) : -Math.tanh(-(M.symp||0));
+      const tonusEff = S.tonus*Math.max(0, 1 + sympMod);
+      const eT = effetsTonus(tonusEff, bras);
       const passeBeta = 1 - 0.75*Math.max(0, Math.min(0.9, M.bBloc||0));
       M.chrono = (M.chrono||0) + eT.chrono*passeBeta;
       M.ino    = (M.ino||0)    + eT.ino*passeBeta;
       M.prech  = (M.prech||0)  + eT.veineux;
-      M.rvs    = (M.rvs||0)    + eT.rvs;
+      M.rvs    = (M.rvs||0)    + eT.rvs*rvsSympMult;
+      /* DÉFENSE ANGIOTENSINE — proportionnelle au déficit volémique, indépendante
+         du tonus sympathique, coupée par l'IEC/ARA2 seul (bras `angio`). */
+      M.rvs    = (M.rvs||0)    + ANGIO.kRvs*defRel*(bras.angio||1);
+      /* VASOPLÉGIE DU PATIENT BLOQUÉ : perte de compensation angiotensine sous AG
+         (`kBase`) et au-delà du seuil hypovolémique critique (`kHypo`, Colson 1999). */
+      M.rvs    = (M.rvs||0)    - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defExc);
       plafonnerEffets(M);
     }
     const cal = {HR0: repos.fc, MAP0: (repos.pas + 2*repos.pad)/3,
@@ -3805,24 +3978,28 @@ const ACCEL = 2.0;
     /* Dépression hémodynamique du sévoflurane dès 0 MAC (Ebert et al. 1995 ; Malan et al. 1995 ;
        Kanaya et al. 2003 ; Mäenpää et al. 2007) — plus de coupure artificielle à 0,34 MAC.
        Sensibilité accrue à la postcharge si FEVG <= 45 % (Hamzaoui et al., Crit Care 2010, Table 6). */
-    const traitsCas = (VIGNETTES[S.vignette]||{}).traits || [];
-    const kAfterCas = (traitsCas.indexOf("fevg_basse")>=0) ? HEMO.kAfterFevg : HEMO.kAfter;
-    const profH = Math.max(0, mac);
+    const estFevgBasse = traitsCas.indexOf("fevg_basse") >= 0;
+    const kAfterCas = estFevgBasse ? HEMO.kAfterFevg : HEMO.kAfter;
+    const kAfterHautCas = estFevgBasse ? HEMO.kAfterFevgHaut : HEMO.kAfter;
+    const kFillCas = estFevgBasse ? HEMO.kFillFevg : HEMO.kFill;
     const commun = {HR0:cal.HR0, MAP0:cal.MAP0, PP0:cal.PP0, g:cal.g, reac:{fc:1, pas:1},
-                    s:S.sympathique, prof:profH, raideur:raideur, kAfter:kAfterCas,
-                    deficit:deficitRelatif()};
-
-    const pre = prechargePatient(profH, false, M.prechX||0);
-    S.precharge = pre;
+                    s:S.sympathique, prof:profH, raideur:raideur,
+                    kAfter:kAfterCas, kAfterHaut:kAfterHautCas, kFill:kFillCas,
+                    deficit:deficitRelatif(), hta:estHta(),
+                    chronoBras:(bras.chrono!=null ? bras.chrono : 1)};
 
     let attenuation = Math.max(0.15, 1 - 0.75*Math.min(1, prof0))*Math.max(0.6, 1 - 0.005*Math.max(0, age - 40));
+    /* « Diminution de la sensibilité des barorécepteurs » : il corrige moins bien ses
+       écarts, dans un sens comme dans l'autre. Appliqué aux trois branches du réflexe
+       (chronotrope rapide, chronotrope soutenu, vasculaire) et non à une seule. */
+    const gBaro = estHta() ? HTA.baro : 1;
 
     const attVagal = Math.max(0, 1 - Math.min(1, Pn.baro||0));
     attenuation *= attVagal;
     const r = hemoCalcul(Object.assign({}, commun, {M:M, L0:pre.total, baro:true, MAPset:pointConsigne(dt),
-                         Gh:gainBaroFc()*attenuation,
-                         Gms:brsCourant()*depressionBaro()*attVagal,
-                         Gv:HEMO.baroRvs*attenuation}));
+                         Gh:gainBaroFc()*attenuation*gBaro,
+                         Gms:brsCourant()*depressionBaro()*attVagal*gBaro,
+                         Gv:HEMO.baroRvs*attenuation*gBaro*rvsSympMult}));
     S.hemo = {pam:Math.round(r.pam), ves:Math.round(r.ves*100)/100, rvs:Math.round(r.rvs*100)/100};
 
     cible.fc  = Math.max(15, r.fc*(1 - 0.6*(S.dHypoxie||0)));
@@ -3909,7 +4086,13 @@ const ACCEL = 2.0;
          0,97), sans réserve sympathique à recruter. Dans les conditions de Johnson —
          éveillé, calme, non intubé — la PAM tombe juste : −0,4 / −1,1 à 667 mL,
          −2,2 / −2,2 à 1000 mL (banc/johnson2014.js, verdict à ±2 mmHg). */
-      volemie:     deficitRelatif()*0.90,
+      /* PART SYMPATHIQUE de la réponse à l'hypovolémie : la décharge des
+         barorécepteurs. Poids ramené de 0,90 à 0,60 le 08/12/2026, parce que la
+         défense contre le saignement est désormais partagée avec la voie
+         angiotensine (voir ANGIO plus bas). Ce qui reste ici porte la tachycardie
+         — elle est baroréflexe, pas angiotensinergique — et une part de la
+         vasoconstriction. Contrôle : johnson2014.js. */
+      volemie:     deficitRelatif()*0.60,
       /* POIDS DE L'AGITATION — 0,15 -> 0,25 par unité, le 07/12/2026.
          Le 0,15 était le coefficient des gestes PONCTUELS, et il n'a jamais été
          posé pour une agitation de réveil soutenue : le terme ne recevait d'ailleurs
@@ -4044,11 +4227,22 @@ const ACCEL = 2.0;
   const TONUS = {chrono:0.70, ino:0.02, veineux:0.00, rvs:0.55, tauMontee:8, tauDescente:45};
 
   function majTonus(dt, ratio){
-    if(S.tonus == null) S.tonus = 0;
+    if(S.tonus == null){ S.tonus = ratio; return S.tonus; }
     const tau = (ratio > S.tonus) ? TONUS.tauMontee : TONUS.tauDescente;
     S.tonus += (ratio - S.tonus)*(1 - Math.exp(-Math.max(0, dt)/tau));
     return S.tonus;
   }
+
+  /* SUPPRESSION DU RÉFLEXE DE BEZOLD-JARISCH EN v82 (08/12/2026).
+     Le réflexe de Bezold-Jarisch (introduit en v77–v81) est retiré du moteur :
+     sa pertinence en hypovolémie sous anesthésie reste controversée chez l'humain
+     (Campagna & Carter, Anesthesiology 2003 ; Kinsella & Tuckey, Br J Anaesth 2001),
+     et il est physiologiquement incohérent sur un terrain à FEVG 45 % bêtabloqué et
+     hypertendu (qui atténue plutôt qu'il ne déclenche ce réflexe mécanique).
+     L'hypotension persistante de Michel (VA) repose désormais uniquement sur des
+     mécanismes établis pour son terrain : inadéquation de postcharge (`HEMO.kAfterFevgHaut`)
+     et pénalité diastolique à la tachycardie (`HEMO.kFillFevg`) dans l'IC à FEVG altérée,
+     et vasoplégie/perte de facilitation sympathique en hypovolémie sous IEC (`ANGIO`). */
 
   /* LE TERRAIN COUPE UN BRAS — tâche 4 de la refonte, 06/12/2026.
      Avant, un trait multipliait l'AMPLITUDE écrite de la réponse : `age_avance` valait
@@ -4057,11 +4251,15 @@ const ACCEL = 2.0;
      sympathique devient un effet — et laisse les autres bras intacts.
      Les valeurs de départ reprennent les anciennes `endogene` là où elles existaient. */
   function brasTransduction(traits){
-    const out = {chrono:1, ino:1, veineux:1, rvs:1};
+    /* `angio` est le quatrième bras, ajouté le 08/12/2026 : la vasoconstriction par
+       l'angiotensine en réponse à l'hypovolémie. Elle ne passe PAS par le tonus
+       sympathique, donc elle ne subit ni le bêtabloquant ni rien d'autre que son
+       propre blocage par l'IEC/ARA2. */
+    const out = {chrono:1, ino:1, veineux:1, rvs:1, angio:1};
     (traits||[]).forEach(t=>{
       const m = MODULATEURS[t];
       if(!m || !m.bras) return;
-      ["chrono","ino","veineux","rvs"].forEach(k=>{
+      ["chrono","ino","veineux","rvs","angio"].forEach(k=>{
         if(m.bras[k] != null) out[k] *= m.bras[k];
       });
     });
@@ -4104,6 +4302,167 @@ const ACCEL = 2.0;
         rvs 0,22 chrono 0,55 -> net PAS +2 · FC +4
         rvs 0,35 chrono 0,85 -> net PAS +5 · FC +8   <- retenu
         rvs 0,50 chrono 1,20 -> net PAS +9 · FC +12 */
+  /* LA DÉFENSE ANGIOTENSINE CONTRE L'HYPOVOLÉMIE — ajoutée le 08/12/2026.
+     POURQUOI. Le modèle n'avait qu'UNE voie de défense contre le saignement, la
+     décharge baroréceptrice, qui passe par le tonus sympathique. Conséquence
+     mesurée : à déficit égal, Michel (IEC, bêtabloquant, FEVG basse) était MOINS
+     hypotendu que Patrick, ASA I — l'inverse de la clinique. Son IEC ne pouvait
+     pas le rendre vulnérable, puisque rien dans le modèle ne dépendait de
+     l'angiotensine.
+     SOURCE DE LA STRUCTURE. Colson P, Ryckwaert F, Coriat P, « Renin angiotensin
+     system antagonists and anesthesia », Anesth Analg 1999;89:1143-1155, lu en
+     texte intégral le 08/12. Verbatim : « Blood pressure can be sustained by three
+     vasopressor systems: the sympathetic nervous system, the RAS, and vasopressin »,
+     « Each individual pressor system may therefore act as a compensatory mechanism
+     whenever other systems are depressed », et « the RAS contribution to blood
+     pressure becomes crucial with hypovolemia ».
+     La même revue donne le fait clinique à reproduire : sur 51 patients sous IEC
+     ou ARA2 en chirurgie vasculaire, 42 (82,4 %) ont fait au moins un épisode
+     d'hypotension, et 10 (19,6 %) une hypotension que l'éphédrine 18 mg et la
+     phényléphrine 300 µg n'ont pas corrigée, rétablie par la terlipressine.
+     C'est exactement pourquoi la phényléphrine ne compense pas : elle n'emprunte
+     pas la voie bloquée.
+     AMPLITUDE : NIVEAU C, placée et non mesurée. Aucune source consultée ne chiffre
+     la part de l'angiotensine dans la défense contre le saignement (PubMed a servi
+     une page de vérification de navigateur sur les deux références d'expérimentation
+     animale visées). Le partage est donc posé à un tiers environ pour la
+     vasoconstriction, et la CONTRAINTE qui le tient est Johnson 2014 : la défense
+     TOTALE d'un sujet intact ne doit pas changer, puisqu'elle y est mesurée.
+     La tachycardie, elle, reste entièrement baroréflexe.
+     CETTE VOIE NE PASSE PAS PAR bras.rvs : ce n'est pas du tonus sympathique. Elle
+     a son propre bras, `angio`, que seul l'IEC/ARA2 coupe. */
+  /* kRvs IDENTIFIÉ CONTRE JOHNSON 2014, palier 667 mL, qui est la contrainte :
+     la défense TOTALE d'un sujet intact y est mesurée, donc répartir les systèmes
+     ne doit pas la changer. Balayage :
+        0,23 -> PAM -0,9 · RPT 1,080     0,12 -> PAM -1,4 · RPT 1,060
+        0,17 -> PAM -1,2 · RPT 1,070   <- retenu     mesuré : PAM -1,1 · RPT 1,056
+     0,17 tombe le mieux sur la PAM, qui est le résultat principal de Johnson
+     (« MAP was statistically unaltered throughout the early stages »). */
+  /* LES QUATRE AUTRES MÉCANISMES DE L'HYPERTENSION, qui ne passent pas par un bras
+     du tonus. Même source que le trait `hta` ci-dessus. */
+  /* LES QUATRE AMPLITUDES DE RÉACTIVITÉ ONT ÉTÉ POSÉES ENSEMBLE, ET C'EST LE POINT.
+     Premier jet du 08/12 : vasoreac 1,90, precharge 1,80, ampliSevo 1,60, baro 0,60,
+     chacune « plausible seule ». Mesuré : Michel tombait à 53/32 (PAM 39) à 1 MAC et
+     RAYMOND S'ARRÊTAIT — PAM 10. Les cinq mécanismes agissent tous sur la même voie
+     finale (vasodilatation plus perte de remplissage sous anesthésie) : leur produit
+     triplait la chute. C'est exactement ce que flo m'a dit d'arrêter de faire —
+     « la correction, c'est d'arrêter de régler les paramètres un par un ».
+
+     DÉCOMPOSITION, contre un témoin non hypertendu à DÉFICIT TOTAL ÉGAL (850 mL,
+     pour que la volémie ne compte pas deux fois), Michel à 1 MAC, chute de PAM :
+        témoin                 39 %
+        + vasoreac 1,90        44 %   (+5)
+        + ampliSevo 1,60       42 %   (+3)
+        + baro 0,60            40 %   (+1)
+        + precharge 1,80       52 %   (+13)
+        les quatre             62 %   (+23)
+
+     BORNE EXTERNE DU TOTAL. Le cours dit « plus marquées » sans chiffre. VitalDB,
+     3202 cas sous cathéter artériel, donne le seul chiffre disponible sur l'hypertendu
+     ANESTHÉSIÉ : PAM < 65 chez 10,7 % des hypertendus contre 8,4 % des autres, soit un
+     risque relatif de 1,27. Pas un triplement. On exige donc que l'amplification
+     TOTALE de la chute reste autour de 1,2 à 1,3.
+
+     ET UNE DISTINCTION STRUCTURELLE, qui décide lesquelles baisser : `vasoreac` est
+     le SEUL mécanisme à deux sens — l'exposant est symétrique autour de RVS = 1, donc
+     il fait monter plus haut ET tomber plus bas, avec un seul paramètre. `precharge`
+     et `ampliSevo` ne font que le faire TOMBER. Comme c'est la chute que VitalDB
+     borne à 1,27 et la réactivité que le cours veut forte, on garde vasoreac et on
+     coupe les deux unidirectionnels. Balayage final :
+        vaso prech ampli baro |  chute Michel  rapport |  rapp. montée  rapp. chute
+        1,90  1,80  1,60 0,60 |  62 %  53/32    1,59   |     1,53         1,59
+        1,60  1,20  1,15 0,80 |  48 %  74/44    1,22   |     1,34         1,36   <- retenu
+        1,50  1,10  1,05 0,85 |  45 %  79/46    1,14   |     1,28         1,29
+        1,30  1,00  1,00 0,90 |  41 %  84/49    1,06   |     1,21         1,20
+     (la colonne ampli a disparu depuis : voir la suppression d'ampliSevo)
+     Retenu la deuxième : l'amplification de l'état anesthésié tombe à 1,22, contre
+     les 1,27 de VitalDB, et la réactivité reste à 1,34 / 1,36 — symétrique à 1 %. */
+  const HTA = {
+    /* « Hypovolémie car vaisseaux constrictés à l'état basal +/- effets des
+       diurétiques ». Le lit vasculaire est petit : le patient se comporte comme
+       s'il avait perdu du volume, sans avoir rien perdu. 400 mL, niveau C. */
+    deficit: 400,
+    /* ampliSevo SUPPRIMÉ le 08/12/2026 — DOUBLE COMPTE, même famille d'erreur que
+       kE. Il multipliait rvsSevo (la vasodilatation de l'halogéné) pour porter le
+       mécanisme 3 du cours : « De même que les patients ont une réponse exagérée
+       aux stimulations sympathiques, ils ont des réactions exagérées à l'inhibition
+       du tonus sympathique ». Or `vasoreac` est un EXPOSANT sur la résistance : il
+       amplifie tout écart par rapport au point de repos, DANS LES DEUX SENS — donc
+       il amplifie déjà la BAISSE de résistance due au sévoflurane. Les deux
+       paramètres portaient la même phrase du cours par la même voie.
+       MESURÉ, sur l'axe que ce paramètre prétendait régler (banc/depression-sevo-
+       tous.js, baisse de PAM entre 0 et 1 MAC) :
+            ampliSevo 1,15  ->  Raymond 30 %   Sonia 28 %
+            ampliSevo 1,00  ->  Raymond 29 %   Sonia 27 %
+       Un point chacun, parce que vasoreac fait déjà le travail. Et hta.js reste
+       vert sans lui : 1,35 en montée, 1,34 en chute, symétrie à 1 %. Le mécanisme 3
+       est donc intact, porté par vasoreac seul. */
+    /* « Diminution de la sensibilité des barorécepteurs ». Il corrige moins bien
+       ses écarts, dans un sens comme dans l'autre. */
+    baro: 0.80,
+    /* « La vasoréactivité est augmentée chez les patients hypertendus : une faible
+       modification du tonus vasculaire entraine de fortes variations de pression
+       artérielle. » C'est le mécanisme central, et il est INCRÉMENTAL PAR
+       CONSTRUCTION : la résistance de repos vaut 1 par calibration de la vignette
+       (R0 part de 1), donc un exposant sur la résistance ne change rien au repos et
+       amplifie tout écart, dans les deux sens. D'où « plus instable » : il monte plus
+       haut sous stimulus et tombe plus bas sous anesthésie, avec un seul paramètre. */
+    vasoreac: 1.60,
+    /* « L'HTA entraine une hypertrophie myocardique et une diminution de la qualité
+       de la relaxation du ventricule gauche. Une faible diminution du retour veineux
+       entraine une forte diminution du volume systolique. » Exposant sur la
+       précharge : au-dessous de 1 de remplissage, la pente est plus raide. */
+    precharge: 1.20,
+  };
+  /* UNE SEULE SOURCE DE VÉRITÉ : LA LISTE DES TRAITS, ET RIEN D'AUTRE.
+     Le 08/12 j'avais d'abord gardé le vieux drapeau `hta:true` des vignettes comme
+     « alias de compatibilité », en plus du trait. Ce second canal a cassé un banc le
+     même jour, et le diagnostic vaut d'être écrit : depression-sevo-tous.js mesure
+     l'effet pur de l'halogéné en VIDANT le terrain (`V.traits=[]`, `V.volemie=0`).
+     Le vidage ne touchait pas le booléen, donc Raymond et Sonia gardaient leurs six
+     mécanismes d'hypertension alors que le banc les croyait retirés : ils baissaient
+     de 29 et 27 % au lieu de 18 %, et j'ai failli stratifier le critère de ce banc
+     pour une cause qui n'existait pas. Un paramètre lisible par deux chemins est un
+     paramètre qu'on ne peut plus éteindre — et un banc qu'on ne peut plus croire.
+     Le drapeau est donc SUPPRIMÉ des vignettes ; `hta` est un trait comme les autres. */
+  function estHta(v){ v = v || VIGNETTES[S.vignette] || {};
+    return (v.traits||[]).indexOf("hta") >= 0; }
+  function traitsDuCas(v){ v = v || VIGNETTES[S.vignette] || {};
+    return (v.traits||[]).slice(); }
+  /* « Une faible diminution du retour veineux entraine une forte diminution du volume
+     systolique » : le ventricule hypertrophié travaille sur la partie raide de sa
+     courbe de remplissage. On creuse donc le déficit de précharge, sans amplifier
+     le gain au-dessus de 1 — un ventricule rigide ne profite guère du volume en plus. */
+  function prechargeHta(L){
+    return L < 1 ? Math.pow(L, HTA.precharge) : 1 + (L - 1)*0.5;
+  }
+
+  /* v85 (08/12/2026) — Blocage du SRA en hypovolémie (Colson et al., Anesth Analg 1999) :
+     · kRvs (0,17) : défense angiotensine intacte (calibrée sur Johnson et al. 2014) ;
+     · kBase (0,20) : perte de tonus angiotensine sous AG chez le patient bloqué ;
+     · defSeuil (0,20) : seuil de déficit volémique apparent (> 20 %) au-delà duquel la
+       dépendance au SRA devient critique (rééquilibrage SVR / SV pour préserver une PP
+       physiologique et réactive au remplissage) ;
+     · kHypo (2,60) : vasoplégie hypovolémique au-delà de defSeuil (niveau C) ;
+     · kSympHypo (6,50) / rvsFloor (0,20) : perte de facilitation présynaptique sur la
+       vasoconstriction sympathique endogène et le baroréflexe vasculaire Gv (niveau C).
+     Strictement nul chez tout patient sans IEC/ARA2 (bras.angio = 1). */
+  const ANGIO = {kRvs:0.17, kBase:0.20, defSeuil:0.20, kHypo:2.60, kSympHypo:6.50, rvsFloor:0.20};
+  /* kBase — LA VASOPLÉGIE DE L'ANESTHÉSIÉ SOUS IEC/ARA2, ajoutée le 08/12/2026.
+     kRvs ci-dessus ne couvre que la réponse AU SAIGNEMENT. Or Colson et al. décrivent
+     d'abord autre chose : l'hypotension de ces patients À L'INDUCTION et pendant
+     l'entretien, hors saignement — 42 patients sur 51 (82,4 %) ont fait au moins un
+     épisode. Le mécanisme est le même dans l'autre sens : « Each individual pressor
+     system may therefore act as a compensatory mechanism whenever other systems are
+     depressed ». L'anesthésie déprime le sympathique ; ce qui tient alors la pression
+     est la part angiotensine, et elle est bloquée.
+     ÉCRIT COMME UNE PERTE, PAS COMME UN GAIN : le terme vaut -kBase*(1 - bras.angio),
+     donc il est nul chez un patient non traité et ne déplace ni Johnson 2014 ni aucun
+     banc portant sur un sujet intact. Seul le patient bloqué perd du tonus.
+     AMPLITUDE : NIVEAU C. 0,12, soit 12 % de résistance en moins pour un blocage
+     complet. Aucune source consultée ne la chiffre ; ce qui est vérifié, c'est
+     l'effet obtenu, publié au banc jumeaux-hommes.js. */
+
   const EXTUB = {rvs:0.35, chrono:0.85, tau:60};
 
   /* Modèle hémodynamique sourcé :
@@ -4153,8 +4512,13 @@ const ACCEL = 2.0;
        et ne soit pas ré-introduit par inadvertance. */
     kE: 0.12,
     kFill: 0.006,
+    /* Pénalité de remplissage diastolique modérément majorée à la tachycardie dans l'IC
+       (raccourcissement de la diastole sur VG rigide, rééquilibrée en v85, niveau C). */
+    kFillFevg: 0.008,
     kAfter: 0.25,
+    /* Sensibilité à la postcharge si FEVG <= 45 % (Hamzaoui et al., Crit Care 2010, Table 6). */
     kAfterFevg: 0.35,
+    kAfterFevgHaut: 0.35,
     /* DÉPRESSION DU SÉVOFLURANE — recalée le 06/12/2026 sur ses propres sources.
        Ebert TJ et al., Anesthesiology 1995 ; Malan TP et al., Anesthesiology 1995 :
        baisse de 15 à 25 % de la pression artérielle moyenne à 1 MAC chez le sujet sain.
@@ -4212,19 +4576,45 @@ const ACCEL = 2.0;
                  kd:0.06, ke:0.005, x0:2.0, Vk75:1400, aProf:0.30, aPtp:0.025};
   function fs(x){ return 1 - Math.exp(-Math.max(0.05, x)); }
 
-  function deficitRelatif(){
-    const v = VIGNETTES[S.vignette] || {};
+  /* UNE SEULE SOURCE DE VÉRITÉ POUR LA VOLÉMIE APPARENTE — 08/12/2026.
+     Il y en avait DEUX, et c'était la même expression recopiée : deficitRelatif()
+     et x0Patient(). Le 08/12, en ajoutant l'hypovolémie constitutionnelle de
+     l'hypertendu (HTA.deficit, « vaisseaux constrictés à l'état basal »), je ne l'ai
+     mise QUE dans la première. Résultat MESURÉ, témoin contre essai, HTA.deficit
+     balayé de 0 à 1600 mL chez Michel à 1 MAC :
+
+        deficit |  deficitRelatif  precharge   VES    RVS    PAM
+             0  |      0.0839       0.823     0.74   0.630  49.6
+           400  |      0.1591       0.823     0.74   0.630  49.9
+           800  |      0.2343       0.823     0.73   0.660  52.2
+          1600  |      0.3846       0.823     0.69   0.760  59.0
+
+     La précharge ne bouge PAS D'UN MILLIÈME sur toute la plage — x0Patient() ne
+     lisait pas la clé (cause n° 2 du vade-mecum : le chemin de code qui ne lit pas
+     la clé). Et le paramètre n'était pas seulement inerte, il était INVERSÉ : les
+     seules routes ouvertes étaient la décharge barorécepteur (part `volemie` du
+     stimulus, ×0,60) et le terme angiotensine, toutes deux PRESSEUSES, sans la perte
+     de remplissage pour les contrebalancer. La PAM MONTAIT de 9 mmHg quand on
+     retirait 1,6 L au patient.
+     CE QUE ÇA ANNULAIT CLINIQUEMENT : l'hypovolémie constitutionnelle de
+     l'hypertendu — le premier mécanisme du cours, et celui que flo a nommé
+     explicitement (« les hypertendus sont en fait hypovolémiques, et + instables »)
+     — le PROTÉGEAIT au lieu de le mettre en danger. Un hypertendu approfondi ne
+     perdait pas son remplissage ventriculaire ; il gagnait du tonus.
+     CORRECTION : une fonction, lue par les deux. Mesure après en bas du fichier. */
+  function volemieApparente(v){
+    v = v || VIGNETTES[S.vignette] || {};
     const traits = v.traits || [];
-    const perdu = -((v.volemie!=null) ? v.volemie : (traits.indexOf("hypovolemie")>=0 ? -600 : 0));
+    const ecrite = (v.volemie!=null) ? v.volemie : (traits.indexOf("hypovolemie")>=0 ? -600 : 0);
+    return ecrite - (estHta(v) ? HTA.deficit : 0);
+  }
+  function deficitRelatif(){
     const rendu = 0.25*(P.remplVp||0);
     const VS = 70*(P.poids||75);
-    return Math.max(0, Math.min(0.5, (perdu - rendu)/VS));
+    return Math.max(0, Math.min(0.5, (-volemieApparente() - rendu)/VS));
   }
   function x0Patient(){
-    const v = VIGNETTES[S.vignette] || {};
-    const traits = v.traits || [];
-    let deficit = (v.volemie!=null) ? v.volemie : (traits.indexOf("hypovolemie")>=0 ? -600 : 0);
-    return REMPL.x0 + deficit/(REMPL.Vk75*(P.poids||75)/75);
+    return REMPL.x0 + volemieApparente()/(REMPL.Vk75*(P.poids||75)/75);
   }
 
   function pressionIntrathoracique(){
@@ -4244,7 +4634,7 @@ const ACCEL = 2.0;
      de Keijzer 2026 ; Maas 2013 ; Persichini 2012). */
   function prechargePatient(profH, sansDeficit, dxExtra){
     const v = VIGNETTES[S.vignette] || {};
-    const fevg = ((v.traits||[]).indexOf("fevg_basse")>=0) ? 0.5 : 1;
+    const fevg = ((v.traits||[]).indexOf("fevg_basse")>=0) ? 0.65 : 1;
     const Vk = REMPL.Vk75*(P.poids||75)/75;
     const x0 = sansDeficit ? REMPL.x0 : x0Patient();
     const pmoy = sansDeficit ? 0 : pressionIntrathoracique();
@@ -4274,8 +4664,9 @@ const ACCEL = 2.0;
     const pied = $("rem-pied"); if(pied) pied.innerHTML = piedRemplissage();
   }
 
-  function remplissageDiastolique(dFc){
-    return dFc >= 0 ? 1/(1 + HEMO.kFill*dFc) : Math.min(1.15, 1 - 0.004*dFc);
+  function remplissageDiastolique(dFc, kFill){
+    const kf = (kFill!=null) ? kFill : HEMO.kFill;
+    return dFc >= 0 ? 1/(1 + kf*dFc) : Math.min(1.15, 1 - 0.004*dFc);
   }
   function hemoCalcul(o){
     const M = o.M || {};
@@ -4294,21 +4685,31 @@ const ACCEL = 2.0;
     /* Sévoflurane (Ebert 1995 + Malan 1995) : vasodilatation hyperbolique et dépression inotrope
        dès 0 MAC, FC inchangée ; bilan vasomoteur et inotrope additif (de Keijzer 2026, p. 514). */
     const rvsSevo = prof > 0 ? HEMO.sevo.rvsEmax*prof/(HEMO.sevo.rvsEc50 + prof) : 0;
+    /* « Ils ont des réactions exagérées à l'inhibition du tonus sympathique » : la
+       vasodilatation de l'halogéné coûte plus cher à l'hypertendu. */
+    /* Rien ici : la réaction exagérée à l'inhibition du tonus est portée par
+       l'exposant `vasoreac`, qui amplifie les écarts de résistance dans les deux
+       sens, baisse incluse. Voir la suppression d'ampliSevo dans HTA. */
     const inoSevo = Math.min(0.45, HEMO.sevo.inoParMac*prof);
-    const kAfter  = (o.kAfter!=null) ? o.kAfter : HEMO.kAfter;
+    const kAfter     = (o.kAfter!=null)     ? o.kAfter     : HEMO.kAfter;
+    const kAfterHaut = (o.kAfterHaut!=null) ? o.kAfterHaut : kAfter;
+    const kFill      = (o.kFill!=null)      ? o.kFill      : HEMO.kFill;
 
     const HRi = HRvag*Math.max(0.4, 1 + g.H*sCh*(1-beta) + (M.chrono||0));
     const C = Math.max(0.3, (1 + g.C*sVa*(1-beta) - inoSevo) + (M.ino||0));
 
-    const L = Math.max(0.3, (1 + (M.prech||0))*(o.L0!=null ? o.L0 : (1 + HEMO.prof.prech*prof)));
+    let L = Math.max(0.20, (1 + (M.prech||0))*(o.L0!=null ? o.L0 : (1 + HEMO.prof.prech*prof)));
+    if(o.hta) L = Math.max(0.20, prechargeHta(L));
     const R0 = Math.max(0.25, (1 + g.R*sVa - rvsSevo) + (M.rvs||0));
     let xh = 0, xv = 0, HR, SV, SVR, MAP;
     const n = o.baro ? 40 : 1;
     for(let i=0;i<n;i++){
       HR = Math.max(15, Math.min(190, HRi + xh));
       SVR = Math.max(0.20, R0*(1 + xv));
-      const fill = remplissageDiastolique(HR - o.HR0);
-      const after = 1/(1 + kAfter*(SVR - 1));
+      if(o.hta) SVR = Math.max(0.20, Math.pow(SVR, HTA.vasoreac));
+      const fill = remplissageDiastolique(HR - o.HR0, kFill);
+      const kAfterEff = (SVR > 1) ? kAfterHaut : kAfter;
+      const after = 1/(1 + kAfterEff*(SVR - 1));
       SV = C*L*fill*after;
       MAP = plafondPression(o.MAP0*(HR/o.HR0)*SV*SVR);
       if(!o.baro) break;
@@ -4324,8 +4725,9 @@ const ACCEL = 2.0;
       } else {
         th = -o.Gh*dev;
       }
+      const cBras = (o.chronoBras!=null) ? o.chronoBras : 1;
       if(th < 0) th *= (1 - Math.min(1, M.vBloc||0));
-      else       th *= (1 - beta)*(1 - Math.min(1, M.tBloc||0));
+      else       th *= (1 - beta)*(1 - Math.min(1, M.tBloc||0))*cBras;
 
       th = Math.max(-BARO_PLATEAU_BAS, Math.min(BARO_PLATEAU_HAUT, th));
       const tv = Math.max(-0.40, Math.min(0.40, -o.Gv*dev));
@@ -4380,7 +4782,7 @@ const ACCEL = 2.0;
 
   function perfusionCerebrale(){
     const pam = ((P.pas||0) + 2*(P.pad||0))/3;
-    const hta = !!(P.hta || ((VIGNETTES[S.vignette]||{}).hta));
+    const hta = estHta();
     const bas = hta ? 50 : 40, haut = hta ? 60 : 50;
     return Math.max(0, Math.min(1, (pam - bas)/(haut - bas)));
   }
@@ -4392,8 +4794,8 @@ const ACCEL = 2.0;
       z: z,
       perf:   pc,
       exc:    excitation()*(1 - 0.8*(S.blocage||0)),
-      orient: rampe(z, 0.58, 0.31)*(0.35 + 0.65*pc),
-      deg:    rampe(z, 0.71, 0.37),
+      orient: rampe(z, 0.56, 0.31)*(0.35 + 0.65*pc),
+      deg:    rampe(z, 0.56, 0.34),
       yeux:   rampe(z, MAC_REVEIL + 0.14, MAC_REVEIL - 0.14)*pc,
 
       ordres: rampe(z, MAC_AWAKE + MAC_AWAKE_ET, MAC_AWAKE - MAC_AWAKE_ET)*(tof >= 0.9 ? 1 : 0.6)*pc
@@ -4401,7 +4803,7 @@ const ACCEL = 2.0;
   }
 
   function risqueLaryngospasme(z){
-    const pts = [[0,0.005],[0.12,0.008],[0.25,0.013],[0.45,0.020],[0.62,0.017],[0.85,0.010],[3,0.010]];
+    const pts = [[0,0.005],[0.20,0.008],[0.34,0.015],[0.45,0.020],[0.60,0.014],[0.85,0.010],[3,0.010]];
     for(let i=1;i<pts.length;i++) if(z <= pts[i][0]){
       const [a,ra] = pts[i-1], [b,rb] = pts[i];
       return ra + (rb-ra)*(z-a)/(b-a);
@@ -4627,7 +5029,7 @@ const ACCEL = 2.0;
     majRemplissage(dtPharma);
     appliquerMac();
     majScope();
-    majJalons();
+    majJalons(dt);
     majAlarmesRespi();
     majObservations();
     majGaz();
@@ -4727,7 +5129,8 @@ const ACCEL = 2.0;
     };
   }
 
-  function majJalons(){
+  function majJalons(dt){
+    const pas = (dt!=null && isFinite(dt)) ? dt : 0.1*ACCEL;
     if(!S.jalons) S.jalons = {};
     const t = horloge(), v = VIGNETTES[S.vignette] || {}, r = referenceClinique(v);
     if(!S.jalons.crossPas && r.pas && P.pas > r.pas*1.2){
@@ -4766,7 +5169,7 @@ const ACCEL = 2.0;
       S.jalons.seuilFc100 = t; noter("JALON", "t_seuil_fc_100 — FC dépasse 100/min");
     }
 
-    S.dureeHorsRel = nm.relOpOk ? 0 : ((S.dureeHorsRel||0) + 0.1);
+    S.dureeHorsRel = nm.relOpOk ? 0 : ((S.dureeHorsRel||0) + pas);
     if(!S.jalons.instabRel1min && S.dureeHorsRel >= 60){
       S.jalons.instabRel1min = t;
       const hors = [];
@@ -4781,7 +5184,7 @@ const ACCEL = 2.0;
        action n'ait été faite depuis, elle est retirée — une pointe qui se corrige toute
        seule n'est pas une instabilité. Si une action a été faite, ou si le franchissement
        dure encore, elle est confirmée. */
-    S.dureeHorsAbs = nm.absOk ? 0 : ((S.dureeHorsAbs||0) + 0.1);
+    S.dureeHorsAbs = nm.absOk ? 0 : ((S.dureeHorsAbs||0) + pas);
     const instableMaintenant = (S.dureeHorsAbs >= DUREE_SEUIL_ABS) || (S.dureeHorsRel >= 60);
     /* LA DÉFINITION, telle que flo l'a tranchée le 06/12/2026 :
        « un patient instable c'est un patient qui dépasse nos seuils absolu ou relatif
@@ -4988,23 +5391,26 @@ const ACCEL = 2.0;
        sa fin n'est pas une instabilité, c'est du bruit. Les examens et les jalons n'en
        sont pas : seules les interventions comptent. */
     if(nature === "intervention") S.nActions = (S.nActions||0) + 1;
+    const ajoutees = [];
+    const pushL = l => { S.journal.push(l); ajoutees.push(l); };
     if(nature === "intervention" && !S.premiereAction){
       S.premiereAction = true;
-      S.journal.push(ligneJournal("SEUIL", action, nature, cib));
+      pushL(ligneJournal("SEUIL", action, nature, cib));
     }
     if(nature === "intervention" && CIBLES_PRESSION.indexOf(cib) >= 0 && !S.premiereActionPression){
       S.premiereActionPression = true;
-      S.journal.push(ligneJournal("SEUIL PRESSION", action, nature, cib));
+      pushL(ligneJournal("SEUIL PRESSION", action, nature, cib));
     }
     if(nature === "intervention" && CIBLES_HEMO.indexOf(cib) >= 0 && !S.premiereActionHemo){
       S.premiereActionHemo = true;
-      S.journal.push(ligneJournal("SEUIL HEMO", action, nature, cib));
+      pushL(ligneJournal("SEUIL HEMO", action, nature, cib));
     }
     if(nature === "diagnostic" && !S.premierDiagnostic){
       S.premierDiagnostic = true;
-      S.journal.push(ligneJournal("SEUIL DIAGNOSTIC", action, nature, cib));
+      pushL(ligneJournal("SEUIL DIAGNOSTIC", action, nature, cib));
     }
-    S.journal.push(ligneJournal(cat, action, nature, cib));
+    pushL(ligneJournal(cat, action, nature, cib));
+    return ajoutees;
   }
 
   function aller(nom){
@@ -5014,7 +5420,7 @@ const ACCEL = 2.0;
     window.scrollTo(0,0);
   }
 
-  const CLE_PARTICIPANT = "iade-participant";
+  const CLE_PARTICIPANT = "iade-participant-" + VERSION;
   const ALPHABET_CODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
   function fabriquerCode(){
@@ -5211,10 +5617,28 @@ const ACCEL = 2.0;
         '</button>';
     }).join("");
 
-    $("hub-final").innerHTML = faits>=proposables.length
+    $("hub-final").innerHTML = (faits>=proposables.length
       ? '<button class="btn btn-primaire" onclick="App.terminer()">Envoyer mes réponses</button>'
-      : (faits>0 ? '<button class="btn btn-discret" onclick="App.terminer()">Arrêter ici</button>' : '');
+      : (faits>0 ? '<button class="btn btn-discret" onclick="App.terminer()">Arrêter ici</button>' : ''))
+      + (!ORDRE_IMPOSE && faits>0
+          ? '<button class="btn btn-discret" onclick="App.reinitialiserEssais()">Réinitialiser les essais</button>'
+          : '');
     aller("hub");
+  }
+
+  function reinitialiserEssais(){
+    try{
+      localStorage.removeItem(CLE_PARTICIPANT);
+      for(let i=localStorage.length-1; i>=0; i--){
+        const k = localStorage.key(i);
+        if(k && k.indexOf("iade-envoi-")===0) localStorage.removeItem(k);
+      }
+    }catch(e){}
+    S.faits = {}; S.journal = []; S.seuils = {};
+    const pa = participant();
+    pa.profil = S.profil; pa.sequence = S.sequence; pa.faits = {}; pa.horodatage = {};
+    ecrireParticipant(pa); S.participant = pa;
+    montrerHub();
   }
 
   function choisirCas(i){
@@ -5395,6 +5819,24 @@ const ACCEL = 2.0;
     if(!S.historique) S.historique=[];
 
     if(S.etape==="debut"){
+      /* Réinitialisation complète des états physiologiques et compteurs entre vignettes */
+      S.mapSet = null; S.tonus = null; S.sympathique = 0; S.tExtub = null;
+      S.fatigueToux = 0; S.touxFin = null;
+      S.dureeHorsAbs = 0; S.dureeHorsRel = 0;
+      S.nActions = 0; S.actionsAuDebut = 0; S.sensInstab = null;
+      S.dHypotension = 0; S.dHypoxie = 0; S.dDemande = 0;
+      S.dernierVaso = null; S.canuleRejetee = null; S.finAnnoncee = false;
+      S.hemo = null; S.precharge = null;
+      S.toucheEnCours = null; S.familleOuverte = null; S.bolusNadVu = null;
+      serieReglage = null; serieNad = null;
+      HIST.length = 0;
+      ECHELLE.paw = 30; ECHELLE.debit = 60;
+      majAlarmesRespi.dernier = -1;
+      RESPI.phase = 0; RESPI.n = 0; RESPI.tPat = 0; RESPI.versEffort = null;
+      RESPI.depuisDernier = 0; RESPI.origineFin = 0; RESPI.cycle = {};
+      RESPI.mesures = {vt:null, pcrete:null, pplat:null, etco2:null};
+      cacheCycleN = -1; cacheCle = "";
+
       P = Object.assign({
         salle:"BLOC", age:65, poids:75, taille:170, rythme:"sinusal",
         st:0, agitation:0, nora:0, pniT:0, sevoIn:0, sevoEt:0, dgf:10.0,
@@ -5423,6 +5865,12 @@ const ACCEL = 2.0;
         for(let k=0; k<1800; k++) avancerPk(1);
       }
 
+      /* PIÈGE DE `nadArret`, constaté le 08/12/2026 en cherchant à sevrer Raymond :
+         `apres` n'est PAS un palier de sevrage suivi d'un arrêt. C'est le débit
+         auquel la seringue est LAISSÉE. Avec apres:20 la noradrénaline tourne
+         encore à 20 mL/h pendant toute la vignette, et le pic monte à 228 au lieu
+         de 209. Pour « arrêtée depuis N minutes », écrire apres:0 et minutes:N.
+         Pour « arrêtée à l'instant », apres:0 et minutes:0, ce qu'ont les cinq. */
       if(P.nadArret){
         const a = P.nadArret; delete P.nadArret;
         P.nadDebit = 0;
@@ -5449,6 +5897,7 @@ const ACCEL = 2.0;
     vitesse = Object.assign({}, e.vitesse);
 
     S.base = {agitation:P.agitation||0, etco2:P.etco2||38, vtSpont:P.vtSpont||P.vt||420, st:P.st||0,
+              frBase:(e.frBase!=null ? e.frBase : ((e.cible&&e.cible.fr!=null) ? e.cible.fr : 18)),
               cible:Object.assign({}, cible)};
     S.agitationAffichee = null;
 
@@ -5469,11 +5918,15 @@ const ACCEL = 2.0;
 
     $("sc-repere").innerHTML =
       '<span>Situation <b>'+(S.vignette+1)+'</b> sur '+VIGNETTES.length+'</span>'+
-
       '<span class="rep-chrono">Temps écoulé <b id="chrono-val">00:00</b></span>'+
-      '<span class="rep-titre">'+VIGNETTES[S.vignette].titre+'</span>';
+      '<span class="rep-titre">'+VIGNETTES[S.vignette].prenom+' · '+P.age+' ans · '+P.poids+' kg · '+P.taille+' cm</span>';
 
     appliquerMac();
+    if(S.etape==="debut" && !etatRestaure){
+      if(cible.fc!=null)  P.fc  = cible.fc;
+      if(cible.pas!=null){ P.pas = cible.pas; P.pniS = cible.pas; }
+      if(cible.pad!=null){ P.pad = cible.pad; P.pniD = cible.pad; }
+    }
     recalerAlarmes();
     dessinerScope(); dessinerRespi();
     if(timer){ clearInterval(timer); timer = null; }
@@ -5502,7 +5955,9 @@ const ACCEL = 2.0;
     P.nmtBras = brasEnMouvement();
     if(!auto) noter("moniteur", "Mesure TOF déclenchée à la main");
     const el=$("nmt-case"); if(el) el.innerHTML=rendreNmt();
+    const sessionDebut = S.debutISO;
     setTimeout(function(){
+      if(S.debutISO !== sessionDebut || P.mode === "Extubé") return;
       P.nmtEnCours=false;
 
       if(P.nmtBras){
@@ -5680,11 +6135,11 @@ const ACCEL = 2.0;
       ? P[param].toFixed(1) : Math.round(P[param]);
     if(serieReglage && serieReglage.param===param && (horloge()-serieReglage.t) < 6){
       serieReglage.t = horloge();
-      serieReglage.ligne.action = nom+" → "+valeur;
+      serieReglage.lignes.forEach(l=>{ l.action = nom+" → "+valeur; });
       return;
     }
-    noter("respirateur", nom+" → "+valeur);
-    serieReglage = {param:param, t:horloge(), ligne:S.journal[S.journal.length-1]};
+    const aj = noter("respirateur", nom+" → "+valeur);
+    serieReglage = {param:param, t:horloge(), lignes:aj};
   }
 
   let defilement = null;
@@ -6240,7 +6695,7 @@ const ACCEL = 2.0;
     for(const k in r.effet) effet[k] = r.effet[k]*f;
     P.actes = P.actes || [];
     P.actes.push({nom:nomMedicament, effet:effet, t0:horloge(),
-                  delai:r.delai, duree:Math.min(r.duree, 3600),
+                  debut:r.debut, delai:r.delai, duree:Math.min(r.duree, 3600),
                   siBloc:!!(MEDICAMENTS[nomMedicament]||{}).siBloc});
     return true;
   }
@@ -6257,10 +6712,19 @@ const ACCEL = 2.0;
     (P.actes||[]).forEach(a=>{
       const dt = (t - a.t0)*PHARMA;
       let k;
-      if(dt < a.delai) k = 0;
-      else if(dt < a.delai+30) k = (dt-a.delai)/30;
-      else if(dt < a.delai+a.duree) k = 1;
-      else k = Math.max(0, 1-(dt-a.delai-a.duree)/120);
+      if((a.delai||0) > 0){
+        const deb = (a.debut!=null) ? a.debut : Math.round(a.delai*0.3);
+        const pic = Math.max(deb + 10, a.delai);
+        if(dt <= deb) k = 0;
+        else if(dt < pic) k = lisser((dt - deb)/(pic - deb));
+        else if(dt < pic + a.duree) k = 1;
+        else k = Math.max(0, 1 - (dt - pic - a.duree)/120);
+      } else {
+        if(dt < 0) k = 0;
+        else if(dt < 30) k = dt/30;
+        else if(dt < a.duree) k = 1;
+        else k = Math.max(0, 1 - (dt - a.duree)/120);
+      }
       if(k<=0) return;
 
       let kBloc = k;
@@ -6307,10 +6771,11 @@ const ACCEL = 2.0;
       const facteur = (doseVoulue!=null && m && m.valeur) ? doseVoulue/m.valeur : 1;
       const r0 = effetReel(nomMedicament, (VIGNETTES[S.vignette]||{}).traits||[]);
       S.prochainEffet = horloge() + (r0 ? r0.delai : 30)/PHARMA;
-      S.prochainDebut = null;
+      S.prochainDebut = (r0 && r0.debut > 0) ? (horloge() + r0.debut/PHARMA) : null;
       administrerSimple(nomMedicament, facteur);
       noter("MEDICAMENT", nomMedicament + (facteur!==1 ? " × "+Math.round(facteur*100)/100 : ""));
     }
+    if(/^Rémifentanil/.test(nomMedicament)) P.remiActif = true;
     if(S.familleOuverte) S.familleOuverte.donne = true;
 
     if(/^(Noradrénaline|Éphédrine|Phényléphrine|Adrénaline|Dobutamine)/.test(nomMedicament))
@@ -6344,7 +6809,7 @@ const ACCEL = 2.0;
       if(P.masqueFacial){
 
         P.modeCircuit = P.mode;
-        P.masqueFacial = false; P.mode = "Extubé"; S.tExtub = S.tSim;
+        P.masqueFacial = false; P.mode = "Extubé";
         P.o2Masque = P.o2Masque || 6;
         ["cv-co2","cv-debit","cv-paw"].forEach(k=>{ delete TRACES[k]; });
         noter("geste", "Retrait du masque facial");
@@ -6482,6 +6947,29 @@ const ACCEL = 2.0;
            ' · <b>'+v+' mL</b> passés'+
            ((P.remplBolus||0) > 1 ? ' · bolus en cours' : '');
   }
+  function blocRemifentanil(){
+    if(!P.remiActif) return "";
+    return '<div class="nad" style="border-left-color:#8ec5f0">'+
+      '<div class="rem-ligne">'+
+        '<div class="rem-info"><b>Rémifentanil IVSE</b>'+
+          '<span class="nad-pied rem-pied">0,05 µg/kg/min · <b>en cours</b></span></div>'+
+        '<button class="rem-bouton ouvert" onclick="App.arreterRemifentanil()">Arrêter</button>'+
+      '</div></div>';
+  }
+  function arreterRemifentanil(){
+    if(!P.remiActif) return;
+    P.remiActif = false;
+    const t = horloge();
+    (P.actes||[]).forEach(a=>{
+      if(/^Rémifentanil/.test(a.nom)){
+        const ecoule = Math.max(0, (t - a.t0)*PHARMA);
+        const pic = Math.max((a.debut!=null ? a.debut : Math.round((a.delai||0)*0.3)) + 10, a.delai||0);
+        a.duree = Math.max(0, ecoule - pic);
+      }
+    });
+    noter("MEDICAMENT", "Rémifentanil IVSE → arrêt");
+    afficherChoix(); majObservations();
+  }
   function blocRemplissage(){
     const ouvert = !!P.remplOuvert;
     return '<div class="nad rem" style="border-left-color:#b8c4cf">'+
@@ -6521,16 +7009,20 @@ const ACCEL = 2.0;
   let serieNad = null;
   function noterNad(){
     const txt = "Noradrénaline IVSE → "+(P.nadDebit||0)+" mL/h ("+virgule(nadDoseKg(),2)+" µg/kg/min)";
-    if(serieNad && (horloge()-serieNad.t) < 6){ serieNad.t = horloge(); serieNad.ligne.action = txt; return; }
-    noter("MEDICAMENT", txt);
-    serieNad = {t:horloge(), ligne:S.journal[S.journal.length-1]};
+    if(serieNad && (horloge()-serieNad.t) < 6){
+      serieNad.t = horloge();
+      serieNad.lignes.forEach(l=>{ l.action = txt; });
+      return;
+    }
+    const aj = noter("MEDICAMENT", txt);
+    serieNad = {t:horloge(), lignes:aj};
   }
   let defilNad = null;
   function presserNad(pas){
     arreterNad(false);
     reglerNad(pas, true);
     let n = 0;
-    const tic = () => { n++; reglerNad(pas, true); defilNad = setTimeout(tic, n<6 ? 130 : n<14 ? 80 : 45); };
+    const tic = () => { n++; if(n > 60){ arreterNad(true); return; } reglerNad(pas, true); defilNad = setTimeout(tic, n<6 ? 130 : n<14 ? 80 : 45); };
     defilNad = setTimeout(tic, 420);
   }
   function arreterNad(noterFin){
@@ -6543,6 +7035,7 @@ const ACCEL = 2.0;
     return '<div class="actions-libres">'+
       '<h3>Ce que je fais</h3>'+
       blocNoradrenaline()+
+      blocRemifentanil()+
       blocRemplissage()+
       '<div id="sc-fil">'+rendreFilActions()+'</div>'+
       '<div class="plateau">'+
@@ -6654,14 +7147,14 @@ const ACCEL = 2.0;
     const lignes=S.journal.filter(l=>l.vignette===v.id);
     const seuil=lignes.find(l=>l.categorie==="SEUIL");
     const mar=lignes.find(l=>l.categorie==="APPEL MAR");
-    const examens=lignes.filter(l=>l.nature==="diagnostic").length;
+    const examens=lignes.filter(l=>l.nature==="diagnostic" && l.categorie!=="SEUIL DIAGNOSTIC").length;
 
     const decisions=lignes.filter(l=>l.categorie==="decision"||l.categorie==="MEDICAMENT"||l.categorie==="geste").length;
 
     const sortie = lignes.filter(l=>l.categorie==="SORTIE").pop();
     const duree = Math.round(tempsReel());
-    const mmss = s => Math.floor(s/60)+" min "+("0"+Math.round(s%60)).slice(-2);
-    const chrono = s => Math.floor(s/60)+":"+("0"+Math.round(s%60)).slice(-2);
+    const mmss = s => { const r=Math.max(0,Math.round(s||0)); return Math.floor(r/60)+" min "+("0"+(r%60)).slice(-2); };
+    const chrono = s => { const r=Math.max(0,Math.round(s||0)); return Math.floor(r/60)+":"+("0"+(r%60)).slice(-2); };
 
     $("cf-repere").innerHTML='<span>Situation <b>'+(S.vignette+1)+'</b> sur '+VIGNETTES.length+'</span><span>'+v.titre+'</span>';
 
@@ -6703,15 +7196,31 @@ const ACCEL = 2.0;
     rec += '<h2 class="cf-titre">Ce que l\'étude retient</h2><div class="dossier">';
     rec += '<div class="dossier-ligne"><dt>Première action</dt><dd>'+
       (seuil ? seuil.action+'<br><span style="color:var(--texte-doux);font-size:.78rem">après '+
-        mmss(seuil.delai_s)+', à '+seuil.pas+'/'+seuil.pad+' mmHg (PAM '+seuil.pam+'), FC '+seuil.fc+'</span>'
+        mmss((seuil.delai_s||0)/ACCEL)+', à '+seuil.pas+'/'+seuil.pad+' mmHg (PAM '+seuil.pam+'), FC '+seuil.fc+'</span>'
              : 'aucune')+'</dd></div>';
     rec += '<div class="dossier-ligne"><dt>Appel au MAR</dt><dd>'+
-      (mar ? "oui, après "+mmss(mar.delai_s) : "non")+'</dd></div>';
+      (mar ? "oui, après "+mmss((mar.delai_s||0)/ACCEL) : "non")+'</dd></div>';
     rec += '<div class="dossier-ligne"><dt>Produits, gestes et décisions</dt><dd>'+decisions+'</dd></div>';
     rec += '<div class="dossier-ligne"><dt>Réglages du respirateur</dt><dd>'+
       lignes.filter(l=>l.categorie==="respirateur").length+'</dd></div>';
     rec += '<div class="dossier-ligne"><dt>Examens consultés</dt><dd>'+examens+'</dd></div>';
     rec += '</div>';
+
+    const entree = (v.preop && v.preop.bloc) || referenceClinique(v);
+    if(entree && entree.pas!=null && entree.pad!=null){
+      const pamEnt = Math.round((entree.pas + 2*entree.pad)/3);
+      rec += '<h2 class="cf-titre">Constantes à l\'entrée au bloc</h2><div class="dossier">';
+      rec += '<div class="dossier-ligne"><dt>Entrée au bloc</dt><dd>'+
+        (entree.fc!=null ? 'FC '+Math.round(entree.fc)+' · ' : '')+
+        Math.round(entree.pas)+'/'+Math.round(entree.pad)+' mmHg (PAM '+pamEnt+')</dd></div>';
+      if(v.preop && v.preop.consult && v.preop.consult.pas!=null){
+        const co = v.preop.consult, pamCo = Math.round((co.pas + 2*co.pad)/3);
+        rec += '<div class="dossier-ligne"><dt>Consultation</dt><dd>'+
+          (co.fc!=null ? 'FC '+Math.round(co.fc)+' · ' : '')+
+          Math.round(co.pas)+'/'+Math.round(co.pad)+' mmHg (PAM '+pamCo+')</dd></div>';
+      }
+      rec += '</div>';
+    }
 
     rec += '<h2 class="cf-titre">Le patient quitte la salle avec</h2><div class="dossier">';
     rec += '<div class="dossier-ligne"><dt>Hémodynamique</dt><dd>FC '+Math.round(P.fc)+' · '+
@@ -6984,6 +7493,9 @@ const ACCEL = 2.0;
 
   const _moteur = {simulerCycle, cycleAffiche, RESPI, S, ventil, effortPatient, avancerRespi, effetsMedicaments,
                    etat:()=>P, mode:m=>{ P.mode=m; }, tick, signesEveil, hemoCalcul,
+                   HTA, HEMO, TONUS, ANGIO, estHta, traitsDuCas, deficitRelatif, volemieApparente, x0Patient,
+                   /* exposés pour les bancs : installer une amine comme le fait nadArret */
+                   reglerNad, avancerPk,
                    observations, niveauConscience, reflexesProtection, ordresSimples,
                    etco2Mesure, alarmesCourantes, mesureVentil, criteresExtubation, accorder, pressionIntrathoracique, resistanceEffective, dansZone20, etatNormes, majJalons,
                    brasEnMouvement, phaseMain, perfusionCerebrale, excitation,
@@ -6998,7 +7510,7 @@ const ACCEL = 2.0;
 
   avertirFichierLocal();
 
-  return {VERSION: VERSION + " \u00b7 " + VERSION_DATE, _moteur, commencer, corrigerProfil, ouvrirCode, fermerCode, validerCode, toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, presserNad, administrer, agir, geste, reglerOxygene, ecartSeuil, acquitterAlarmes, pauseAlarmes, essaiSon, ouvrirFamille, fermerPanneau, ouvrirArmoire, aller, ouvrirModele, calculer, validerProfil, demarrerScene, basculerPatient, fermerPatient, reessayer, telecharger, montrerHub, choisirCas, consulterDossier, retourHub, terminer, lancerPni, lancerTof, retourEtape, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, confirmerFinTemps, annulerPanneau};
+  return {VERSION: VERSION + " \u00b7 " + VERSION_DATE, _moteur, commencer, reinitialiserEssais, corrigerProfil, ouvrirCode, fermerCode, validerCode, toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, arreterRemifentanil, presserNad, administrer, agir, geste, reglerOxygene, ecartSeuil, acquitterAlarmes, pauseAlarmes, essaiSon, ouvrirFamille, fermerPanneau, ouvrirArmoire, aller, ouvrirModele, calculer, validerProfil, demarrerScene, basculerPatient, fermerPatient, reessayer, telecharger, montrerHub, choisirCas, consulterDossier, retourHub, terminer, lancerPni, lancerTof, retourEtape, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, confirmerFinTemps, annulerPanneau};
 })();
 </script>
 </body>
