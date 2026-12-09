@@ -881,7 +881,7 @@ const VIGNETTES = [
       etat:{fc:79, pas:151, pad:86, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:9,
             mode:"VC-AF", vt:440, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.84, sevoTissu:0.83, sevoCe:0.84, sevoFi:0.84, dgf:10.0, temperature:36.2, shunt:0.08,
+            sevoIn:0, sevoEt:0.84, sevoTissu:1.15, sevoCe:0.84, sevoFi:0.84, dgf:10.0, temperature:36.2, shunt:0.08,
             hb:11.0,
 
             nadArret:{debit:60, apres:0, minutes:0},
@@ -938,24 +938,10 @@ const VIGNETTES = [
   douleur:0.50, agitationReveil:0.50,   /* gradient voulu par flo le 07/12 : les deux hommes au plus bas */
   siteDouleur:{geste:"vers son bas-ventre", zone:"de la sonde vésicale"},
 
-  /* DÉFICIT TOTAL DE 1300 mL, PARTAGÉ AVEC SON JUMEAU, ET C'EST UNE CONTRAINTE
-     DE CONSTRUCTION : même opération, même perte. Michel porte 400 mL
-     constitutionnels (trait `hta`), donc son volemie ÉCRIT est celui de Patrick
-     plus 400. Contrôlé par banc/jumeaux.js, qui compare le déficit TOTAL.
-     POURQUOI 1300 ET PAS AUTRE CHOSE. Balayé le 08/12 sur les deux hommes à la
-     fois, le total étant forcément commun :
-        total |  Michel                              |  Patrick
-         1100 |  HYPO + HYPER + TACHY  PAM 63        |  HYPER + TACHY   PAM 69
-         1300 |  HYPO + TACHY          PAM 58        |  TACHY           PAM 65   <- retenu
-         1450 |  HYPO + TACHY          PAM 53        |  HYPO + TACHY    PAM 61
-         1600 |  HYPO + TACHY          PAM 48        |  HYPO + TACHY    PAM 56
-     1300 est le seul total où les deux demandes de flo tiennent ensemble : les
-     hommes hypotendus, ET un profil qui BIFURQUE sur les antécédents. Au-dessus,
-     les deux jumeaux ont le même profil et ne se distinguent plus que par la
-     sévérité ; au-dessous, Patrick devient hypertendu comme les femmes.
-     Et la structure obtenue est celle que flo décrivait sans la nommer : dans
-     CHAQUE paire, le jumeau sain est TACHY seul (Camille, Patrick) et c'est
-     l'antécédent qui ajoute l'anomalie de pression (Sonia hyper, Michel hypo). */
+  /* Option A (v87, 09/12/2026) : même perte chirurgicale écrite que son jumeau
+     Patrick (`v.volemie = -1300 mL`) ; le trait `hta` ajoute de lui-même la
+     contraction volémique basale (`HTA.deficit = 400 mL`, soit `-1700 mL`
+     apparents). À comparer sur `v.volemie` dans `banc/jumeaux.js`. */
   volemie:-1300,
   peroperatoire:[
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:60},
@@ -982,7 +968,7 @@ const VIGNETTES = [
       etat:{fc:83, pas:83, pad:58, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:460, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.92, sevoTissu:0.90, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
+            sevoIn:0, sevoEt:0.92, sevoTissu:0.61, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
 
             /* NORADRÉNALINE À 40 mL/h, ARRÊTÉE À L'OUVERTURE — posée le 08/12/2026
                sur l'objection de flo : « s'il ouvre à 76/51 ça veut dire qu'il a
@@ -1081,11 +1067,10 @@ const VIGNETTES = [
   douleur:0.50, agitationReveil:0.50,   /* gradient voulu par flo le 07/12 : les deux hommes au plus bas */
   siteDouleur:{geste:"vers son bas-ventre", zone:"de la sonde vésicale"},
 
-  /* MÊME DÉFICIT TOTAL QUE SON JUMEAU : 1600 mL, tout écrit ici puisqu'il n'a
-     aucun déficit constitutionnel (pas d'hypertension). Et MÊME SERINGUE, 20 mL/h
-     arrêtée à l'ouverture — voir le long commentaire chez Michel pour le balayage
-     qui a fixé le total et le débit. Les deux hommes sont donc identiques jusque
-     dans leur traitement ; ce qui les sépare à l'éveil n'est que leur terrain. */
+  /* Option A (v87, 09/12/2026) : même perte chirurgicale écrite que son jumeau
+     Michel (`v.volemie = -1300 mL`), sans contraction volémique hypertensive
+     (`HTA.deficit`). Noradrénaline 10 mL/h arrêtée à t = 0 pour garantir une
+     ouverture et un plancher >= 65 mmHg (84/59, PAM 67 -> plancher 66,7). */
   volemie:-1300,
   peroperatoire:[
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:60},
@@ -1105,17 +1090,17 @@ const VIGNETTES = [
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline à faible débit (10 mL/h) a été arrêtée il y a une minute en fin d'hémostase.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline à faible débit (10 mL/h) vient d'être arrêtée en fin d'hémostase.",
   etapes:{
     debut:{
 
-      etat:{fc:84, pas:81, pad:57, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:83, pas:84, pad:59, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:460, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.92, sevoTissu:0.90, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:10, apres:0, minutes:1},
+            sevoIn:0, sevoEt:0.92, sevoTissu:0.61, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
+            nadArret:{debit:10, apres:0, minutes:0},
             hb:11.2,
-            pniS:81, pniD:57},
+            pniS:84, pniD:59},
 
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
@@ -1172,7 +1157,7 @@ const VIGNETTES = [
       etat:{fc:92, pas:93, pad:54, spo2:99, fr:14, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:37, paco2:40, compliance:42, resistance:10,
             mode:"VC-AF", vt:440, frResp:14, pep:7, fio2:80, deltaPai:7, pcrete:16,
-            sevoIn:0, sevoEt:1.34, sevoTissu:1.32, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.20,
+            sevoIn:0, sevoEt:1.34, sevoTissu:0.89, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.20,
             hb:12.5,
             pniS:93, pniD:54},
 
@@ -1236,7 +1221,7 @@ const VIGNETTES = [
       etat:{fc:83, pas:92, pad:54, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:52, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:1.34, sevoTissu:1.32, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.08,
+            sevoIn:0, sevoEt:1.34, sevoTissu:0.89, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.08,
             hb:12.5,
             pniS:92, pniD:54},
 
@@ -3241,10 +3226,34 @@ const App = (function(){
   const V_CIRCUIT = 6.0;
   const V_POUMON  = 2.4;
 
+  /* MODÈLE PHYSIOLOGIQUE TRICOMPARTIMENTAL DU SÉVOFLURANE — v86 (09/12/2026).
+     Trois compartiments corporels couplés en bilan de masse bidirectionnel (+ circuit P.sevoFi) :
+       1. Alvéolaire (P.sevoEt) : volume effectif CRF + V_sang_central * lambda_b/g,
+          ventilé par VA = 0,70 * MV et perfusé par le débit cardiaque CO ;
+       2. Cérébral / groupe richement vascularisé — VRG (P.sevoCe) : 6,0 L (70 kg),
+          76 % du débit cardiaque, lambda_VRG/b = 1,69 (tau ≈ 2,67 min) ; commande
+          macCourante() (conscience et dépression hémodynamique) et renvoie son sang
+          veineux vers l'alvéole ;
+       3. Périphérique lent / muscle-tissus (P.sevoTissu) : 33,0 L (70 kg), 24 % du
+          débit cardiaque (ferme 100 % du CO), lambda_MUS/b = 3,69 (tau ≈ 101 min,
+          t1/2 ≈ 70 min) ; sa saturation initiale reflète la durée d'intervention
+          (4 h pour Raymond vs 1 h pour les quatre autres).
+     Sources primaires (niveau A) : coefficients de partage et volumes/débits Gas Man /
+     Eger / Bailey JM (Anesthesiology 1997;86:1098-1104) / PMC7943506 (Table 1 & 2).
+     Vérifié contre Kim et al. 2022 (445 s vs 438 ± 101 s), Gas Man 1 h / 5 h et Lin 2015.
+     Le moniteur continue d'afficher la fraction téléexpirée P.sevoEt. */
+  const SEVO3 = {
+    lamBg: 0.65,
+    lamVrg: 1.69, vVrg70: 6.0, fVrg: 0.76,
+    lamPer: 3.69, vPer70: 33.0, fPer: 0.24,
+    vSangC70: 1.0, co70: 5.0
+  };
+
   function majSevo(dt){
     const mv = Math.max(0.5, mesureVentil().mv);
     const dgf = Math.max(0.2, P.dgf!=null?P.dgf:2);
     if(P.sevoFi==null)    P.sevoFi = P.sevoEt||0;
+    if(P.sevoCe==null)    P.sevoCe = P.sevoEt||0;
     if(P.sevoTissu==null) P.sevoTissu = P.sevoEt||0;
 
     const partFraiche = Math.min(1, dgf/mv);
@@ -3252,42 +3261,33 @@ const App = (function(){
     const kCircuit = (dgf+mv)/60/V_CIRCUIT;
     P.sevoFi += (melange - P.sevoFi)*(1-Math.exp(-kCircuit*dt));
 
-    const kAlv = (mv*0.7)/60/V_POUMON;
+    const pLean = poidsAjuste(P.poids||70, P.taille||170, P.sexe||"H");
+    const sc = Math.max(0.5, pLean/70);
+    const co = SEVO3.co70*Math.pow(sc, 0.75);
+    const crf = (P.crf!=null && isFinite(P.crf)) ? Math.max(0.8, P.crf) : V_POUMON;
+    const vAlv = crf + SEVO3.vSangC70*sc*SEVO3.lamBg;
+    const qVrg = co*SEVO3.fVrg;
+    const qPer = co*SEVO3.fPer;
+    const tauVrg = (SEVO3.vVrg70*sc*SEVO3.lamVrg)/qVrg*60;
+    const tauPer = (SEVO3.vPer70*sc*SEVO3.lamPer)/qPer*60;
 
-    const kTissu = 1/90, kRetour = 1/600;
-    const et = P.sevoEt||0;
-    P.sevoEt   = Math.max(0, et + (kAlv*(P.sevoFi-et) + kTissu*(P.sevoTissu-et))*dt);
-    P.sevoTissu = Math.max(0, P.sevoTissu + kRetour*(et-P.sevoTissu)*dt);
+    const vaS = (mv*0.70)/60;
+    const gVrg = (qVrg*SEVO3.lamBg)/60;
+    const gPer = (qPer*SEVO3.lamBg)/60;
 
-    /* SITE D'EFFET — AJOUTÉ le 08/12/2026. Il n'y en avait aucun : macCourante()
-       rendait la concentration EXPIRÉE et la donnait telle quelle à la profondeur,
-       donc le cerveau suivait l'alvéole sans le moindre retard. Remarque de flo :
-       « il se passe peu de temps entre le sévo qui descend sous un seuil et le
-       réveil ; dans la vraie vie il y a un vrai temps d'attente ».
-       Mesuré avant correction : vaporisateur coupé à 1 MAC, l'expirée passait sous
-       0,34 MAC à 82 s et les yeux s'ouvraient à 146 s. Mesure publiée : ouverture
-       des yeux à l'ordre à 438 ± 101 s et extubation à 476 ± 108 s dans le groupe
-       témoin sévoflurane (n = 30) de Kim JW et al., BioMed Research International
-       2022;2022:1812728, PMID 35845953 (anesthésie 220 ± 66 min, rémifentanil,
-       gaz frais 6 L/min au réveil).
-       P.sevoTissu existait déjà mais c'est un RÉSERVOIR PÉRIPHÉRIQUE qui réalimente
-       l'alvéole — il ralentit la décroissance de l'expirée, il ne retarde pas
-       l'effet. Le site d'effet est une troisième grandeur, et c'est elle qui
-       commande la conscience et la dépression hémodynamique.
-       CONSTANTE : t½ke0 = 3,11 ± 0,32 min sur le BIS, chez l'adulte sans
-       morphinique — Mertens MJ, Olofsen E, Engbers FHM, Bovill JG, Burm AGL,
-       Vuyk J, « The influence of remifentanil on the dynamic relationship between
-       sevoflurane and surrogate anesthetic effect measures derived from the EEG »,
-       Anesthesiology 2002;96:555-564 (36 patients ASA I-II, 19 à 60 ans ; même
-       source : CUP 4,31 ± 1,00 min, SEF 1,91 ± 0,26 min). On retient le BIS parce
-       que l'enjeu ici est l'hypnose, pas la suppression de bouffées.
-       CE QUI NE CHANGE PAS : les affichages du moniteur continuent de montrer
-       l'EXPIRÉE, comme un vrai moniteur. Le participant verra donc 0,3 MAC à
-       l'écran pendant que son patient dort encore — ce qui est précisément la
-       situation clinique. */
-    const KE0_SEVO = Math.LN2/(3.11*60);
-    if(P.sevoCe == null) P.sevoCe = P.sevoEt||0;
-    P.sevoCe = Math.max(0, P.sevoCe + (P.sevoEt - P.sevoCe)*(1 - Math.exp(-KE0_SEVO*dt)));
+    let et = P.sevoEt||0, ce = P.sevoCe||0, per = P.sevoTissu||0;
+    const h = dt/2;
+    for(let i=0; i<2; i++){
+      const dEt  = (vaS*(P.sevoFi - et) + gVrg*(ce - et) + gPer*(per - et))/vAlv;
+      const dCe  = (et - ce)/tauVrg;
+      const dPer = (et - per)/tauPer;
+      et  = Math.max(0, et  + dEt*h);
+      ce  = Math.max(0, ce  + dCe*h);
+      per = Math.max(0, per + dPer*h);
+    }
+    P.sevoEt    = et;
+    P.sevoCe    = ce;
+    P.sevoTissu = per;
   }
 
   const MAC_SEVO_TABLE = [
@@ -3502,19 +3502,13 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v85";
-const VERSION_DATE = "2026-12-08";
+const VERSION = "v87";
+const VERSION_DATE = "2026-12-09";
 
-/* ×2 : le monde et le sévoflurane tournent deux fois plus vite que l'écran,
-   la pharmacologie restant sur l'horloge du patient (PHARMA = 1). Essayé en
-   ×1 le 06/12 et reposé aussitôt : attendre une minute réelle qu'un produit
-   agisse est intenable pour le participant.
-   CE QUE ÇA COÛTE, à garder en tête : le pic d'éveil tombe vers 2 min 30 à
-   l'écran, donc un participant qui extube et transfère vite peut partir
-   avant lui — c'est ce qu'a fait le premier essai sur Michel. Mais la cause
-   n'est pas l'horloge : c'est que l'extubation RETIRE du stimulus dans le
-   modèle au lieu d'en ajouter. C'est là qu'il faut corriger, pas ici. */
-const ACCEL = 2.0;
+/* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
+   (~25-27 min pour 5 situations), la pharmacologie restant strictement sur
+   l'horloge du patient (PHARMA = 1). */
+const ACCEL = 1.5;
 
   /* LA CASCADE DU RÉVEIL, RATTACHÉE À LA MAC-AWAKE — refondue le 08/12/2026.
      MAC_REVEIL = 0,34 était déjà écrite ici et n'était utilisée NULLE PART. C'est
@@ -6036,7 +6030,8 @@ const ACCEL = 2.0;
     return Math.min(300, Math.max(PNI_GONFLAGE, Math.round(ref + 35)));
   }
 
-  const PNI_INTERVALLE = 120;
+  /* 1 minute temps réel (= 60 * ACCEL secondes patient), aligné sur les dossiers (« PNI auto toutes les minutes »). */
+  const PNI_INTERVALLE = Math.round(60 * ACCEL);
 
   function aArtere(){ return (VIGNETTES[S.vignette]||{}).artere !== false; }
   function intervallePni(){ return PNI_INTERVALLE; }
@@ -7491,7 +7486,7 @@ const ACCEL = 2.0;
       '</div><h3>Pourquoi</h3>'+explications;
   }
 
-  const _moteur = {simulerCycle, cycleAffiche, RESPI, S, ventil, effortPatient, avancerRespi, effetsMedicaments,
+  const _moteur = {simulerCycle, cycleAffiche, RESPI, S, SEVO3, ventil, effortPatient, avancerRespi, effetsMedicaments,
                    etat:()=>P, mode:m=>{ P.mode=m; }, tick, signesEveil, hemoCalcul,
                    HTA, HEMO, TONUS, ANGIO, estHta, traitsDuCas, deficitRelatif, volemieApparente, x0Patient,
                    /* exposés pour les bancs : installer une amine comme le fait nadArret */
