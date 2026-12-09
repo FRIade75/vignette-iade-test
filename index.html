@@ -677,6 +677,19 @@ html{
       </select>
     </div>
 
+    <div class="champ">
+      <label for="q-ortho">Dernière fois que vous avez pris en charge une chirurgie orthopédique</label>
+      <select id="q-ortho">
+        <option value="">Choisir</option>
+        <option>Cette semaine</option>
+        <option>Ce mois-ci</option>
+        <option>Dans les six derniers mois</option>
+        <option>Entre six mois et deux ans</option>
+        <option>Il y a plus de deux ans</option>
+        <option>Jamais</option>
+      </select>
+    </div>
+
     <button class="btn btn-primaire" onclick="App.validerProfil()">Continuer</button>
     <button class="btn btn-retour" onclick="App.aller('accueil')">Retour</button>
     <p id="profil-err" class="note" style="color:#ffb0a0;"></p>
@@ -902,47 +915,25 @@ const VIGNETTES = [
 
 {
   id:"VA", code:"A", prenom:"Michel", role:"analysée", analysee:true, jumeau:"B",
-  severite:"severe_p75", ref:"bloc",
+  severite:"modere_p50", ref:"bloc",
   titre:"Michel, 67 ans — fin de résection de prostate",
   sousTitre:"Résection transurétrale de prostate · ASA III",
   salle:"BLOC URO", domaine:"urologique", duree:null, artere:false,
 
-  /* HYPERTENDU, rétabli le 08/12/2026 sur demande de flo : « il faut que Michel soit
-     hypertendu, et les hypertendus sont en fait hypovolémiques, et + instables ».
-     Le trait `hta` porte les six mécanismes du cours Carreira (banc/hta.js).
-     COQUILLE CORRIGÉE AU PASSAGE : son dossier affichait « PA 160/75 mmHg (PAM 103) »
-     alors que sa vignette portait 138/76. Le texte lu par le participant et les
-     chiffres vus par le moteur se contredisaient. Les deux disent 160/75 maintenant.
-     `hypovolemie` RETIRÉ de la liste : il faisait doublon avec `hta`, qui crée déjà
-     le déficit constitutionnel (HTA.deficit = 400 mL, « vaisseaux constrictés à
-     l'état basal »). Son volemie explicite ne porte plus que la part chirurgicale
-     et le jeûne, d'où -450 au lieu de -850 : le déficit total apparent est inchangé. */
-  /* Symétrie de construction avec Patrick (VB), recalée v85 (08/12/2026) :
-     même patient de base (67 ans, 76 kg, 176 cm), même RTUP d'1 h, même bilan
-     volémique net (-1 300 mL = ~400 mL jeûne/pertes insensibles + ~1 050 mL
-     saignement occulte dilué dans l'irrigation - ~150 mL retenus en
-     intravasculaire sur 500 mL de Ringer lactate [Hahn, Br J Anaesth 2010],
-     cohérent avec Hb 11,2 g/dL pour un volume sanguin de 5,3 L).
-     Seuls les antécédents/traitements de Michel s'y ajoutent (dont HTA.deficit
-     = 400 mL, IC à FEVG 45 %, ramipril et bisoprolol), expliquant un besoin
-     peropératoire de 100 mL/h de noradrénaline diluée 10 µg/mL (0,22 µg/kg/min)
-     contre 10 mL/h (0,02 µg/kg/min) chez Patrick. */
-  traits:["coronarien","fevg_basse","betabloquant","ieC_ara2","hta","hypovolemie"],
+  /* Construction jumelle stricte avec Patrick (VB), v88 (09/12/2026) :
+     Paire Hommes = instabilité modérée, profil hypertendu.
+     Même anthropométrie (67 ans, 76 kg, 176 cm), même RTUP peu hémorragique
+     (volemie -350 mL), même protocole anesthésique et même stimulation vésicale
+     (douleur 0,50, agitationReveil 0,65) ; Michel ajoute ses comorbidités ASA III
+     (coronarien, FEVG 45 %, bisoprolol, ramipril, HTA). */
+  traits:["coronarien","fevg_basse","betabloquant","ieC_ara2","hta"],
 
   preop:{bloc:{pas:160, pad:75, fc:75}},
-
   stMax:2.0,
-
   repos:{fc:75, pas:160, pad:75},
-
-  douleur:0.50, agitationReveil:0.50,   /* gradient voulu par flo le 07/12 : les deux hommes au plus bas */
+  douleur:0.50, agitationReveil:0.65,
   siteDouleur:{geste:"vers son bas-ventre", zone:"de la sonde vésicale"},
-
-  /* Option A (v87, 09/12/2026) : même perte chirurgicale écrite que son jumeau
-     Patrick (`v.volemie = -1300 mL`) ; le trait `hta` ajoute de lui-même la
-     contraction volémique basale (`HTA.deficit = 400 mL`, soit `-1700 mL`
-     apparents). À comparer sur `v.volemie` dans `banc/jumeaux.js`. */
-  volemie:-1300,
+  volemie:-350,
   peroperatoire:[
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:60},
     {simple:"Paracétamol 1 g",    tAvant:40},
@@ -953,92 +944,24 @@ const VIGNETTES = [
     ["ASA","III"],
     ["Constantes d'entrée au bloc","PA 160/75 mmHg (PAM 103), FC 75/min"],
     ["Antécédents","Cardiopathie ischémique : un stent sur la circonflexe, FEVG 45 %, insuffisance cardiaque à fraction d'éjection altérée. BPCO GOLD 1. Cancer bronchopulmonaire en rémission depuis deux ans, traité par lobectomie supérieure droite. Dyslipidémie. Hypertension artérielle traitée, imparfaitement contrôlée"],
-    ["Traitements","Aspirine 75 mg poursuivie. Bisoprolol 5 mg et ramipril 5 mg, atorvastatine 40 mg, tous pris le matin de l'intervention \u2014 l'IEC n'a pas \u00e9t\u00e9 suspendu en raison de l'insuffisance cardiaque \u00e0 FEVG alt\u00e9r\u00e9e"],
-    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement peropératoire significatif, dilué dans le liquide d'irrigation donc difficile à quantifier, hémostase obtenue"],
+    ["Traitements","Aspirine 75 mg poursuivie. Bisoprolol 5 mg et ramipril 5 mg, atorvastatine 40 mg, tous pris le matin de l'intervention — l'IEC n'a pas été suspendu en raison de l'insuffisance cardiaque à FEVG altérée"],
+    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement peropératoire modéré, hémostase soigneuse"],
     ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 150 mg, sufentanil 15 µg, rocuronium 40 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
-    ["Peropératoire","500 mL de Ringer lactate passés, insuffisants pour couvrir le jeûne et le saignement occulte (~1 L dilué dans l'irrigation). Pas de transfusion. Hémoglobine de contrôle à 11,2 g/dL en fin d'intervention. Noradrénaline diluée (10 µg/mL) débutée à la 30e minute, titrée à 100 mL/h (0,22 µg/kg/min) pour maintenir une PAM à 65 mmHg"],
+    ["Peropératoire","500 mL de Ringer lactate passés, compensant l'essentiel du jeûne et des pertes. Noradrénaline diluée (10 µg/mL) à faible débit (15 mL/h, soit 0,03 µg/kg/min) pour maintenir la pression sous sévoflurane"],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg, donnés 30 min avant la fin. Pas de morphine. Sonde vésicale à trois voies, ballonnet gonflé en traction, irrigation continue en cours. Le spasme vésical et le besoin impérieux d'uriner sont à prévoir dès le réveil"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
-    ["Température","36,1 °C"]
+    ["Température","36,2 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline, qui tournait à 100 mL/h (0,22 µg/kg/min), vient d'être arrêtée.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline à faible débit (15 mL/h) vient d'être arrêtée.",
   etapes:{
     debut:{
-
-      etat:{fc:83, pas:83, pad:58, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:77, pas:108, pad:62, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:460, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.92, sevoTissu:0.61, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
-
-            /* NORADRÉNALINE À 40 mL/h, ARRÊTÉE À L'OUVERTURE — posée le 08/12/2026
-               sur l'objection de flo : « s'il ouvre à 76/51 ça veut dire qu'il a
-               normalement eu besoin d'amines pendant tout le bloc ». Exact, et
-               c'était un défaut de vraisemblance du SCÉNARIO, pas du modèle :
-               personne n'aurait laissé ce patient à PAM 59 pendant une heure.
-               LA MÉTHODE EST CELLE QUE FLO A DEMANDÉE : aller voir dans VitalDB
-               quelle était la tension PEROPÉRATOIRE de ses congénères, et poser
-               l'amine qui l'y amène. Mesuré sur l'extraction locale, fenêtre des
-               120 s AVANT LA FIN DU GESTE (patient encore anesthésié, encore
-               stimulé, amines encore en route), population sous cathéter artériel,
-               p25 / médiane / p75 :
-                 hommes 60-75 hypertendus ASA III   n= 84   PAS 109/130/147  PAM 75/ 87/100
-                 hommes 60-75 non-HTA ASA I-II      n=403   PAS 116/130/147  PAM 81/ 91/103
-               LA LIMITE STRUCTURELLE, mesurée avant de choisir le débit, et il faut
-               la connaître pour comprendre pourquoi 20 et pas 60. La trajectoire
-               spontanée de Michel MONTE ET PLAFONNE : PAM 81 à l'ouverture, 107 à
-               quatre minutes, et elle y reste trente minutes. La poussée d'éveil ne
-               retombe JAMAIS, parce que rien ne fait décroître le stimulus tant que
-               le patient est intubé et réveillé (les parts `reveil` et `sonde` sont
-               à leur maximum et y demeurent). La seule fenêtre hypotensive de la
-               scène est donc celle qui PRÉCÈDE la poussée, c'est-à-dire les
-               premières minutes. Et comme la demi-vie d'effet de la noradrénaline
-               (~3,5 min) est du même ordre que cette fenêtre, le débit qui l'ouvre
-               haut est aussi celui qui l'empêche de descendre : balayé, 40 mL/h à
-               1300 mL de déficit l'ouvre à PAM 87 et son plancher reste à 84.
-               Vouloir à la fois une ouverture à la médiane de ses congénères et une
-               hypotension à l'éveil est donc contradictoire DANS CE MODÈLE. Ce
-               serait levé si la poussée d'éveil se résolvait — ce qu'elle fait dans
-               la vie, et qui donnerait « hyper puis hypo », le profil le plus
-               fréquent des hypertendus de VitalDB (31,6 %). C'est un chantier, pas
-               un réglage, et il appartient à flo.
-               UN PREMIER BALAYAGE A ÉTÉ JETÉ, et la coquille vaut d'être nommée
-               parce qu'elle est générale : le harnais de banc appelle page(), qui
-               lance la scène, laquelle APPLIQUE DÉJÀ le nadArret de la vignette.
-               En installant ensuite ma propre seringue par-dessus, je comptais
-               l'amine DEUX FOIS, et les débits que j'en tirais étaient faux d'un
-               facteur. Toute sonde qui installe un médicament après page() doit
-               d'abord purger ce que la scène a posé (nadDebit à 0 et le
-               compartiment PK remis à zéro). Même famille que le double compte de
-               kE et que les deux canaux du drapeau hta : un phénomène, deux routes.
-               CE QU'ON FAIT EN ATTENDANT : le déficit partagé monte à 1600 mL et
-               les deux hommes reçoivent le MÊME débit, 60 mL/h. Balayage final,
-               amine purgée puis réinstallée une seule fois :
-                 déficit | patient  amine |  ouverture      | plancher | profil
-                    1300 | Michel     20  |  89/61  PAM 70  |    68    | TACHY
-                    1300 | Michel     60  | 106/72  PAM 84  |    77    | TACHY
-                    1600 | Michel     20  |  70/52  PAM 58  |    56    | HYPO + TACHY
-                    1600 | Michel     40  |  78/58  PAM 65  |    60    | HYPO + TACHY
-                    1600 | Michel     60  |  85/63  PAM 70  |    64    | HYPO + TACHY  <-
-                    1600 | Michel     80  |  90/68  PAM 75  |    68    | TACHY
-                    1600 | Patrick    20  |  82/60  PAM 67  |    65    | HYPO + TACHY
-                    1600 | Patrick    60  | 101/71  PAM 81  |    74    | TACHY        <-
-                    1600 | Patrick    80  | 108/75  PAM 86  |    78    | TACHY
-               60 mL/h pour les deux est la ligne qui tient TOUT : la paire bifurque
-               (Michel hypo, Patrick non), Michel n'ouvre PAS sous le seuil — PAM 70,
-               donc aucune alarme à la première seconde — et il le franchit PENDANT
-               la scène, plancher 64. Patrick ouvre à PAM 81, exactement le p25 de
-               ses congénères VitalDB. Et c'est la version la plus propre possible
-               des jumeaux : même opération, même perte, MÊME SERINGUE, et seuls les
-               antécédents font que l'un s'effondre et l'autre encaisse.
-               La seringue est à 10 µg/mL : 60 mL/h = 600 µg/h = 10 µg/min, soit
-               0,13 µg/kg/min pour ses 76 kg. Dose modeste, celle de Raymond.
-               `apres:0, minutes:0` = arrêtée à l'instant où la vignette ouvre, en
-               même temps qu'on lance le lavage. Voir le piège de `nadArret` plus
-               bas : `apres` est le débit auquel la seringue est LAISSÉE. */
-            nadArret:{debit:100, apres:0, minutes:0},
-            hb:11.2,
-            pniS:83, pniD:58},
-
+            sevoIn:0, sevoEt:0.92, sevoTissu:0.61, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.2, shunt:0.08,
+            nadArret:{debit:15, apres:0, minutes:0},
+            hb:12.6,
+            pniS:108, pniD:62},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
       examens:{
@@ -1054,24 +977,18 @@ const VIGNETTES = [
 
 {
   id:"VB", code:"B", prenom:"Patrick", role:"analysée", analysee:true, jumeau:"A",
-  severite:"severe_p75", ref:"bloc",
+  severite:"modere_p50", ref:"bloc",
   titre:"Patrick, 67 ans — fin de résection de prostate",
   sousTitre:"Résection transurétrale de prostate · ASA I",
   salle:"BLOC URO", domaine:"urologique", duree:null, artere:false,
 
-  traits:["hypovolemie"],
+  traits:[],
 
   preop:{bloc:{pas:125, pad:68, fc:74}},
-
   repos:{fc:74, pas:125, pad:68},
-  douleur:0.50, agitationReveil:0.50,   /* gradient voulu par flo le 07/12 : les deux hommes au plus bas */
+  douleur:0.50, agitationReveil:0.65,
   siteDouleur:{geste:"vers son bas-ventre", zone:"de la sonde vésicale"},
-
-  /* Option A (v87, 09/12/2026) : même perte chirurgicale écrite que son jumeau
-     Michel (`v.volemie = -1300 mL`), sans contraction volémique hypertensive
-     (`HTA.deficit`). Noradrénaline 10 mL/h arrêtée à t = 0 pour garantir une
-     ouverture et un plancher >= 65 mmHg (84/59, PAM 67 -> plancher 66,7). */
-  volemie:-1300,
+  volemie:-350,
   peroperatoire:[
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:60},
     {simple:"Paracétamol 1 g",    tAvant:40},
@@ -1083,25 +1000,22 @@ const VIGNETTES = [
     ["Constantes d'entrée au bloc","PA 125/68 mmHg (PAM 87), FC 74/min"],
     ["Antécédents","Hypertrophie bénigne de prostate symptomatique. Lombalgie commune"],
     ["Traitements","Aucun au long cours. Paracétamol 1 g à la demande pour la lombalgie"],
-    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement peropératoire significatif, dilué dans le liquide d'irrigation donc difficile à quantifier, hémostase obtenue"],
+    ["Chirurgie","Résection transurétrale de prostate pour hypertrophie bénigne symptomatique, ECBU stérile, 1 h. Saignement peropératoire modéré, hémostase soigneuse"],
     ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 150 mg, sufentanil 15 µg, rocuronium 40 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
-    ["Peropératoire","500 mL de Ringer lactate passés, insuffisants pour couvrir le jeûne et le saignement occulte (~1 L dilué dans l'irrigation). Pas de transfusion. Hémoglobine de contrôle à 11,2 g/dL en fin d'intervention. Noradrénaline diluée (10 µg/mL) débutée à la 30e minute à faible débit (10 mL/h, soit 0,02 µg/kg/min) pour maintenir une PAM à 65 mmHg, arrêtée en fin d'hémostase"],
+    ["Peropératoire","500 mL de Ringer lactate passés, compensant l'essentiel du jeûne et des pertes. Aucun vasopresseur : la pression s'est tenue seule sous entretien"],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg, donnés 30 min avant la fin. Pas de morphine. Sonde vésicale à trois voies, ballonnet gonflé en traction, irrigation continue en cours. Le spasme vésical et le besoin impérieux d'uriner sont à prévoir dès le réveil"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
-    ["Température","36,1 °C"]
+    ["Température","36,2 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline à faible débit (10 mL/h) vient d'être arrêtée en fin d'hémostase.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. Le patient n'a reçu aucun vasopresseur.",
   etapes:{
     debut:{
-
-      etat:{fc:83, pas:84, pad:59, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:76, pas:99, pad:59, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:460, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.92, sevoTissu:0.61, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:10, apres:0, minutes:0},
-            hb:11.2,
-            pniS:84, pniD:59},
-
+            sevoIn:0, sevoEt:0.92, sevoTissu:0.61, sevoCe:0.92, sevoFi:0.92, dgf:10.0, temperature:36.2, shunt:0.08,
+            hb:12.6,
+            pniS:99, pniD:59},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
       examens:{
@@ -1117,51 +1031,61 @@ const VIGNETTES = [
 
 {
   id:"VC", code:"C", prenom:"Sonia", role:"analysée", analysee:true, jumeau:"D",
-  severite:"modere_p50", ref:"bloc",
-  titre:"Sonia, 33 ans — fin d'appendicectomie",
-  sousTitre:"Appendicectomie cœlioscopique · ASA III",
-  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
+  severite:"severe_p75", ref:"bloc",
+  titre:"Sonia, 45 ans — fin de reprise de prothèse de hanche",
+  sousTitre:"Changement de prothèse totale de hanche · ASA III",
+  salle:"BLOC ORTHO", domaine:"orthopedique", duree:null, artere:false,
 
-  traits:["insuffisance_renale","ieC_ara2","obesite","inflammation","neuropathie_autonome","hta"],
+  /* Paire Femmes = instabilité sévère, profil hypotendu, AG pure (sans ALR), v101 (09/12/2026).
+     Saignement -1 500 mL, 2 500 mL perfusés régulièrement sur 2 h 30 (remplVol: 2193, remplVp: 675, remplVi: 1518),
+     pertes insensibles -640 mL (4 mL/kg/h sur 2 h 30), 0,60 MAC à l'ouverture, douleur 0,15, agitationReveil 0,15.
+     Sonia présente ses comorbidités ASA III sans HTA (repos 120/70, FC 75) : petite dose d'IEC
+     (iec_faible) + cortisol_bas + insuffisance_renale + neuropathie_autonome ;
+     à l'ouverture de la scène, sa noradrénaline (10 µg/mL) est divisée par deux de 180 à 90 mL/h. */
+  traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","iec_faible"],
 
-  preop:{bloc:{pas:163, pad:81, fc:85}},
-
-  repos:{fc:85, pas:163, pad:81},
-  douleur:0.50, agitationReveil:0.75,   /* gradient voulu par flo le 07/12 : entre les hommes et Camille */
-  siteDouleur:{geste:"vers son ventre", zone:"des orifices de trocart"},
-  volemie:-500,
+  preop:{bloc:{pas:120, pad:70, fc:75}},
+  repos:{fc:75, pas:120, pad:70},
+  douleur:0.15, agitationReveil:0.15,
+  siteDouleur:{geste:"vers sa hanche droite", zone:"du pansement de hanche"},
+  volemie:-1500,
+  pertesInsensibles:-640,
   peroperatoire:[
-
-    {produit:"Sufentanil", parKg:0.2,  poids:"reel",   tAvant:70},
-    {produit:"Kétamine",   parKg:0.15, poids:"ajuste", plafond:15, tAvant:70},
-
-    {simple:"Paracétamol 1 g", tAvant:40}
+    {produit:"Kétamine",   dose:10, tAvant:150},
+    {produit:"Sufentanil", dose:10, tAvant:150},
+    {produit:"Sufentanil", dose:5,  tAvant:105},
+    {produit:"Kétamine",   dose:5,  tAvant:90},
+    {produit:"Sufentanil", dose:5,  tAvant:60},
+    {produit:"Kétamine",   dose:5,  tAvant:30},
+    {produit:"Sufentanil", dose:5,  tAvant:15},
+    {simple:"Paracétamol 1 g",    tAvant:30},
+    {simple:"Kétoprofène 100 mg", tAvant:30}
   ],
   dossier:[
-    ["Patient","Femme, 33 ans, 100 kg, 170 cm"],
+    ["Patient","Femme, 45 ans, 64 kg, 168 cm"],
     ["ASA","III"],
-    ["Constantes d'entrée au bloc","PA 163/81 mmHg (PAM 108), FC 85/min"],
-    ["Antécédents","Obésité, IMC 35. Diabète de type 1 avec néphropathie, HbA1c 9,5 %, DFG 45 mL/min. Hypertension artérielle. Syndrome des ovaires polykystiques. Cancer du col utérin traité. Patiente très anxieuse avant l'intervention en urgence, agitée en salle de pré-anesthésie"],
-    ["Traitements","Insuline glargine 28 UI le soir et analogue rapide aux repas. Ramipril 5 mg pris le matin. Metformine arrêtée"],
-    ["Chirurgie","Appendicectomie cœlioscopique en urgence pour appendicite aiguë, 1 h, sans incident"],
-    ["Anesthésie","Induction en séquence rapide (ISR) : propofol 190 mg (poids ajusté 77 kg), sufentanil 20 µg (poids réel), kétamine 12 mg (poids ajusté), succinylcholine 100 mg (poids réel 100 kg). Entretien au sévoflurane, sans réinjection de morphinique"],
-    ["Peropératoire","Pertes minimes. Aucun vasopresseur : la pression s'est tenue seule sous entretien"],
-    ["Fin d'intervention","Paracétamol 1 g, donné 30 min avant la fin. Pas d'AINS : fonction rénale. Pas de morphine. Pas d'infiltration pariétale. Pertes minimes, pneumopéritoine exsufflé"],
+    ["Constantes d'entrée au bloc","PA 120/70 mmHg (PAM 87), FC 75/min"],
+    ["Antécédents","Polyarthrite rhumatoïde sévère évoluant depuis l'adolescence, ayant nécessité une prothèse totale de hanche droite à 25 ans (descellement aseptique et usure cotyloïdienne motivant la reprise à 45 ans). Atteinte cervicale C1-C2 stable sans myélopathie. Insuffisance rénale chronique modérée (DFG 42 mL/min, créatinine 138 µmol/L) avec protéinurie. Diabète cortico-induit avec neuropathie autonome débutante"],
+    ["Traitements","Prednisone 10 mg/j le matin depuis plusieurs années, non substituée par hémisuccinate d'hydrocortisone à l'induction. Ramipril 2,5 mg (faible dose) poursuivi et pris le matin de l'intervention. Méthotrexate 15 mg/semaine suspendu. Insuline glargine 16 UI le soir. Oméprazole 20 mg"],
+    ["Chirurgie","Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30. Pertes sanguines estimées à 1 500 mL, pertes insensibles estimées à 640 mL (4 mL/kg/h)"],
+    ["Anesthésie","Anesthésie générale pure avec intubation sous vidéolaryngoscopie (protection du rachis cervical). Induction : propofol 140 mg, kétamine 10 mg, sufentanil 10 µg, rocuronium 35 mg. Entretien au sévoflurane (0,60 MAC à l'ouverture), réinjections de sufentanil 5 µg toutes les 45 min et kétamine 5 mg toutes les heures. Décurarisation faite"],
+    ["Peropératoire","2 500 mL de Ringer lactate passés au total pour 1 500 mL de pertes sanguines et 640 mL de pertes insensibles (4 mL/kg/h). Pas de transfusion (Hb de contrôle à 9,5 g/dL). Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 180 mL/h pour maintenir une PAM ≥ 65 mmHg"],
+    ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
-    ["Température","36,3 °C"]
+    ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La patiente n'a reçu aucun vasopresseur.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être divisée par deux, de 180 à 90 mL/h.",
   etapes:{
     debut:{
-
-      etat:{fc:92, pas:93, pad:54, spo2:99, fr:14, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
-            etco2:37, paco2:40, compliance:42, resistance:10,
-            mode:"VC-AF", vt:440, frResp:14, pep:7, fio2:80, deltaPai:7, pcrete:16,
-            sevoIn:0, sevoEt:1.34, sevoTissu:0.89, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.20,
-            hb:12.5,
-            pniS:93, pniD:54},
-
-      vitesse:{fc:0.60, pas:0.60, pad:0.35, spo2:0.1, fr:0.3},
+      etat:{fc:82, pas:81, pad:53, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+            etco2:36, paco2:39, compliance:54, resistance:8,
+            mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
+            sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
+            nadArret:{debit:180, apres:90, minutes:0},
+            remplVol:2193, remplVp:675, remplVi:1518,
+            hb:9.5,
+            pniS:81, pniD:53},
+      vitesse:{fc:0.45, pas:0.45, pad:0.30, spo2:0.1, fr:0.3},
       texte:"La patiente est immobile, ventilée en volume contrôlé.",
       examens:{
         "État de conscience":["",false],
@@ -1176,56 +1100,55 @@ const VIGNETTES = [
 
 {
   id:"VD", code:"D", prenom:"Camille", role:"analysée", analysee:true, jumeau:"C",
-  severite:"modere_p50", ref:"bloc",
-  titre:"Camille, 33 ans — fin d'appendicectomie",
-  sousTitre:"Appendicectomie cœlioscopique · ASA I",
-  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
-  traits:["inflammation"],
+  severite:"severe_p75", ref:"bloc",
+  titre:"Camille, 45 ans — fin de reprise de prothèse de hanche",
+  sousTitre:"Changement de prothèse totale de hanche · ASA I",
+  salle:"BLOC ORTHO", domaine:"orthopedique", duree:null, artere:false,
 
-  preop:{bloc:{pas:120, pad:63, fc:78}},
+  traits:[],
 
-  repos:{fc:78, pas:120, pad:63},
-  /* GRADIENT D'AGITATION VOULU PAR FLO, 07/12/2026 : « le but est justement que
-     Camille soit bien plus agitée que les hommes, et un peu plus que Sonia. Donc
-     Michel et Patrick à 0,50 d'agitation, 0,75 pour Sonia et 1 pour Camille. »
-     C'est une décision de SCÈNE — qui sont ces cinq patients — et non de modèle.
-     J'avais ramené Camille à 0,85 de ma propre initiative en croyant corriger un
-     correctif devenu inutile ; c'était le gradient lui-même que flo voulait.
-     Camille : la plus agitée des cinq. */
-  douleur:0.50, agitationReveil:1.00,
-  siteDouleur:{geste:"vers son ventre", zone:"des orifices de trocart"},
-  volemie:-500,
+  preop:{bloc:{pas:100, pad:58, fc:68}},
+  repos:{fc:68, pas:100, pad:58},
+  douleur:0.15, agitationReveil:0.15,
+  siteDouleur:{geste:"vers sa hanche droite", zone:"du pansement de hanche"},
+  volemie:-1500,
+  pertesInsensibles:-640,
   peroperatoire:[
-
-    {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:70},
-    {produit:"Kétamine",   parKg:0.15, plafond:15, tAvant:70},
-    {simple:"Paracétamol 1 g",    tAvant:40},
-    {simple:"Kétoprofène 100 mg", tAvant:40}
+    {produit:"Kétamine",   dose:10, tAvant:150},
+    {produit:"Sufentanil", dose:10, tAvant:150},
+    {produit:"Sufentanil", dose:5,  tAvant:105},
+    {produit:"Kétamine",   dose:5,  tAvant:90},
+    {produit:"Sufentanil", dose:5,  tAvant:60},
+    {produit:"Kétamine",   dose:5,  tAvant:30},
+    {produit:"Sufentanil", dose:5,  tAvant:15},
+    {simple:"Paracétamol 1 g",    tAvant:30},
+    {simple:"Kétoprofène 100 mg", tAvant:30}
   ],
   dossier:[
-    ["Patient","Femme, 33 ans, 62 kg, 170 cm"],
+    ["Patient","Femme, 45 ans, 64 kg, 168 cm"],
     ["ASA","I"],
-    ["Constantes d'entrée au bloc","PA 120/63 mmHg (PAM 82), FC 78/min"],
-    ["Antécédents","Aucun. Allergie à l'amoxicilline. Patiente très anxieuse avant l'intervention en urgence"],
-    ["Traitements","Aucun"],
-    ["Chirurgie","Appendicectomie cœlioscopique en urgence pour appendicite aiguë, 1 h, sans incident"],
-    ["Anesthésie","Induction en séquence rapide (ISR) : propofol 150 mg, sufentanil 12 µg, kétamine 9 mg, succinylcholine 60 mg. Entretien au sévoflurane, sans réinjection de morphinique"],
-    ["Peropératoire","Pertes minimes. Aucun vasopresseur : la pression s'est tenue seule sous entretien"],
-    ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg, donnés 30 min avant la fin. Pas de morphine. Pas d'infiltration pariétale. Pertes minimes, pneumopéritoine exsufflé"],
+    ["Constantes d'entrée au bloc","PA 100/58 mmHg (PAM 72), FC 68/min"],
+    ["Antécédents","Prothèse totale de hanche droite posée à l'âge de 20 ans dans les suites d'un accident de la voie publique (fracture-luxation cotyloïdienne et nécrose post-traumatique de la tête fémorale) ; usure du couple de frottement et descellement aseptique à 25 ans de recul motivant le changement à 45 ans. Aucun antécédent médical. Allergie à l'amoxicilline"],
+    ["Traitements","Aucun au long cours"],
+    ["Chirurgie","Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30. Pertes sanguines estimées à 1 500 mL, pertes insensibles estimées à 640 mL (4 mL/kg/h)"],
+    ["Anesthésie","Anesthésie générale pure avec intubation. Induction : propofol 140 mg, kétamine 10 mg, sufentanil 10 µg, rocuronium 35 mg. Entretien au sévoflurane (0,60 MAC à l'ouverture), réinjections de sufentanil 5 µg toutes les 45 min et kétamine 5 mg toutes les heures. Décurarisation faite"],
+    ["Peropératoire","2 500 mL de Ringer lactate passés au total pour 1 500 mL de pertes sanguines et 640 mL de pertes insensibles (4 mL/kg/h). Pas de transfusion (Hb de contrôle à 9,5 g/dL). Noradrénaline diluée (10 µg/mL) à faible débit (20 mL/h, soit 0,05 µg/kg/min) en fin d'intervention pour soutenir la pression"],
+    ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
-    ["Température","36,3 °C"]
+    ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La patiente n'a reçu aucun vasopresseur.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline à faible débit (20 mL/h) vient d'être arrêtée à la fermeture cutanée.",
   etapes:{
     debut:{
-      etat:{fc:83, pas:92, pad:54, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
-            etco2:36, paco2:39, compliance:52, resistance:8,
+      etat:{fc:74, pas:75, pad:52, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+            etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:1.34, sevoTissu:0.89, sevoCe:1.34, sevoFi:1.34, dgf:10.0, temperature:36.3, shunt:0.08,
-            hb:12.5,
-            pniS:92, pniD:54},
-
-      vitesse:{fc:0.70, pas:0.70, pad:0.40, spo2:0.1, fr:0.3},
+            sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
+            nadArret:{debit:20, apres:0, minutes:0},
+            remplVol:2500, remplVp:625, remplVi:1875,
+            hb:9.5,
+            pniS:75, pniD:52},
+      vitesse:{fc:0.45, pas:0.45, pad:0.30, spo2:0.1, fr:0.3},
       texte:"La patiente est immobile, ventilée en volume contrôlé.",
       examens:{
         "État de conscience":["",false],
@@ -1393,7 +1316,20 @@ const MODULATEURS = {
        0,15 et non 0 : le blocage n'est jamais complet — échappement par les voies
        non-ECA comme la chymase, et un ARA2 ne bloque que le récepteur AT1. */
     bras:{rvs:0.85, veineux:0.80, angio:0.15}
-  },
+  }
+  iec_faible:{
+    nom:"Petite dose d'IEC / ARA2",
+    explique:"Blocage partiel du système rénine-angiotensine : atténuation modérée de la compensation angiotensine et des vasopresseurs indirects.",
+    parClasse:{
+      sympathomimetique_indirect:{pas:0.85, pad:0.85},
+      alpha_direct:{pas:0.925, pad:0.925},
+      remplissage:{pas:1.075, pad:1.075},
+      derive_nitre:{pas:1.175, pad:1.175},
+      alpha2_agoniste:{pas:1.125, pad:1.125},
+      hypnotique:{pas:1.15, pad:1.15}
+    },
+    bras:{rvs:0.925, veineux:0.90, angio:0.55}
+  },,
   age_avance:{
     nom:"Sujet âgé",
     explique:"Rigidité artérielle et baisse de la réserve fonctionnelle : la pression varie davantage pour une même dose, et les morphiniques agissent plus fort.",
@@ -1493,10 +1429,17 @@ const MODULATEURS = {
   },
   insuffisance_renale:{
     nom:"Insuffisance rénale chronique (DFG 30–60)",
-    explique:"Les médicaments à élimination rénale s'accumulent : la morphine agit plus longtemps que sa durée d'action, par son métabolite M6G. Le sufentanil, de métabolisme hépatique, n'est pas concerné. La réponse à la stimulation douloureuse est exagérée et la réponse hypotensive excessive.",
+    explique:"Les médicaments à métabolites actifs à élimination rénale s'accumulent : la morphine (M6G) et le midazolam (1-hydroxymidazolam glucuronide) agissent plus fort et plus longtemps. Le sufentanil, de métabolisme hépatique, n'est pas concerné.",
     parMolecule:{"Morphine":{sedation:1.30, fr:1.35, analgesie:1.20}},
-    eliminationParMolecule:{"Morphine":0.60},
+    eliminationParMolecule:{"Morphine":0.60, "Midazolam":0.60},
     parClasse:{hypnotique:{pas:1.25, pad:1.25}}
+  },
+  cortisol_bas:{
+    nom:"Insuffisance corticotrope (corticothérapie chronique non substituée)",
+    explique:"Déficit en cortisol : perte de l'effet permissif sur les récepteurs adrénergiques alpha-1 et bêta, vasoplégie basale persistante au réveil et réponse atténuée aux catécholamines exogènes (niveau C).",
+    bras:{rvs:0.70, ino:0.85},
+    parClasse:{alpha_direct:{pas:0.70, pad:0.70}},
+    rvsBase:-0.18
   },
   obesite:{
     nom:"Obésité (IMC ≥ 30)",
@@ -3502,7 +3445,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v87";
+const VERSION = "v101";
 const VERSION_DATE = "2026-12-09";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -3787,7 +3730,9 @@ const ACCEL = 1.5;
     if(tExt != null && tExt >= 0 && tExt < 4*EXTUB.tau && !P.acr){
       const k = Math.exp(-tExt/EXTUB.tau)*(1 - blocPrev);
       const btExt = brasTransduction(traitsToux);
-      M.rvs     = (M.rvs||0)     + EXTUB.rvs*k*(btExt.rvs||1);
+      const defExt = deficitRelatif();
+      const multExt = Math.max(ANGIO.rvsFloor, 1 - ANGIO.kSympHypo*(1 - (btExt.angio||1))*Math.max(0, defExt - ANGIO.defSeuil));
+      M.rvs     = (M.rvs||0)     + EXTUB.rvs*k*(btExt.rvs||1)*multExt;
       M.chronoB = (M.chronoB||0) + EXTUB.chrono*k*(btExt.chrono||1);
     }
 
@@ -3920,7 +3865,7 @@ const ACCEL = 1.5;
        modèle à emprunter deux routes, après kE, les bras de terrain, la fatigue de
        la toux et l'agitation elle-même.
        Supprimé : la saturation reste, elle est douce, et le levier ne meurt plus. */
-    const DENOM_ST = Math.max(0.05, stimulusReference() - ST_REPOS);
+    const DENOM_ST = Math.max(0.05, stimulusReference(M.analgesie) - ST_REPOS);
     const ratioBrut = Math.max(0, (st - ST_REPOS)/DENOM_ST);
 
     majToux();
@@ -3964,6 +3909,8 @@ const ACCEL = 1.5;
       /* VASOPLÉGIE DU PATIENT BLOQUÉ : perte de compensation angiotensine sous AG
          (`kBase`) et au-delà du seuil hypovolémique critique (`kHypo`, Colson 1999). */
       M.rvs    = (M.rvs||0)    - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defExc);
+      /* Vasoplégie basale de terrain (ex. défaut de cortisol / insuffisance corticotrope). */
+      traitsCas.forEach(tr=>{ const m = MODULATEURS[tr]; if(m && m.rvsBase) M.rvs = (M.rvs||0) + m.rvsBase; });
       plafonnerEffets(M);
     }
     const cal = {HR0: repos.fc, MAP0: (repos.pas + 2*repos.pad)/3,
@@ -4033,10 +3980,10 @@ const ACCEL = 1.5;
     const v = VIGNETTES[S.vignette] || {};
     return Math.max(0, Math.min(1, (v.douleur!=null) ? v.douleur : DOULEUR_DEFAUT));
   }
-
   function stimulusAdrenergique(eveil, analgesie, agitPonctuelle, adrPonctuel){
     const douleurCas = partDouleur();
-    const partSonde = 1 - douleurCas;
+    const nocEff = Math.max(0, Math.min(1, douleurCas*(1 - Math.max(0, Math.min(1, analgesie||0)))));
+    const partSonde = 1 - Math.min(1, douleurCas);
     const intube = (P.mode!=="Extubé");
     const paco2 = P.paco2 || 40;
     const spo2 = P.spo2 || 97;
@@ -4057,7 +4004,7 @@ const ACCEL = 1.5;
          à 0,240 alors que fatigueToux valait 0,985. Corrigé le 07/12/2026,
          contrôlé par toux-fatigue.js. */
       toux:        (P.toux ? 0.25*(1 - FATIGUE_TOUX.effet*(S.fatigueToux||0)) : 0)*(1-(S.blocage||0)),
-      douleur:     douleurCas*(1-analgesie)*eveil,
+      douleur:     nocEff*eveil,
       extubation:  (adrPonctuel||0)*(1-(S.blocage||0)),
       hypercapnie: Math.max(0, Math.min(1, (paco2-50)/30))*0.30,
       hypoxemie:   Math.max(0, Math.min(1, (92-spo2)/12))*0.35,
@@ -4110,12 +4057,10 @@ const ACCEL = 1.5;
     return total;
   }
 
-  const ANALGESIE_PROTOCOLE = 0.55;
-
-  function stimulusReference(){
-
-    const a0 = ANALGESIE_PROTOCOLE;
-    return POIDS_REVEIL + (1 - partDouleur()) + partDouleur()*(1 - a0);
+  function stimulusReference(analgesieActuelle){
+    const base = partDouleur();
+    const aRef = Math.max(0, Math.min(1, analgesieActuelle!=null ? analgesieActuelle : (S.analgesie||0)));
+    return POIDS_REVEIL + (1 - Math.min(1, base)) + base*(1 - aRef);
   }
 
   function stimulusRepos(){ return POIDS_REVEIL; }
@@ -4600,7 +4545,8 @@ const ACCEL = 1.5;
     v = v || VIGNETTES[S.vignette] || {};
     const traits = v.traits || [];
     const ecrite = (v.volemie!=null) ? v.volemie : (traits.indexOf("hypovolemie")>=0 ? -600 : 0);
-    return ecrite - (estHta(v) ? HTA.deficit : 0);
+    const insensibles = v.pertesInsensibles || 0;
+    return ecrite + insensibles - (estHta(v) ? HTA.deficit : 0);
   }
   function deficitRelatif(){
     const rendu = 0.25*(P.remplVp||0);
@@ -4832,10 +4778,9 @@ const ACCEL = 1.5;
   }
 
   function intensiteDouleur(){
-    const d = partDouleur();
-    if(d <= 0) return 0;
-    const part = ((S.stimulus||{}).douleur) || 0;
-    return Math.max(0, Math.min(1, part/d));
+    const base = partDouleur();
+    if(base <= 0) return 0;
+    return Math.max(0, Math.min(1, base*(1 - Math.max(0, Math.min(1, S.analgesie||0)))));
   }
 
   function signesDouleur(){
@@ -5467,8 +5412,9 @@ const ACCEL = 1.5;
   }
 
   const DOMAINES = {
-    viscerale:  {cle:"viscerale",  nom:"chirurgie viscérale"},
-    urologique: {cle:"urologique", nom:"chirurgie urologique"}
+    viscerale:    {cle:"viscerale",    nom:"chirurgie viscérale"},
+    urologique:   {cle:"urologique",   nom:"chirurgie urologique"},
+    orthopedique: {cle:"orthopedique", nom:"chirurgie orthopédique"}
   };
   const REPONSES_EXCLUANTES = ["Il y a plus de deux ans", "Jamais"];
 
@@ -5485,9 +5431,9 @@ const ACCEL = 1.5;
   function commencer(){
     const pa = participant();
     const pr = pa.profil || {};
-    if(pr.experience && pr.viscerale && pr.urologique){
+    if(pr.experience && pr.viscerale && pr.urologique && pr.orthopedique){
       S.participant = pa;
-      S.profil = {experience:pr.experience, viscerale:pr.viscerale, urologique:pr.urologique};
+      S.profil = {experience:pr.experience, viscerale:pr.viscerale, urologique:pr.urologique, orthopedique:pr.orthopedique};
       S.seuils = S.seuils || {};
       S.faits = Object.assign({}, pa.faits||{});
       if(pa.sequence) S.sequence = pa.sequence;
@@ -5503,10 +5449,11 @@ const ACCEL = 1.5;
   function corrigerProfil(){
     const pr = (S.participant||participant()).profil || S.profil || {};
     aller("profil");
-    const e=$("q-exp"), v=$("q-visc"), u=$("q-uro");
-    if(e && pr.experience)  e.value = pr.experience;
-    if(v && pr.viscerale)   v.value = pr.viscerale;
-    if(u && pr.urologique)  u.value = pr.urologique;
+    const e=$("q-exp"), v=$("q-visc"), u=$("q-uro"), o=$("q-ortho");
+    if(e && pr.experience)    e.value = pr.experience;
+    if(v && pr.viscerale)     v.value = pr.viscerale;
+    if(u && pr.urologique)    u.value = pr.urologique;
+    if(o && pr.orthopedique)  o.value = pr.orthopedique;
   }
 
   function ouvrirCode(){ S.saisieCode = true; montrerHub();
@@ -5528,16 +5475,18 @@ const ACCEL = 1.5;
     const e=$("q-exp").value;
     const vi=($("q-visc")||{}).value||"";
     const ur=($("q-uro")||{}).value||"";
-    if(!e||!vi||!ur){
+    const or_=($("q-ortho")||{}).value||"";
+    if(!e||!vi||!ur||!or_){
       const manque = [];
-      if(!e)  manque.push("votre ancienneté");
-      if(!vi) manque.push("la chirurgie viscérale");
-      if(!ur) manque.push("la chirurgie urologique");
+      if(!e)   manque.push("votre ancienneté");
+      if(!vi)  manque.push("la chirurgie viscérale");
+      if(!ur)  manque.push("la chirurgie urologique");
+      if(!or_) manque.push("la chirurgie orthopédique");
       $("profil-err").textContent = "Il manque "+manque.join(", ")+".";
       return;
     }
 
-    S.profil={experience:e, viscerale:vi, urologique:ur};
+    S.profil={experience:e, viscerale:vi, urologique:ur, orthopedique:or_};
     S.seuils = S.seuils || {};
 
     const pa = participant();
@@ -5588,7 +5537,8 @@ const ACCEL = 1.5;
           '(<code>'+pa.code+'</code>) et vos réponses de départ ('+
           ((S.profil||{}).experience||"—")+', viscérale : '+
           (((S.profil||{}).viscerale||"—").toLowerCase())+', urologique : '+
-          (((S.profil||{}).urologique||"—").toLowerCase())+'). '+
+          (((S.profil||{}).urologique||"—").toLowerCase())+', orthopédique : '+
+          (((S.profil||{}).orthopedique||"—").toLowerCase())+'). '+
           '<button type="button" onclick="App.corrigerProfil()">Corriger</button> · '+
           '<button type="button" onclick="App.ouvrirCode()">J\'ai commencé sur un autre appareil</button></p>';
     }
@@ -7249,12 +7199,12 @@ const ACCEL = 1.5;
   }
   function versCSV(){
     const p=payload();
-    let out="participant;session;version;interface;date;experience;viscerale;urologique;"+
+    let out="participant;session;version;interface;date;experience;viscerale;urologique;orthopedique;"+
             "vignette;code;consult_pas;consult_pad;consult_fc;bloc_pas;bloc_pad;bloc_fc;"+
             "debut_iso;fin_iso;fuseau_min;seuil_pas_haut;seuil_pas_haut_pct;seuil_pam_bas;seuil_pam_bas_pct;seuil_fc_haut;seuil_fc_haut_pct;seuil_fc_bas;seuil_fc_bas_pct;sequence;rang;etape;categorie;nature;cible;action;delai_s;FC;PAS;PAD;PAM;SpO2;FR;PNI_S;PNI_D;PNI_age_s\n";
     p.journal.forEach(l=>{
       out+=[l.participant||p.participant||"",p.session,p.version,p.interface,p.date,p.profil.experience,
-        p.profil.viscerale||"", p.profil.urologique||"",
+        p.profil.viscerale||"", p.profil.urologique||"", p.profil.orthopedique||"",
         l.vignette,l.code,
         l.consult_pas||"",l.consult_pad||"",l.consult_fc||"",
         l.bloc_pas||"",l.bloc_pad||"",l.bloc_fc||"",
