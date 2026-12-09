@@ -912,7 +912,7 @@ const VIGNETTES = [
      diabète, tabac) sans prise de ses traitements habituels le matin par appréhension,
      douleur/agitation dynamiques (0.65), et profil légèrement hypervolémique
      (volemie: -350, pertesInsensibles: -400, remplVol: 1800, remplVp: 550, remplVi: 1250). */
-  traits:["coronarien","hta"],
+  traits:["coronarien","hta","iec_faible"],
 
   preop:{bloc:{pas:155, pad:82, fc:72}},
   stMax:2.0,
@@ -930,7 +930,7 @@ const VIGNETTES = [
     ["ASA","III"],
     ["Constantes d'entrée au bloc","PA 155/82 mmHg (PAM 106), FC 72/min"],
     ["Antécédents","Cardiopathie ischémique : angioplastie coronaire avec stent actif il y a 3 ans, coronaropathie stable asymptomatique. Hypertension artérielle traitée. Diabète de type 2. Tabagisme chronique"],
-    ["Traitements","Acide acétylsalicylique 75 mg/j, bisoprolol 2,5 mg/j, ramipril 2,5 mg/j, atorvastatine 20 mg/j, metformine (suspendue la veille). N'a pas pris ses traitements habituels le matin même par appréhension"],
+    ["Traitements","Acide acétylsalicylique 75 mg/j, ramipril 2,5 mg/j, atorvastatine 20 mg/j, metformine (suspendue la veille). N'a pas pris ses traitements habituels le matin même par appréhension"],
     ["Chirurgie","Colectomie droite (hémicolectomie droite), 2 h. Pertes sanguines évaluées à 350 mL, pertes insensibles estimées à 400 mL"],
     ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 160 mg, sufentanil 15 µg, rocuronium 45 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
     ["Peropératoire","1 800 mL de cristalloïdes (Ringer lactate) perfusés au total (bilan légèrement positif). Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention à 10 mL/h pour soutenir la pression sous anesthésie"],
@@ -945,7 +945,6 @@ const VIGNETTES = [
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:480, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.96, sevoTissu:0.78, sevoCe:0.96, sevoFi:0.96, dgf:10.0, temperature:36.2, shunt:0.08,
-            nadArret:{debit:10, apres:0, minutes:0},
             remplVol:1800, remplVp:550, remplVi:1250,
             hb:12.4,
             pniS:135, pniD:84},
@@ -3436,7 +3435,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v119";
+const VERSION = "v129";
 const VERSION_DATE = "2026-12-09";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -4071,7 +4070,7 @@ const ACCEL = 1.5;
          0,25 par unité place l'agitation pleine à 0,50, soit l'ordre de la sonde.
          NIVEAU C : amplitude ancrée par cohérence interne, pas mesurée. Ce qui est
          mesuré, c'est l'effet obtenu, publié par agitation-levier.js. */
-      gestes:      Math.max(0, agitPonctuelle)*0.25*(1-(S.blocage||0))
+      gestes:      Math.max(0, agitPonctuelle)*0.15*(1-(S.blocage||0))
     };
     let total = 0; for(const k in parts) total += parts[k];
     S.stimulus = parts; S.stimulusTotal = Math.round(total*100)/100;
@@ -4367,7 +4366,7 @@ const ACCEL = 1.5;
        (R0 part de 1), donc un exposant sur la résistance ne change rien au repos et
        amplifie tout écart, dans les deux sens. D'où « plus instable » : il monte plus
        haut sous stimulus et tombe plus bas sous anesthésie, avec un seul paramètre. */
-    vasoreac: 1.60,
+    vasoreac: 1.35,
     /* « L'HTA entraine une hypertrophie myocardique et une diminution de la qualité
        de la relaxation du ventricule gauche. Une faible diminution du retour veineux
        entraine une forte diminution du volume systolique. » Exposant sur la
@@ -4714,11 +4713,18 @@ const ACCEL = 1.5;
     const x = kc*(MAP - o.MAP0);
     const raid = x <= 0 ? Math.exp(x) : 1 + Math.tanh(x);
     const PP = o.PP0*SV*raid*(1 + HEMO.kE*sVa*(1-beta));
+    /* Plafonnement diastolique lié à la rigidité artérielle (Safar et al. 2003 ; Westerhof et al. 2009)
+       et calibré sur la distribution VitalDB (PAD pic p50 ≈ 97,5 mmHg, p75 ≈ 112 mmHg) :
+       le recul élastique diastolique s'atténue quand la raideur croît, limitant la hausse de PAD
+       au profit de l'élargissement systolique/pulsé. */
     const padRef = ((VIGNETTES[S.vignette]||{}).repos||{}).pad || Math.max(30, o.MAP0 - o.PP0/3);
     const svrEff = Math.max(0.25, SVR);
+    const padPlafond = Math.max(85, 115 - 12*Math.max(0, (o.raideur||1) - 1));
+    const padSeuil = padPlafond - 20;
+    const padMarge = 18;
     const padBrut = padRef*(MAP/Math.max(30, o.MAP0))*Math.pow(svrEff, 0.35);
-    const padBorne = padBrut <= 95 ? padBrut : 95 + 18*Math.tanh((padBrut - 95)/18);
-    const padCal = Math.max(10, Math.min(115, MAP - 8, padBorne));
+    const padBorne = padBrut <= padSeuil ? padBrut : padSeuil + padMarge*Math.tanh((padBrut - padSeuil)/padMarge);
+    const padCal = Math.max(10, Math.min(padPlafond, MAP - 8, padBorne));
     const pasCal = Math.max(padCal + 8, 3*MAP - 2*padCal);
     return {fc:HR, pam:MAP, pp:PP, pas:pasCal, pad:padCal, ves:SV, rvs:SVR};
   }
@@ -7170,6 +7176,18 @@ const ACCEL = 1.5;
              '<p class="cf-rien">Vous n\'avez rien administré et n\'avez fait aucun geste avant de sortir. '+
              'C\'est une réponse comme une autre, et elle est enregistrée telle quelle.</p>';
     }
+
+    const pniManuelles = lignes.filter(l=>l.categorie==="moniteur" && /^Mesure PNI d[ée]clench[ée]e/i.test(l.action||"")).length;
+    const tofManuels   = lignes.filter(l=>l.categorie==="moniteur" && /^Mesure TOF d[ée]clench[ée]e/i.test(l.action||"")).length;
+    const nadActions   = lignes.filter(l=>l.categorie==="MEDICAMENT" && (/^Noradr[ée]naline/i.test(l.action||"") || /IVSE noradr[ée]naline/i.test(l.action||""))).length;
+    const rempActions  = lignes.filter(l=>l.categorie==="MEDICAMENT" && /^Remplissage/i.test(l.action||"")).length;
+
+    rec += '<h2 class="cf-titre">Vos mesures et gestes manuels</h2><div class="dossier">';
+    rec += '<div class="dossier-ligne"><dt>PNI manuelles</dt><dd>'+pniManuelles+'</dd></div>';
+    rec += '<div class="dossier-ligne"><dt>TOF manuels</dt><dd>'+tofManuels+'</dd></div>';
+    rec += '<div class="dossier-ligne"><dt>Noradrénaline (bolus / IVSE)</dt><dd>'+nadActions+'</dd></div>';
+    rec += '<div class="dossier-ligne"><dt>Remplissage (bolus / débit)</dt><dd>'+rempActions+'</dd></div>';
+    rec += '</div>';
 
     rec += '<h2 class="cf-titre">Ce que l\'étude retient</h2><div class="dossier">';
     rec += '<div class="dossier-ligne"><dt>Première action</dt><dd>'+
