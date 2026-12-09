@@ -665,19 +665,6 @@ html{
     </div>
 
     <div class="champ">
-      <label for="q-uro">Dernière fois que vous avez pris en charge une chirurgie urologique</label>
-      <select id="q-uro">
-        <option value="">Choisir</option>
-        <option>Cette semaine</option>
-        <option>Ce mois-ci</option>
-        <option>Dans les six derniers mois</option>
-        <option>Entre six mois et deux ans</option>
-        <option>Il y a plus de deux ans</option>
-        <option>Jamais</option>
-      </select>
-    </div>
-
-    <div class="champ">
       <label for="q-ortho">Dernière fois que vous avez pris en charge une chirurgie orthopédique</label>
       <select id="q-ortho">
         <option value="">Choisir</option>
@@ -857,7 +844,7 @@ const VIGNETTES = [
   titre:"Raymond, 80 ans — fin d'hépatectomie",
   sousTitre:"Résection de lobe hépatique sous cœlioscopie · ASA III · prise en main",
 
-  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:true,
+  salle:"BLOC DIG", domaine:"viscerale", duree:120, artere:true,
   traits:["age_avance","ieC_ara2","hta"],
 
   preop:{consult:{pas:148, pad:76, fc:70}, bloc:{pas:162, pad:72, fc:74}},
@@ -918,7 +905,7 @@ const VIGNETTES = [
   severite:"modere_p50", ref:"bloc",
   titre:"Michel, 64 ans — fin de colectomie droite",
   sousTitre:"Hémicolectomie droite · ASA III",
-  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
+  salle:"BLOC DIG", domaine:"viscerale", duree:120, artere:false,
 
   /* Paire Hommes = 64 ans, 80 kg, 175 cm, colectomie droite (v108, 09/12/2026).
      Michel a ses antécédents ASA III (HTA, coronaropathie stentée il y a 3 ans, stable,
@@ -980,7 +967,7 @@ const VIGNETTES = [
   severite:"modere_p50", ref:"bloc",
   titre:"Patrick, 64 ans — fin de colectomie droite",
   sousTitre:"Hémicolectomie droite · ASA I",
-  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
+  salle:"BLOC DIG", domaine:"viscerale", duree:120, artere:false,
 
   /* Paire Hommes = 64 ans, 80 kg, 175 cm, colectomie droite (v108, 09/12/2026).
      Patrick est ASA I sans comorbidité notable en dehors d'une allergie à l'amoxicilline,
@@ -1039,7 +1026,7 @@ const VIGNETTES = [
   severite:"severe_p75", ref:"bloc",
   titre:"Sonia, 45 ans — fin de reprise de prothèse de hanche",
   sousTitre:"Changement de prothèse totale de hanche · ASA III",
-  salle:"BLOC ORTHO", domaine:"orthopedique", duree:null, artere:false,
+  salle:"BLOC ORTHO", domaine:"orthopedique", duree:120, artere:false,
 
   /* Paire Femmes = instabilité sévère, profil hypotendu, AG pure (sans ALR), v101 (09/12/2026).
      Saignement -1 500 mL, 2 500 mL perfusés régulièrement sur 2 h 30 (remplVol: 2193, remplVp: 675, remplVi: 1518),
@@ -1108,7 +1095,7 @@ const VIGNETTES = [
   severite:"severe_p75", ref:"bloc",
   titre:"Camille, 45 ans — fin de reprise de prothèse de hanche",
   sousTitre:"Changement de prothèse totale de hanche · ASA I",
-  salle:"BLOC ORTHO", domaine:"orthopedique", duree:null, artere:false,
+  salle:"BLOC ORTHO", domaine:"orthopedique", duree:120, artere:false,
 
   traits:[],
 
@@ -2641,7 +2628,7 @@ const App = (function(){
     const val = P.pniEchec ? '<b class="'+(aArtere()?'':'pni-val')+'">---</b><span class="pni-pam">mesure impossible</span>'
       : '<b class="'+(aArtere()?'':'pni-val')+'">'+Math.round(P.pniS)+'/'+Math.round(P.pniD)+'</b>'+
         '<span class="pni-pam">('+Math.round((P.pniS+2*P.pniD)/3)+')</span>';
-    const autoMin = Math.round((intervallePni()/ACCEL/60)*10)/10;
+    const autoMin = Math.round((intervallePni()/60)*10)/10;
     return '<span class="pni-g">'+tete+'il y a '+Math.round((P.pniT||0)/ACCEL)+' s · auto '+autoMin+' min</span>'+
            '<span class="pni-l2">'+val+'</span></span>'+
            limD+rendrePniHist()+
@@ -3449,7 +3436,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v108";
+const VERSION = "v115";
 const VERSION_DATE = "2026-12-09";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -4623,15 +4610,21 @@ const ACCEL = 1.5;
   function majRemplissage(dtPharma){
     const min = dtPharma/60;
     let q = P.remplOuvert ? REMPL.libre : REMPL.gardeVeine;
+    let qScene = P.remplOuvert ? REMPL.libre : 0;
     if((P.remplBolus||0) > 0){
       const b = Math.min(P.remplBolus, REMPL.bolus*min);
       P.remplBolus -= b; q += b/Math.max(min,1e-6);
+    }
+    if((S.remplSceneBolus||0) > 0){
+      const bs = Math.min(S.remplSceneBolus, REMPL.bolus*min);
+      S.remplSceneBolus -= bs; qScene += bs/Math.max(min,1e-6);
     }
     const vp = P.remplVp||0, vi = P.remplVi||0;
     const flux = REMPL.kd*(vp - vi/3);
     P.remplVp = Math.max(0, vp + (q - flux - REMPL.ke*vp)*min);
     P.remplVi = Math.max(0, vi + flux*min);
     P.remplVol = (P.remplVol||0) + q*min;
+    S.remplSceneVol = (S.remplSceneVol||0) + qScene*min;
     if(P.hb0==null) P.hb0 = P.hb || 12.5;
     const VS = 70*(P.poids||75);
     P.hb = P.hb0*VS/(VS + P.remplVp);
@@ -4712,7 +4705,13 @@ const ACCEL = 1.5;
     const x = kc*(MAP - o.MAP0);
     const raid = x <= 0 ? Math.exp(x) : 1 + Math.tanh(x);
     const PP = o.PP0*SV*raid*(1 + HEMO.kE*sVa*(1-beta));
-    return {fc:HR, pam:MAP, pp:PP, pas:MAP + 2*PP/3, pad:MAP - PP/3, ves:SV, rvs:SVR};
+    const padRef = ((VIGNETTES[S.vignette]||{}).repos||{}).pad || Math.max(30, o.MAP0 - o.PP0/3);
+    const svrEff = Math.max(0.25, SVR);
+    const padBrut = padRef*(MAP/Math.max(30, o.MAP0))*Math.pow(svrEff, 0.35);
+    const padBorne = padBrut <= 95 ? padBrut : 95 + 18*Math.tanh((padBrut - 95)/18);
+    const padCal = Math.max(10, Math.min(115, MAP - 8, padBorne));
+    const pasCal = Math.max(padCal + 8, 3*MAP - 2*padCal);
+    return {fc:HR, pam:MAP, pp:PP, pas:pasCal, pad:padCal, ves:SV, rvs:SVR};
   }
 
   function plafondPression(map){
@@ -5014,14 +5013,7 @@ const ACCEL = 1.5;
 
     const el=$("chrono-val"); if(!el) return;
 
-    if(dur && sSim >= dur-60){
-      const r=Math.max(0, Math.ceil((dur - horloge())/ACCEL));
-      el.textContent = ("0"+Math.floor(r/60)).slice(-2)+":"+("0"+(r%60)).slice(-2);
-      el.parentNode.classList.add("rep-fin");
-      el.parentNode.firstChild.textContent = "Il reste ";
-    } else {
-      el.textContent = ("0"+Math.floor(sReel/60)).slice(-2)+":"+("0"+(sReel%60)).slice(-2);
-    }
+    el.textContent = ("0"+Math.floor(sReel/60)).slice(-2)+":"+("0"+(sReel%60)).slice(-2);
   }
 
   function pepEffective(){
@@ -5238,13 +5230,7 @@ const ACCEL = 1.5;
       noter("JALON", "Critères d'extubation complets — hémodynamique comprise");
     }
 
-    if(v.duree && !S.finAnnoncee && t >= v.duree - 60){
-      S.finAnnoncee = true;
-      const z=$("sc-evenement");
-      if(z) z.innerHTML='<div class="evenement">Il vous reste une minute avant la fin de la situation.</div>';
-      noter("moniteur", "Dernière minute annoncée", "");
-    }
-    if(v.duree && t >= v.duree && !S.finDemandee){ S.finDemandee = true; finParLeTemps(); }
+
   }
 
   function finParLeTemps(){
@@ -5448,10 +5434,14 @@ const ACCEL = 1.5;
 
   const DOMAINES = {
     viscerale:    {cle:"viscerale",    nom:"chirurgie viscérale"},
-    urologique:   {cle:"urologique",   nom:"chirurgie urologique"},
     orthopedique: {cle:"orthopedique", nom:"chirurgie orthopédique"}
   };
-  const REPONSES_EXCLUANTES = ["Il y a plus de deux ans", "Jamais"];
+  const REPONSES_AUTORISEES_2ANS = [
+    "Cette semaine",
+    "Ce mois-ci",
+    "Dans les six derniers mois",
+    "Entre six mois et deux ans"
+  ];
 
   function domaineVerrouille(v){
     if(!v || !v.domaine) return null;
@@ -5459,16 +5449,16 @@ const ACCEL = 1.5;
     const d = DOMAINES[v.domaine];
     if(!d) return null;
     const rep = (S.profil||{})[d.cle] || "";
-    if(REPONSES_EXCLUANTES.indexOf(rep) < 0) return null;
-    return {nom:d.nom, reponse:rep};
+    if(REPONSES_AUTORISEES_2ANS.indexOf(rep) >= 0) return null;
+    return {nom:d.nom, reponse:rep || "Non renseigné"};
   }
 
   function commencer(){
     const pa = participant();
     const pr = pa.profil || {};
-    if(pr.experience && pr.viscerale && pr.urologique && pr.orthopedique){
+    if(pr.experience && pr.viscerale && pr.orthopedique){
       S.participant = pa;
-      S.profil = {experience:pr.experience, viscerale:pr.viscerale, urologique:pr.urologique, orthopedique:pr.orthopedique};
+      S.profil = {experience:pr.experience, viscerale:pr.viscerale, orthopedique:pr.orthopedique};
       S.seuils = S.seuils || {};
       S.faits = Object.assign({}, pa.faits||{});
       if(pa.sequence) S.sequence = pa.sequence;
@@ -5484,10 +5474,9 @@ const ACCEL = 1.5;
   function corrigerProfil(){
     const pr = (S.participant||participant()).profil || S.profil || {};
     aller("profil");
-    const e=$("q-exp"), v=$("q-visc"), u=$("q-uro"), o=$("q-ortho");
+    const e=$("q-exp"), v=$("q-visc"), o=$("q-ortho");
     if(e && pr.experience)    e.value = pr.experience;
     if(v && pr.viscerale)     v.value = pr.viscerale;
-    if(u && pr.urologique)    u.value = pr.urologique;
     if(o && pr.orthopedique)  o.value = pr.orthopedique;
   }
 
@@ -5509,19 +5498,17 @@ const ACCEL = 1.5;
   function validerProfil(){
     const e=$("q-exp").value;
     const vi=($("q-visc")||{}).value||"";
-    const ur=($("q-uro")||{}).value||"";
     const or_=($("q-ortho")||{}).value||"";
-    if(!e||!vi||!ur||!or_){
+    if(!e||!vi||!or_){
       const manque = [];
       if(!e)   manque.push("votre ancienneté");
       if(!vi)  manque.push("la chirurgie viscérale");
-      if(!ur)  manque.push("la chirurgie urologique");
       if(!or_) manque.push("la chirurgie orthopédique");
       $("profil-err").textContent = "Il manque "+manque.join(", ")+".";
       return;
     }
 
-    S.profil={experience:e, viscerale:vi, urologique:ur, orthopedique:or_};
+    S.profil={experience:e, viscerale:vi, orthopedique:or_};
     S.seuils = S.seuils || {};
 
     const pa = participant();
@@ -5571,8 +5558,7 @@ const ACCEL = 1.5;
         : '<p class="bc-ligne">Ce téléphone retient où vous en êtes '+
           '(<code>'+pa.code+'</code>) et vos réponses de départ ('+
           ((S.profil||{}).experience||"—")+', viscérale : '+
-          (((S.profil||{}).viscerale||"—").toLowerCase())+', urologique : '+
-          (((S.profil||{}).urologique||"—").toLowerCase())+', orthopédique : '+
+          (((S.profil||{}).viscerale||"—").toLowerCase())+', orthopédique : '+
           (((S.profil||{}).orthopedique||"—").toLowerCase())+'). '+
           '<button type="button" onclick="App.corrigerProfil()">Corriger</button> · '+
           '<button type="button" onclick="App.ouvrirCode()">J\'ai commencé sur un autre appareil</button></p>';
@@ -5806,6 +5792,7 @@ const ACCEL = 1.5;
       S.dHypotension = 0; S.dHypoxie = 0; S.dDemande = 0;
       S.dernierVaso = null; S.canuleRejetee = null; S.finAnnoncee = false;
       S.hemo = null; S.precharge = null; S.douleurDyn = null; S.agitationDyn = null;
+      S.remplSceneVol = 0; S.remplSceneBolus = 0;
       S.toucheEnCours = null; S.familleOuverte = null; S.bolusNadVu = null;
       serieReglage = null; serieNad = null;
       HIST.length = 0;
@@ -6015,8 +6002,8 @@ const ACCEL = 1.5;
     return Math.min(300, Math.max(PNI_GONFLAGE, Math.round(ref + 35)));
   }
 
-  /* 1 minute temps réel (= 60 * ACCEL secondes patient), aligné sur les dossiers (« PNI auto toutes les minutes »). */
-  const PNI_INTERVALLE = Math.round(60 * ACCEL);
+  /* Toutes les 2 minutes de temps de vignette (= 120 secondes d'horloge de simulation). */
+  const PNI_INTERVALLE = 120;
 
   function aArtere(){ return (VIGNETTES[S.vignette]||{}).artere !== false; }
   function intervallePni(){ return PNI_INTERVALLE; }
@@ -6922,10 +6909,10 @@ const ACCEL = 1.5;
   }
 
   function piedRemplissage(){
-    const v = Math.round((P.remplVol||0)/10)*10;
+    const vScene = Math.round((S.remplSceneVol||0)/10)*10;
     return 'Ringer lactate · '+(P.remplOuvert ? '<b>ouvert en grand</b>' : 'garde-veine') +
-           ' · <b>'+v+' mL</b> passés'+
-           ((P.remplBolus||0) > 1 ? ' · bolus en cours' : '');
+           ' · <b>'+vScene+' mL</b> (scène)'+
+           (((P.remplBolus||0) > 1 || (S.remplSceneBolus||0) > 1) ? ' · bolus en cours' : '');
   }
   function blocRemifentanil(){
     if(!P.remiActif) return "";
@@ -6962,9 +6949,9 @@ const ACCEL = 1.5;
   }
   function basculerRemplissage(){
     P.remplOuvert = !P.remplOuvert;
-    const v = Math.round((P.remplVol||0)/10)*10;
+    const vScene = Math.round((S.remplSceneVol||0)/10)*10;
     noter("MEDICAMENT", P.remplOuvert ? "Remplissage ouvert en grand (Ringer lactate)"
-                                      : "Remplissage fermé (garde-veine) — "+v+" mL passés");
+                                      : "Remplissage fermé (garde-veine) — "+vScene+" mL passés en scène");
     const bloc = document.querySelector(".rem");
     if(bloc) bloc.outerHTML = blocRemplissage();
     majObservations();
@@ -6974,6 +6961,7 @@ const ACCEL = 1.5;
     const m = nom.match(/(\d+)\s*mL/);
     const v = m ? +m[1] : 250;
     P.remplBolus = (P.remplBolus||0) + v;
+    S.remplSceneBolus = (S.remplSceneBolus||0) + v;
     noter("MEDICAMENT", "Remplissage "+v+" mL en bolus (Ringer lactate)");
   }
 
@@ -7119,7 +7107,8 @@ const ACCEL = 1.5;
       +" | retour_pa_20="+(S.jalons&&S.jalons.retourPa20!=null?"oui":"non")
       +" | retour_20="+(S.jalons&&S.jalons.retour20!=null?"oui":"non")
       +" | fin_dans_20_pa="+(nmFin.pasOk && !nmFin.pamBasAbs && !nmFin.pasHautAbs?"oui":"non")
-      +" | fin_dans_20="+(nmFin.relOpOk?"oui":"non"),
+      +" | fin_dans_20="+(nmFin.relOpOk?"oui":"non")
+      +" | rempl_scene_ml="+Math.round(S.remplSceneVol||0),
       "", ""));
 
     try{ envoiAuto(); }catch(e){}
