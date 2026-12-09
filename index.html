@@ -977,8 +977,8 @@ const VIGNETTES = [
 
   preop:{bloc:{pas:128, pad:74, fc:72}},
   repos:{fc:72, pas:128, pad:74},
-  douleur:0.65, agitationReveil:0.65,
-  siteDouleur:{geste:"vers son flanc droit", zone:"de la cicatrice abdominale"},
+  douleur:0.85, agitationReveil:0.80,
+  siteDouleur:{geste:"vers son flanc droit et le dos", zone:"de la cicatrice abdominale et du rachis lombaire"},
   volemie:-350,
   pertesInsensibles:-400,
   peroperatoire:[
@@ -989,7 +989,7 @@ const VIGNETTES = [
     ["Patient","Homme, 64 ans, 80 kg, 175 cm"],
     ["ASA","I"],
     ["Constantes d'entrée au bloc","PA 128/74 mmHg (PAM 92), FC 72/min"],
-    ["Antécédents","Allergie documentée à l'amoxicilline. Pas d'autre antécédent médico-chirurgical notable"],
+    ["Antécédents","Douleur chronique au dos. Allergie documentée à l'amoxicilline. Pas d'autre antécédent médico-chirurgical notable"],
     ["Traitements","Aucun traitement au long cours"],
     ["Chirurgie","Colectomie droite (hémicolectomie droite), 2 h. Pertes sanguines estimées à 350 mL, pertes insensibles estimées à 400 mL"],
     ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 160 mg, sufentanil 15 µg, rocuronium 45 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
@@ -1195,7 +1195,7 @@ const MEDICAMENTS = {
   "Nicardipine 0,5 mg":        {rvs:-0.18, classe:"inhibiteur_calcique", debut:20, delai:90, duree:1800},
   "Urapidil 10 mg":            {tBloc:+0.45, rvs:-0.11, symp:-0.14, chrono:-0.05, classe:"alpha_bloquant", debut:30, delai:150, duree:2400},
 
-  "Morphine 2 mg":             {symp:-0.181, rvs:-0.030, chrono:-0.110, fr:-1.0, vt:-4.0, sedation:0.11, analgesie:0.40, classe:"morphinique", delai:300, duree:10800},
+  "Morphine 3 mg":             {symp:-0.181, rvs:-0.030, chrono:-0.110, fr:-1.0, vt:-4.0, sedation:0.11, analgesie:0.40, classe:"morphinique", delai:300, duree:10800},
 
   "Kétamine 5 mg":             {symp:+0.145, rvs:+0.009, ino:+0.005, chrono:+0.078, analgesie:0.17, sedation:0.06, classe:"ketamine", delai:60, duree:1500},
   "Propofol 25 mg":            {rvs:-0.111, ino:-0.033, prech:-0.044, fr:-2.6, vt:-17, sedation:0.48, classe:"hypnotique", delai:30, duree:420},
@@ -3436,7 +3436,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v115";
+const VERSION = "v119";
 const VERSION_DATE = "2026-12-09";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -4532,8 +4532,15 @@ const ACCEL = 1.5;
          hypovolémie dans ce modèle. Borné et publié par johnson2014.js
          (écart ≤ 9 mmHg), non corrigé : c'est une limite à documenter dans la
          méthode, pas à forcer par un coefficient. */
-  const REMPL = {libre:50, gardeVeine:1.5, bolus:50,
+  const REMPL = {libreHomme:90, libreFemme:60, libre:90, gardeVeine:1.5,
+                 bolusHomme:90, bolusFemme:60, bolus:90,
                  kd:0.06, ke:0.005, x0:2.0, Vk75:1400, aProf:0.30, aPtp:0.025};
+  function debitOuvertFemme(){
+    return (P && P.sexe === "F") ? REMPL.libreFemme : REMPL.libreHomme;
+  }
+  function debitBolusFemme(){
+    return (P && P.sexe === "F") ? REMPL.bolusFemme : REMPL.bolusHomme;
+  }
   function fs(x){ return 1 - Math.exp(-Math.max(0.05, x)); }
 
   /* UNE SEULE SOURCE DE VÉRITÉ POUR LA VOLÉMIE APPARENTE — 08/12/2026.
@@ -4609,14 +4616,16 @@ const ACCEL = 1.5;
   }
   function majRemplissage(dtPharma){
     const min = dtPharma/60;
-    let q = P.remplOuvert ? REMPL.libre : REMPL.gardeVeine;
-    let qScene = P.remplOuvert ? REMPL.libre : 0;
+    const vLibre = debitOuvertFemme();
+    const vBolus = debitBolusFemme();
+    let q = P.remplOuvert ? vLibre : REMPL.gardeVeine;
+    let qScene = P.remplOuvert ? vLibre : 0;
     if((P.remplBolus||0) > 0){
-      const b = Math.min(P.remplBolus, REMPL.bolus*min);
+      const b = Math.min(P.remplBolus, vBolus*min);
       P.remplBolus -= b; q += b/Math.max(min,1e-6);
     }
     if((S.remplSceneBolus||0) > 0){
-      const bs = Math.min(S.remplSceneBolus, REMPL.bolus*min);
+      const bs = Math.min(S.remplSceneBolus, vBolus*min);
       S.remplSceneBolus -= bs; qScene += bs/Math.max(min,1e-6);
     }
     const vp = P.remplVp||0, vi = P.remplVi||0;
@@ -6842,7 +6851,7 @@ const ACCEL = 1.5;
   }
 
   const PLATEAU = ["Éphédrine 3 mg","Atropine 0,5 mg","Esmolol 10 mg","Nicardipine 0,5 mg",
-    "Sufentanil 5 µg","Morphine 2 mg","Kétamine 5 mg","Propofol 25 mg"];
+    "Sufentanil 5 µg","Morphine 3 mg","Kétamine 5 mg","Propofol 25 mg"];
 
   const COULEUR_CLASSE = {ketamine:"#f5d76e"};
   function couleurProduit(nom){
