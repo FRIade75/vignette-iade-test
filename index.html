@@ -844,7 +844,7 @@ const VIGNETTES = [
   titre:"Raymond, 80 ans — fin d'hépatectomie",
   sousTitre:"Résection de lobe hépatique sous cœlioscopie · ASA III · prise en main",
 
-  salle:"BLOC DIG", domaine:"viscerale", duree:120, artere:true,
+  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:true,
   traits:["age_avance","ieC_ara2","hta"],
 
   preop:{consult:{pas:148, pad:76, fc:70}, bloc:{pas:162, pad:72, fc:74}},
@@ -859,7 +859,7 @@ const VIGNETTES = [
     {produit:"Kétamine",   parKg:0.15, plafond:15, tAvant:240},
 
     {simple:"Paracétamol 1 g", tAvant:40},
-    {nom:"Infiltration des orifices de trocart", effet:{analgesie:0.30}, tAvant:15, delai:0, duree:14400}
+    {nom:"Infiltration des orifices de trocart", effet:{analgesie:0.30}, tAvant:15, delai:0, duree:null}
   ],
   dossier:[
     ["Patient","Homme, 80 ans, 72 kg, 172 cm"],
@@ -905,7 +905,7 @@ const VIGNETTES = [
   severite:"modere_p50", ref:"bloc",
   titre:"Michel, 64 ans — fin de colectomie droite",
   sousTitre:"Hémicolectomie droite · ASA III",
-  salle:"BLOC DIG", domaine:"viscerale", duree:120, artere:false,
+  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
 
   /* Paire Hommes = 64 ans, 80 kg, 175 cm, colectomie droite (v108, 09/12/2026).
      Michel a ses antécédents ASA III (HTA, coronaropathie stentée il y a 3 ans, stable,
@@ -966,7 +966,7 @@ const VIGNETTES = [
   severite:"modere_p50", ref:"bloc",
   titre:"Patrick, 64 ans — fin de colectomie droite",
   sousTitre:"Hémicolectomie droite · ASA I",
-  salle:"BLOC DIG", domaine:"viscerale", duree:120, artere:false,
+  salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
 
   /* Paire Hommes = 64 ans, 80 kg, 175 cm, colectomie droite (v108, 09/12/2026).
      Patrick est ASA I sans comorbidité notable en dehors d'une allergie à l'amoxicilline,
@@ -1025,7 +1025,7 @@ const VIGNETTES = [
   severite:"severe_p75", ref:"bloc",
   titre:"Sonia, 45 ans — fin de reprise de prothèse de hanche",
   sousTitre:"Changement de prothèse totale de hanche · ASA III",
-  salle:"BLOC ORTHO", domaine:"orthopedique", duree:120, artere:false,
+  salle:"BLOC ORTHO", domaine:"orthopedique", duree:null, artere:false,
 
   /* Paire Femmes = instabilité sévère, profil hypotendu, AG pure (sans ALR), v101 (09/12/2026).
      Saignement -1 500 mL, 2 500 mL perfusés régulièrement sur 2 h 30 (remplVol: 2193, remplVp: 675, remplVi: 1518),
@@ -1033,7 +1033,7 @@ const VIGNETTES = [
      Sonia présente ses comorbidités ASA III sans HTA (repos 120/70, FC 75) : petite dose d'IEC
      (iec_faible) + cortisol_bas + insuffisance_renale + neuropathie_autonome ;
      à l'ouverture de la scène, sa noradrénaline (10 µg/mL) est divisée par deux de 180 à 90 mL/h. */
-  traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","iec_faible"],
+  traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","ieC_ara2"],
 
   preop:{bloc:{pas:120, pad:70, fc:75}},
   repos:{fc:75, pas:120, pad:70},
@@ -1073,7 +1073,7 @@ const VIGNETTES = [
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
             nadArret:{debit:180, apres:90, minutes:0},
-            remplVol:2193, remplVp:675, remplVi:1518,
+            remplVol:2500, remplVp:675, remplVi:1518,
             hb:9.5,
             pniS:81, pniD:53},
       vitesse:{fc:0.45, pas:0.45, pad:0.30, spo2:0.1, fr:0.3},
@@ -1094,7 +1094,7 @@ const VIGNETTES = [
   severite:"severe_p75", ref:"bloc",
   titre:"Camille, 45 ans — fin de reprise de prothèse de hanche",
   sousTitre:"Changement de prothèse totale de hanche · ASA I",
-  salle:"BLOC ORTHO", domaine:"orthopedique", duree:120, artere:false,
+  salle:"BLOC ORTHO", domaine:"orthopedique", duree:null, artere:false,
 
   traits:[],
 
@@ -1183,73 +1183,73 @@ function ordreDePassage(n){
 // --- 4. Pharmacologie et modulateurs ---
 const MEDICAMENTS = {
 
-  "Éphédrine 3 mg":            {inoB:+0.024, rvs:+0.015, prech:+0.009, chronoB:+0.168, classe:"sympathomimetique_indirect", delai:60, duree:3600},
+  "Éphédrine 3 mg":            {inoB:+0.024, rvs:+0.015, prech:+0.009, chronoB:+0.168, classe:"sympathomimetique_indirect", delai:60, duree:null},
 
   /* Antihypertenseurs et bêtabloquant recalibrés en v78 (08/12/2026) :
      montée progressive de `debut` au pic (`delai`) dans effetsPonctuels() au lieu
      d'un temps mort pur, amplitudes recalées sur les bolus IV périopératoires
      et composante centrale 5-HT1A (`symp` + `chrono`) ajoutée sur l'urapidil. */
-  "Esmolol 10 mg":             {bBloc:+0.25, chrono:-0.09, ino:-0.02, classe:"betabloquant", debut:20, delai:90, duree:600},
+  "Esmolol 10 mg":             {bBloc:+0.25, chrono:-0.09, ino:-0.02, classe:"betabloquant", debut:20, delai:90, duree:null},
 
-  "Nicardipine 0,5 mg":        {rvs:-0.18, classe:"inhibiteur_calcique", debut:20, delai:90, duree:1800},
-  "Urapidil 10 mg":            {tBloc:+0.45, rvs:-0.11, symp:-0.14, chrono:-0.05, classe:"alpha_bloquant", debut:30, delai:150, duree:2400},
+  "Nicardipine 0,5 mg":        {rvs:-0.18, classe:"inhibiteur_calcique", debut:20, delai:90, duree:null},
+  "Urapidil 10 mg":            {tBloc:+0.45, rvs:-0.11, symp:-0.14, chrono:-0.05, classe:"alpha_bloquant", debut:30, delai:150, duree:null},
 
-  "Morphine 3 mg":             {symp:-0.181, rvs:-0.030, chrono:-0.110, fr:-1.0, vt:-4.0, sedation:0.11, analgesie:0.40, classe:"morphinique", delai:300, duree:10800},
+  "Morphine 3 mg":             {symp:-0.181, rvs:-0.030, chrono:-0.110, fr:-1.0, vt:-4.0, sedation:0.11, analgesie:0.40, classe:"morphinique", delai:300, duree:null},
 
-  "Kétamine 5 mg":             {symp:+0.145, rvs:+0.009, ino:+0.005, chrono:+0.078, analgesie:0.17, sedation:0.06, classe:"ketamine", delai:60, duree:1500},
-  "Propofol 25 mg":            {rvs:-0.111, ino:-0.033, prech:-0.044, fr:-2.6, vt:-17, sedation:0.48, classe:"hypnotique", delai:30, duree:420},
-  "Éphédrine 6 mg":            {inoB:+0.042, rvs:+0.026, prech:+0.016, chronoB:+0.293, classe:"sympathomimetique_indirect", delai:60, duree:3600},
+  "Kétamine 5 mg":             {symp:+0.145, rvs:+0.009, ino:+0.005, chrono:+0.078, analgesie:0.17, sedation:0.06, classe:"ketamine", delai:60, duree:null},
+  "Propofol 25 mg":            {rvs:-0.111, ino:-0.033, prech:-0.044, fr:-2.6, vt:-17, sedation:0.48, classe:"hypnotique", delai:30, duree:null},
+  "Éphédrine 6 mg":            {inoB:+0.042, rvs:+0.026, prech:+0.016, chronoB:+0.293, classe:"sympathomimetique_indirect", delai:60, duree:null},
 
-  "Phényléphrine 100 µg":      {rvs:+0.95, prech:+0.063, classe:"alpha_direct", delai:45, duree:600},
+  "Phényléphrine 100 µg":      {rvs:+0.95, prech:+0.063, classe:"alpha_direct", delai:45, duree:null},
 
-  "Adrénaline 100 µg":         {inoB:+0.137, rvs:+0.082, chronoB:+0.628, classe:"sympathomimetique_direct", delai:30, duree:300},
+  "Adrénaline 100 µg":         {inoB:+0.137, rvs:+0.082, chronoB:+0.628, classe:"sympathomimetique_direct", delai:30, duree:null},
 
-  "Atropine 0,5 mg":           {vBloc:+0.45, classe:"anticholinergique", delai:45, duree:1800},
-  "Éphédrine 12 mg":           {inoB:+0.075, rvs:+0.047, prech:+0.028, chronoB:+0.491, classe:"sympathomimetique_indirect", delai:60, duree:900},
-  "Remplissage 250 mL":        {prech:+0.125, classe:"remplissage", delai:60, duree:99999},
-  "Remplissage 500 mL":        {prech:+0.217, classe:"remplissage", delai:90, duree:99999},
+  "Atropine 0,5 mg":           {vBloc:+0.45, classe:"anticholinergique", delai:45, duree:null},
+  "Éphédrine 12 mg":           {inoB:+0.075, rvs:+0.047, prech:+0.028, chronoB:+0.491, classe:"sympathomimetique_indirect", delai:60, duree:null},
+  "Remplissage 250 mL":        {prech:+0.125, classe:"remplissage", delai:60, duree:null},
+  "Remplissage 500 mL":        {prech:+0.217, classe:"remplissage", delai:90, duree:null},
 
-  "Esmolol 20 mg":             {bBloc:+0.45, chrono:-0.16, ino:-0.035, classe:"betabloquant", debut:20, delai:90, duree:600},
+  "Esmolol 20 mg":             {bBloc:+0.45, chrono:-0.16, ino:-0.035, classe:"betabloquant", debut:20, delai:90, duree:null},
 
-  "Labétalol 5 mg":            {bBloc:+0.22, rvs:-0.10, chrono:-0.05, classe:"betabloquant", debut:45, delai:240, duree:3600},
-  "Nicardipine 1 mg":          {rvs:-0.32, classe:"inhibiteur_calcique", debut:20, delai:90, duree:1800},
-  "Urapidil 25 mg":            {tBloc:+0.80, rvs:-0.22, symp:-0.28, chrono:-0.11, classe:"alpha_bloquant", debut:30, delai:150, duree:2400},
-  "Clonidine 30 µg":           {symp:-0.25, rvs:-0.04, chrono:-0.08, sedation:0.15, analgesie:0.15, classe:"alpha2_agoniste", debut:120, delai:600, duree:3600},
-  "Trinitrine 100 µg":         {prech:-0.148, rvs:-0.059, classe:"derive_nitre", delai:60, duree:300},
+  "Labétalol 5 mg":            {bBloc:+0.22, rvs:-0.10, chrono:-0.05, classe:"betabloquant", debut:45, delai:240, duree:null},
+  "Nicardipine 1 mg":          {rvs:-0.32, classe:"inhibiteur_calcique", debut:20, delai:90, duree:null},
+  "Urapidil 25 mg":            {tBloc:+0.80, rvs:-0.22, symp:-0.28, chrono:-0.11, classe:"alpha_bloquant", debut:30, delai:150, duree:null},
+  "Clonidine 30 µg":           {symp:-0.25, rvs:-0.04, chrono:-0.08, sedation:0.15, analgesie:0.15, classe:"alpha2_agoniste", debut:120, delai:600, duree:null},
+  "Trinitrine 100 µg":         {prech:-0.148, rvs:-0.059, classe:"derive_nitre", delai:60, duree:null},
 
-  "Propofol 30 mg":            {rvs:-0.128, ino:-0.038, prech:-0.051, fr:-3, vt:-20, sedation:0.55, classe:"hypnotique", delai:30, duree:420},
-  "Propofol 50 mg":            {rvs:-0.2, ino:-0.06, prech:-0.08, fr:-6, vt:-35, sedation:0.95, classe:"hypnotique", delai:30, duree:600},
-  "Midazolam 1 mg":            {rvs:-0.13, fr:-2, vt:-10, sedation:0.35, classe:"benzodiazepine", delai:90, duree:2400},
+  "Propofol 30 mg":            {rvs:-0.128, ino:-0.038, prech:-0.051, fr:-3, vt:-20, sedation:0.55, classe:"hypnotique", delai:30, duree:null},
+  "Propofol 50 mg":            {rvs:-0.2, ino:-0.06, prech:-0.08, fr:-6, vt:-35, sedation:0.95, classe:"hypnotique", delai:30, duree:null},
+  "Midazolam 1 mg":            {rvs:-0.13, fr:-2, vt:-10, sedation:0.35, classe:"benzodiazepine", delai:90, duree:null},
 
-  "Sufentanil 5 µg":           {symp:-0.4, rvs:-0.051, chrono:-0.292, fr:-4, vt:-15, sedation:0.20, analgesie:0.70, classe:"morphinique", delai:60, duree:1800},
-  "Morphine 3 mg":             {symp:-0.25, rvs:-0.042, chrono:-0.152, fr:-1.8, vt:-7.0, sedation:0.15, analgesie:0.55, classe:"morphinique", delai:300, duree:10800},
+  "Sufentanil 5 µg":           {symp:-0.4, rvs:-0.051, chrono:-0.292, fr:-4, vt:-15, sedation:0.20, analgesie:0.70, classe:"morphinique", delai:60, duree:null},
+  "Morphine 3 mg":             {symp:-0.25, rvs:-0.042, chrono:-0.152, fr:-1.8, vt:-7.0, sedation:0.15, analgesie:0.55, classe:"morphinique", delai:300, duree:null},
 
-  "Rémifentanil 0,05 µg/kg/min":{symp:-0.5, rvs:-0.041, chrono:-0.334, fr:-6, vt:-20, sedation:0.25, analgesie:0.80, classe:"morphinique", delai:60, duree:99999},
+  "Rémifentanil 0,05 µg/kg/min":{symp:-0.5, rvs:-0.041, chrono:-0.334, fr:-6, vt:-20, sedation:0.25, analgesie:0.80, classe:"morphinique", delai:60, duree:null},
 
-  "Paracétamol 1 g":           {analgesie:0.20, classe:"analgesique_non_morphinique", delai:900, duree:21600},
-  "Kétoprofène 100 mg":        {analgesie:0.35, classe:"ains", delai:900, duree:21600},
-  "Néfopam 20 mg":             {chrono:+0.163, rvs:+0.02, analgesie:0.30, classe:"analgesique_non_morphinique", delai:600, duree:14400},
+  "Paracétamol 1 g":           {analgesie:0.20, classe:"analgesique_non_morphinique", delai:900, duree:null},
+  "Kétoprofène 100 mg":        {analgesie:0.35, classe:"ains", delai:900, duree:null},
+  "Néfopam 20 mg":             {chrono:+0.163, rvs:+0.02, analgesie:0.30, classe:"analgesique_non_morphinique", delai:600, duree:null},
 
-  "Eskétamine 5 mg":           {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:1500},
+  "Eskétamine 5 mg":           {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:null},
 
-  "Kétamine 10 mg":            {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:1500},
-  "Lidocaïne 1 mg/kg IV":      {rvs:-0.099, analgesie:0.15, classe:"anesthesique_local", delai:60, duree:1200},
+  "Kétamine 10 mg":            {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:null},
+  "Lidocaïne 1 mg/kg IV":      {rvs:-0.099, analgesie:0.15, classe:"anesthesique_local", delai:60, duree:null},
 
-  "Naloxone 40 µg":            {rvs:+0.018, chrono:+0.251, fr:+7, vt:+15, analgesie:-0.60, classe:"antagoniste_morphinique", delai:60, duree:1200},
+  "Naloxone 40 µg":            {rvs:+0.018, chrono:+0.251, fr:+7, vt:+15, analgesie:-0.60, classe:"antagoniste_morphinique", delai:60, duree:null},
 
-  "Néostigmine 2 mg + atropine 1 mg":{vBloc:+0.90, fr:+2, vt:+15, classe:"anticholinesterasique", delai:120, siBloc:true, duree:3600,
+  "Néostigmine 2 mg + atropine 1 mg":{vBloc:+0.90, fr:+2, vt:+15, classe:"anticholinesterasique", delai:120, siBloc:true, duree:null,
                                decurarise:{vitesse:0.60/600, plafond:0.90, seuil:0.20}},
 
-  "Sugammadex 200 mg":         {fr:+3, vt:+25, classe:"antagoniste_curare", delai:120, duree:99999, siBloc:true,
+  "Sugammadex 200 mg":         {fr:+3, vt:+25, classe:"antagoniste_curare", delai:120, duree:null, siBloc:true,
                                decurarise:{vitesse:0.95/150, plafond:0.95, seuil:0}},
-  "Flumazénil 0,2 mg":         {fr:+3, vt:+10, sedation:-0.35, classe:"antagoniste_benzodiazepine", delai:60, duree:900},
+  "Flumazénil 0,2 mg":         {fr:+3, vt:+10, sedation:-0.35, classe:"antagoniste_benzodiazepine", delai:60, duree:null},
 
-  "Salbutamol 2 bouffées":     {rvs:-0.065, chronoB:+0.171, vt:+10, classe:"bronchodilatateur", delai:60, duree:2400},
-  "Lidocaïne intratrachéale":  {analgesie:0.10, classe:"anesthesique_local", delai:60, duree:900},
+  "Salbutamol 2 bouffées":     {rvs:-0.065, chronoB:+0.171, vt:+10, classe:"bronchodilatateur", delai:60, duree:null},
+  "Lidocaïne intratrachéale":  {analgesie:0.10, classe:"anesthesique_local", delai:60, duree:null},
 
-  "Ondansétron 4 mg":          {classe:"antiemetique", delai:300, duree:14400},
-  "Dexaméthasone 8 mg":        {classe:"antiemetique", delai:1800, duree:86400},
-  "Dropéridol 1,25 mg":        {rvs:-0.099, sedation:0.10, classe:"antiemetique", delai:300, duree:7200}
+  "Ondansétron 4 mg":          {classe:"antiemetique", delai:300, duree:null},
+  "Dexaméthasone 8 mg":        {classe:"antiemetique", delai:1800, duree:null},
+  "Dropéridol 1,25 mg":        {rvs:-0.099, sedation:0.10, classe:"antiemetique", delai:300, duree:null}
 };
 
 const MODULATEURS = {
@@ -3435,7 +3435,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v129";
+const VERSION = "v142";
 const VERSION_DATE = "2026-12-09";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -4637,6 +4637,11 @@ const ACCEL = 1.5;
     const VS = 70*(P.poids||75);
     P.hb = P.hb0*VS/(VS + P.remplVp);
     const pied = $("rem-pied"); if(pied) pied.innerHTML = piedRemplissage();
+    const per = $("rem-perop");
+    if(per){
+      const vP = Math.max(0, Math.round(((P.remplVol||0) - (S.remplSceneVol||0))/10)*10);
+      per.textContent = "+"+vP+" mL (per-op)";
+    }
   }
 
   function remplissageDiastolique(dFc, kFill){
@@ -4977,7 +4982,7 @@ const ACCEL = 1.5;
           ev.fait=true;
           if(ev.etat) Object.assign(P, ev.etat);
 
-          if(ev.acte){ P.actes = P.actes||[]; P.actes.push(Object.assign({t0:horloge(), delai:0, duree:150}, ev.acte)); }
+          if(ev.acte){ P.actes = P.actes||[]; P.actes.push(Object.assign({t0:horloge(), delai:0, duree:null}, ev.acte)); }
           if(ev.cible){ Object.assign(cible, ev.cible); if(S.base) Object.assign(S.base.cible, ev.cible); }
           if(ev.etat && ev.etat.agitation!=null && S.base) S.base.agitation = ev.etat.agitation;
           if(ev.vitesse) Object.assign(vitesse, ev.vitesse);
@@ -5668,8 +5673,9 @@ const ACCEL = 1.5;
             +" (PAM "+amb(Math.round((r.pas+2*r.pad)/3))+") pour "+amb(r.fc)+" de fréquence"
             + (e0.nadDebit ? ", sous noradrénaline à "+amb(e0.nadDebit)+" mL/h."
                : e0.nadArret ? (e0.nadArret.apres
-                                  ? ", la noradrénaline venant d'être divisée par deux (de "
-                                    +amb(e0.nadArret.debit)+" à "+amb(e0.nadArret.apres)+" mL/h)."
+                                  ? ", la noradrénaline venant d'être "
+                                    +(e0.nadArret.debit === 2*e0.nadArret.apres ? "divisée par deux" : "réduite")
+                                    +" (de "+amb(e0.nadArret.debit)+" à "+amb(e0.nadArret.apres)+" mL/h)."
                                   : ", la noradrénaline venant d'être arrêtée (elle tournait à "
                                     +amb(e0.nadArret.debit)+" mL/h).")
                : ".");
@@ -6645,9 +6651,9 @@ const ACCEL = 1.5;
 
   const GESTES = [
 
-    {cle:"canule",   nom:"Poser une canule",      note:"Guedel",         special:"canule", effet:{agit:+1, adr:0.12}, delai:0, duree:30,
+    {cle:"canule",   nom:"Poser une canule",      note:"Guedel",         special:"canule", effet:{agit:+1, adr:0.12}, delai:0, duree:null,
      dispo:()=>true},
-    {cle:"mobiliser",nom:"Mobiliser le patient",  note:"stimule",        effet:{agit:+1, adr:0.22}, delai:0, duree:60,
+    {cle:"mobiliser",nom:"Mobiliser le patient",  note:"stimule",        effet:{agit:+1, adr:0.22}, delai:0, duree:null,
      dispo:()=>true},
     {cle:"o2",       nom:"Oxygène au masque",     special:"o2", portee:"majeur",
      dispo:()=>P.mode==="Extubé",
@@ -6954,9 +6960,10 @@ const ACCEL = 1.5;
   }
   function blocRemplissage(){
     const ouvert = !!P.remplOuvert;
+    const vPerop = Math.max(0, Math.round(((P.remplVol||0) - (S.remplSceneVol||0))/10)*10);
     return '<div class="nad rem" style="border-left-color:#b8c4cf">'+
       '<div class="rem-ligne">'+
-        '<div class="rem-info"><b>Remplissage</b><span class="nad-pied rem-pied" id="rem-pied">'+piedRemplissage()+'</span></div>'+
+        '<div class="rem-info"><div><b>Remplissage</b> <span class="rem-perop" id="rem-perop" style="font-size:.76rem;color:#ff9d5c;font-weight:600">+'+vPerop+' mL (per-op)</span></div><span class="nad-pied rem-pied" id="rem-pied">'+piedRemplissage()+'</span></div>'+
         '<button class="rem-bouton'+(ouvert?' ouvert':'')+'" onclick="App.basculerRemplissage()">'+
           (ouvert ? 'Fermer' : 'Ouvrir en grand')+'</button>'+
       '</div>'+
