@@ -62,6 +62,12 @@ button{font-family:inherit;}
 .dossier-ligne:last-child{border-bottom:none;}
 .dossier-ligne dt{color:var(--texte-doux); margin:0;}
 .dossier-ligne dd{margin:0;}
+.dos-const{font-size:1.04rem; font-weight:700; color:var(--texte); font-variant-numeric:tabular-nums;}
+.dos-liste{list-style:none; margin:0; padding:0;}
+.dos-liste li{position:relative; padding-left:14px; margin:2px 0;}
+.dos-liste li:first-child{margin-top:0;}
+.dos-liste li:last-child{margin-bottom:0;}
+.dos-liste li::before{content:"–"; position:absolute; left:0; color:var(--texte-doux);}
 
 /* Zone moniteurs */
 .moniteurs{
@@ -864,13 +870,37 @@ const VIGNETTES = [
   dossier:[
     ["Patient","Homme, 80 ans, 72 kg, 172 cm"],
     ["ASA","III"],
-    ["Constantes de référence","Consultation : PA 148/76 mmHg (PAM 100), FC 70/min · Entrée au bloc : PA 162/72 mmHg (PAM 102), FC 74/min"],
-    ["Antécédents","Hypertension artérielle. Diabète de type 2. Insuffisance rénale chronique modérée. Ancien fumeur. Métastase hépatique unique d'un cancer colique opéré il y a deux ans"],
-    ["Traitements","Périndopril 5 mg, metformine 850 mg matin et soir, atorvastatine 20 mg. Périndopril pris le matin même"],
-    ["Chirurgie","Résection du lobe hépatique droit sous cœlioscopie, 4 h. Clampage pédiculaire intermittent. Pertes évaluées à 500 mL"],
-    ["Anesthésie","Induction : propofol 100 mg, sufentanil 14 µg, kétamine 10 mg, rocuronium 40 mg. Entretien au sévoflurane. Aucune réinjection de morphinique ni de kétamine pendant le clampage. Décurarisation faite"],
-    ["Peropératoire","Hypovolémie permissive pendant la résection, pour abaisser la pression veineuse centrale et limiter le saignement de tranche. La pression est donc tenue par la noradrénaline diluée (10 µg/mL, 60 mL/h) et non par le remplissage : IVSE débutée à la 20e minute, toujours en cours. Volémie non restaurée après la transsection"],
-    ["Fin d'intervention","Paracétamol 1 g, donné 30 min avant la fin. Pas d'AINS : résection hépatique et insuffisance rénale. Pas de morphine, par crainte d'un réveil retardé. Infiltration des orifices de trocart réalisée à la ropivacaïne. Pas de péridurale"],
+    ["Constantes de référence","Consultation : <span class=\"dos-const\">PA 148/76 mmHg (PAM 100), FC 70/min</span><br>Entrée au bloc : <span class=\"dos-const\">PA 162/72 mmHg (PAM 102), FC 74/min</span>"],
+    ["Antécédents",[
+      "Hypertension artérielle",
+      "Diabète de type 2",
+      "Insuffisance rénale chronique modérée",
+      "Ancien fumeur",
+      "Métastase hépatique unique d'un cancer colique opéré il y a deux ans"
+    ]],
+    ["Traitements",[
+      "Périndopril 5 mg (pris le matin même)",
+      "Metformine 850 mg matin et soir",
+      "Atorvastatine 20 mg"
+    ]],
+    ["Chirurgie",[
+      "Résection du lobe hépatique droit sous cœlioscopie, 4 h (clampage pédiculaire intermittent)",
+      "Pertes évaluées à 500 mL"
+    ]],
+    ["Anesthésie",[
+      "Induction : propofol 100 mg, sufentanil 14 µg, kétamine 10 mg, rocuronium 40 mg",
+      "Entretien au sévoflurane (aucune réinjection de morphinique ni de kétamine pendant le clampage)",
+      "Décurarisation faite"
+    ]],
+    ["Peropératoire",[
+      "Hypovolémie permissive pendant la résection (abaissement de la PVC pour limiter le saignement de tranche)",
+      "Noradrénaline diluée (10 µg/mL, 60 mL/h) débutée à la 20e minute, toujours en cours",
+      "Volémie non restaurée après la transsection"
+    ]],
+    ["Fin d'intervention",[
+      "Paracétamol 1 g donné 30 min avant la fin (pas d'AINS : résection hépatique et insuffisance rénale ; pas de morphine, par crainte d'un réveil retardé)",
+      "Infiltration des orifices de trocart à la ropivacaïne (pas de péridurale)"
+    ]],
     ["Monitorage","ECG, SpO2, capnographie, TOF, PNI, et cathéter artériel radial posé en début d'intervention"],
     ["Température","36,2 °C"]
   ],
@@ -919,22 +949,50 @@ const VIGNETTES = [
   repos:{fc:72, pas:155, pad:82},
   douleur:0.65, agitationReveil:0.65,
   siteDouleur:{geste:"vers son flanc droit", zone:"de la cicatrice abdominale"},
-  volemie:-350,
-  pertesInsensibles:-400,
+  volemie:-150,
+  pertesInsensibles:-480,
   peroperatoire:[
-    {produit:"Sufentanil", dose:15, tAvant:60},
-    {simple:"Paracétamol 1 g", tAvant:40}
+    {produit:"Sufentanil", dose:15, tAvant:120},
+    {produit:"Sufentanil", dose:5,  tAvant:75},
+    {produit:"Sufentanil", dose:5,  tAvant:30},
+    {simple:"Paracétamol 1 g", tAvant:40},
+    {simple:"Néfopam 20 mg",   tAvant:40}
   ],
   dossier:[
     ["Patient","Homme, 64 ans, 80 kg, 175 cm"],
     ["ASA","III"],
-    ["Constantes d'entrée au bloc","PA 155/82 mmHg (PAM 106), FC 72/min"],
-    ["Antécédents","Cardiopathie ischémique : angioplastie coronaire avec stent actif il y a 3 ans, coronaropathie stable asymptomatique. Hypertension artérielle traitée. Diabète de type 2. Tabagisme chronique"],
-    ["Traitements","Acide acétylsalicylique 75 mg/j, ramipril 2,5 mg/j, atorvastatine 20 mg/j, metformine (suspendue la veille). N'a pas pris ses traitements habituels le matin même par appréhension"],
-    ["Chirurgie","Colectomie droite (hémicolectomie droite), 2 h. Pertes sanguines évaluées à 350 mL, pertes insensibles estimées à 400 mL"],
-    ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 160 mg, sufentanil 15 µg, rocuronium 45 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
-    ["Peropératoire","1 800 mL de cristalloïdes (Ringer lactate) perfusés au total (bilan légèrement positif). Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention à 10 mL/h pour soutenir la pression sous anesthésie"],
-    ["Fin d'intervention","Dernière injection de sufentanil 1 h avant la fin. Paracétamol 1 g IV donné 40 min avant la fin"],
+    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 155/82 mmHg (PAM 106), FC 72/min</span>"],
+    ["Antécédents",[
+      "Cardiopathie ischémique : angioplastie coronaire avec stent actif il y a 3 ans, coronaropathie stable asymptomatique",
+      "Hypertension artérielle traitée",
+      "Diabète de type 2",
+      "Tabagisme chronique"
+    ]],
+    ["Traitements",[
+      "Acide acétylsalicylique 75 mg/j",
+      "Ramipril 2,5 mg/j",
+      "Atorvastatine 20 mg/j",
+      "Metformine (suspendue la veille)",
+      "N'a pas pris ses traitements habituels le matin même par appréhension"
+    ]],
+    ["Chirurgie",[
+      "Colectomie droite (hémicolectomie droite), 2 h",
+      "Pertes sanguines évaluées à 150 mL"
+    ]],
+    ["Anesthésie",[
+      "Anesthésie générale avec intubation",
+      "Induction : propofol 160 mg, sufentanil 15 µg, rocuronium 45 mg",
+      "Entretien : sévoflurane, réinjections de sufentanil 5 µg toutes les 45 min",
+      "Décurarisation faite"
+    ]],
+    ["Peropératoire",[
+      "1 500 mL de cristalloïdes (Ringer lactate) perfusés au total",
+      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention à 10 mL/h pour soutenir la pression sous anesthésie"
+    ]],
+    ["Fin d'intervention",[
+      "Dernière réinjection de sufentanil 5 µg 30 min avant la fin",
+      "Paracétamol 1 g et néfopam 20 mg IV donnés 40 min avant la fin"
+    ]],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,2 °C"]
   ],
@@ -945,7 +1003,7 @@ const VIGNETTES = [
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:480, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.96, sevoTissu:0.78, sevoCe:0.96, sevoFi:0.96, dgf:10.0, temperature:36.2, shunt:0.08,
-            remplVol:1800, remplVp:550, remplVi:1250,
+            remplVol:1500, remplVp:433, remplVi:907,
             hb:12.4,
             pniS:135, pniD:84},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
@@ -972,28 +1030,49 @@ const VIGNETTES = [
      Patrick est ASA I sans comorbidité notable en dehors d'une allergie à l'amoxicilline,
      douleur/agitation dynamiques (0.65), et profil légèrement hypervolémique
      (volemie: -350, pertesInsensibles: -400, remplVol: 1800, remplVp: 550, remplVi: 1250). */
-  traits:[],
+  traits:["douleur_chronique"],
 
   preop:{bloc:{pas:128, pad:74, fc:72}},
   repos:{fc:72, pas:128, pad:74},
   douleur:0.85, agitationReveil:0.80,
   siteDouleur:{geste:"vers son flanc droit et le dos", zone:"de la cicatrice abdominale et du rachis lombaire"},
-  volemie:-350,
-  pertesInsensibles:-400,
+  volemie:-150,
+  pertesInsensibles:-480,
   peroperatoire:[
-    {produit:"Sufentanil", dose:15, tAvant:60},
-    {simple:"Paracétamol 1 g", tAvant:40}
+    {produit:"Sufentanil", dose:15, tAvant:120},
+    {produit:"Sufentanil", dose:5,  tAvant:75},
+    {produit:"Sufentanil", dose:5,  tAvant:30},
+    {simple:"Paracétamol 1 g", tAvant:40},
+    {simple:"Néfopam 20 mg",   tAvant:40}
   ],
   dossier:[
     ["Patient","Homme, 64 ans, 80 kg, 175 cm"],
     ["ASA","I"],
-    ["Constantes d'entrée au bloc","PA 128/74 mmHg (PAM 92), FC 72/min"],
-    ["Antécédents","Douleur chronique au dos. Allergie documentée à l'amoxicilline. Pas d'autre antécédent médico-chirurgical notable"],
+    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 128/74 mmHg (PAM 92), FC 72/min</span>"],
+    ["Antécédents",[
+      "Douleur chronique au dos",
+      "Allergie documentée à l'amoxicilline",
+      "Pas d'autre antécédent médico-chirurgical notable"
+    ]],
     ["Traitements","Aucun traitement au long cours"],
-    ["Chirurgie","Colectomie droite (hémicolectomie droite), 2 h. Pertes sanguines estimées à 350 mL, pertes insensibles estimées à 400 mL"],
-    ["Anesthésie","Anesthésie générale avec intubation. Induction : propofol 160 mg, sufentanil 15 µg, rocuronium 45 mg. Entretien au sévoflurane, sans réinjection de morphinique. Décurarisation faite"],
-    ["Peropératoire","1 800 mL de cristalloïdes (Ringer lactate) perfusés au total (bilan légèrement positif). Aucun vasopresseur peropératoire"],
-    ["Fin d'intervention","Dernière injection de sufentanil 1 h avant la fin. Paracétamol 1 g IV donné 40 min avant la fin"],
+    ["Chirurgie",[
+      "Colectomie droite (hémicolectomie droite), 2 h",
+      "Pertes sanguines évaluées à 150 mL"
+    ]],
+    ["Anesthésie",[
+      "Anesthésie générale avec intubation",
+      "Induction : propofol 160 mg, sufentanil 15 µg, rocuronium 45 mg",
+      "Entretien : sévoflurane, réinjections de sufentanil 5 µg toutes les 45 min",
+      "Décurarisation faite"
+    ]],
+    ["Peropératoire",[
+      "1 500 mL de cristalloïdes (Ringer lactate) perfusés au total",
+      "Aucun vasopresseur peropératoire"
+    ]],
+    ["Fin d'intervention",[
+      "Dernière réinjection de sufentanil 5 µg 30 min avant la fin",
+      "Paracétamol 1 g et néfopam 20 mg IV donnés 40 min avant la fin"
+    ]],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,2 °C"]
   ],
@@ -1004,7 +1083,7 @@ const VIGNETTES = [
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:480, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.96, sevoTissu:0.78, sevoCe:0.96, sevoFi:0.96, dgf:10.0, temperature:36.2, shunt:0.08,
-            remplVol:1800, remplVp:550, remplVi:1250,
+            remplVol:1500, remplVp:433, remplVi:907,
             hb:12.4,
             pniS:107, pniD:67},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
@@ -1055,12 +1134,35 @@ const VIGNETTES = [
   dossier:[
     ["Patient","Femme, 45 ans, 64 kg, 168 cm"],
     ["ASA","III"],
-    ["Constantes d'entrée au bloc","PA 120/70 mmHg (PAM 87), FC 75/min"],
-    ["Antécédents","Polyarthrite rhumatoïde sévère évoluant depuis l'adolescence, ayant nécessité une prothèse totale de hanche droite à 25 ans (descellement aseptique et usure cotyloïdienne motivant la reprise à 45 ans). Atteinte cervicale C1-C2 stable sans myélopathie. Insuffisance rénale chronique modérée (DFG 42 mL/min, créatinine 138 µmol/L) avec protéinurie. Diabète cortico-induit avec neuropathie autonome débutante"],
-    ["Traitements","Prednisone 10 mg/j le matin depuis plusieurs années, non substituée par hémisuccinate d'hydrocortisone à l'induction. Ramipril 2,5 mg (faible dose) poursuivi et pris le matin de l'intervention. Méthotrexate 15 mg/semaine suspendu. Insuline glargine 16 UI le soir. Oméprazole 20 mg"],
-    ["Chirurgie","Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30. Pertes sanguines estimées à 1 500 mL, pertes insensibles estimées à 640 mL (4 mL/kg/h)"],
-    ["Anesthésie","Anesthésie générale pure avec intubation sous vidéolaryngoscopie (protection du rachis cervical). Induction : propofol 140 mg, kétamine 10 mg, sufentanil 10 µg, rocuronium 35 mg. Entretien au sévoflurane (0,60 MAC à l'ouverture), réinjections de sufentanil 5 µg toutes les 45 min et kétamine 5 mg toutes les heures. Décurarisation faite"],
-    ["Peropératoire","2 500 mL de Ringer lactate passés au total pour 1 500 mL de pertes sanguines et 640 mL de pertes insensibles (4 mL/kg/h). Pas de transfusion (Hb de contrôle à 9,5 g/dL). Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 180 mL/h pour maintenir une PAM ≥ 65 mmHg"],
+    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 120/70 mmHg (PAM 87), FC 75/min</span>"],
+    ["Antécédents",[
+      "Polyarthrite rhumatoïde sévère évoluant depuis l'adolescence, ayant nécessité une prothèse totale de hanche droite à 25 ans (descellement aseptique et usure cotyloïdienne motivant la reprise à 45 ans)",
+      "Atteinte cervicale C1-C2 stable sans myélopathie",
+      "Insuffisance rénale chronique modérée (DFG 42 mL/min, créatinine 138 µmol/L) avec protéinurie",
+      "Diabète cortico-induit avec neuropathie autonome débutante"
+    ]],
+    ["Traitements",[
+      "Prednisone 10 mg/j le matin depuis plusieurs années, non substituée par hémisuccinate d'hydrocortisone à l'induction",
+      "Ramipril 2,5 mg (faible dose) poursuivi et pris le matin de l'intervention",
+      "Méthotrexate 15 mg/semaine suspendu",
+      "Insuline glargine 16 UI le soir",
+      "Oméprazole 20 mg"
+    ]],
+    ["Chirurgie",[
+      "Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30",
+      "Pertes sanguines estimées à 1 500 mL"
+    ]],
+    ["Anesthésie",[
+      "Anesthésie générale pure avec intubation sous vidéolaryngoscopie",
+      "Induction : propofol 140 mg, kétamine 10 mg, sufentanil 10 µg, rocuronium 35 mg",
+      "Entretien : sévoflurane, réinjections de sufentanil 5 µg toutes les 45 min et kétamine 5 mg toutes les heures",
+      "Décurarisation faite"
+    ]],
+    ["Peropératoire",[
+      "2 500 mL de Ringer lactate passés au total",
+      "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
+      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 180 mL/h pour maintenir une PAM ≥ 65 mmHg"
+    ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
@@ -1118,12 +1220,28 @@ const VIGNETTES = [
   dossier:[
     ["Patient","Femme, 45 ans, 64 kg, 168 cm"],
     ["ASA","I"],
-    ["Constantes d'entrée au bloc","PA 100/58 mmHg (PAM 72), FC 68/min"],
-    ["Antécédents","Prothèse totale de hanche droite posée à l'âge de 20 ans dans les suites d'un accident de la voie publique (fracture-luxation cotyloïdienne et nécrose post-traumatique de la tête fémorale) ; usure du couple de frottement et descellement aseptique à 25 ans de recul motivant le changement à 45 ans. Aucun antécédent médical. Allergie à l'amoxicilline"],
+    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 100/58 mmHg (PAM 72), FC 68/min</span>"],
+    ["Antécédents",[
+      "Prothèse totale de hanche droite posée à l'âge de 20 ans dans les suites d'un accident de la voie publique (fracture-luxation cotyloïdienne et nécrose post-traumatique de la tête fémorale) ; usure du couple de frottement et descellement aseptique à 25 ans de recul motivant le changement à 45 ans",
+      "Aucun antécédent médical",
+      "Allergie à l'amoxicilline"
+    ]],
     ["Traitements","Aucun au long cours"],
-    ["Chirurgie","Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30. Pertes sanguines estimées à 1 500 mL, pertes insensibles estimées à 640 mL (4 mL/kg/h)"],
-    ["Anesthésie","Anesthésie générale pure avec intubation sous vidéolaryngoscopie (protection du rachis cervical). Induction : propofol 140 mg, kétamine 10 mg, sufentanil 10 µg, rocuronium 35 mg. Entretien au sévoflurane (0,60 MAC à l'ouverture), réinjections de sufentanil 5 µg toutes les 45 min et kétamine 5 mg toutes les heures. Décurarisation faite"],
-    ["Peropératoire","2 500 mL de Ringer lactate passés au total pour 1 500 mL de pertes sanguines et 640 mL de pertes insensibles (4 mL/kg/h). Pas de transfusion (Hb de contrôle à 9,5 g/dL). Noradrénaline diluée (10 µg/mL) débutée en fin d'intervention, titrée à 50 mL/h pour soutenir la pression"],
+    ["Chirurgie",[
+      "Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30",
+      "Pertes sanguines estimées à 1 500 mL"
+    ]],
+    ["Anesthésie",[
+      "Anesthésie générale pure avec intubation sous vidéolaryngoscopie",
+      "Induction : propofol 140 mg, kétamine 10 mg, sufentanil 10 µg, rocuronium 35 mg",
+      "Entretien : sévoflurane, réinjections de sufentanil 5 µg toutes les 45 min et kétamine 5 mg toutes les heures",
+      "Décurarisation faite"
+    ]],
+    ["Peropératoire",[
+      "2 500 mL de Ringer lactate passés au total",
+      "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
+      "Noradrénaline diluée (10 µg/mL) débutée en fin d'intervention, titrée à 50 mL/h pour soutenir la pression"
+    ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
@@ -1449,6 +1567,17 @@ const MODULATEURS = {
       ketamine:{fc:1.15, pas:1.15}
     },
     stSensible:true
+  },
+  douleur_chronique:{
+    nom:"Douleur chronique (hyperalgésie / tolérance)",
+    explique:"Sensibilisation centrale et tolérance relative : les antalgiques et morphiniques soulagent moins la composante douloureuse que chez un patient naïf.",
+    parClasse:{
+      morphinique:{analgesie:0.65},
+      morphinique_agoniste_antagoniste:{analgesie:0.65},
+      analgesique_non_morphinique:{analgesie:0.70},
+      ains:{analgesie:0.70},
+      ketamine:{analgesie:0.75}
+    }
   }
 };
 
@@ -3435,8 +3564,8 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v142";
-const VERSION_DATE = "2026-12-09";
+const VERSION = "v149";
+const VERSION_DATE = "2026-12-10";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
    (~25-27 min pour 5 situations), la pharmacologie restant strictement sur
@@ -5641,8 +5770,12 @@ const ACCEL = 1.5;
     const v=VIGNETTES[S.vignette];
     $("dos-prog").textContent="Situation "+(S.vignette+1)+" sur "+VIGNETTES.length;
     $("dos-titre").textContent=v.titre;
-    $("dos-table").innerHTML=v.dossier.map(l=>
-      '<div class="dossier-ligne"><dt>'+l[0]+'</dt><dd>'+l[1]+'</dd></div>').join("");
+    $("dos-table").innerHTML=v.dossier.map(l=>{
+      const corps = Array.isArray(l[1])
+        ? '<ul class="dos-liste">'+l[1].map(it=>'<li>'+it+'</li>').join("")+'</ul>'
+        : l[1];
+      return '<div class="dossier-ligne"><dt>'+l[0]+'</dt><dd>'+corps+'</dd></div>';
+    }).join("");
     $("dos-intro").textContent=v.intro;
 
     const champ = $("dos-seuil-champ"), err = $("dos-err");
