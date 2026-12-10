@@ -1161,20 +1161,20 @@ const VIGNETTES = [
     ["Peropératoire",[
       "2 500 mL de Ringer lactate passés au total",
       "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
-      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 180 mL/h pour maintenir une PAM ≥ 65 mmHg"
+      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 180 mL/h pour maintenir une PAM ≥ 65 mmHg, puis réduite à 120 mL/h"
     ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être divisée par deux, de 180 à 90 mL/h.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être réduite de 180 à 120 mL/h.",
   etapes:{
     debut:{
       etat:{fc:82, pas:81, pad:53, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:180, apres:90, minutes:0},
+            nadArret:{debit:180, apres:120, minutes:0},
             remplVol:2500, remplVp:675, remplVi:1518,
             hb:9.5,
             pniS:81, pniD:53},
@@ -3564,7 +3564,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v149";
+const VERSION = "v151";
 const VERSION_DATE = "2026-12-10";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
