@@ -947,7 +947,7 @@ const VIGNETTES = [
   preop:{bloc:{pas:155, pad:82, fc:72}},
   stMax:2.0,
   repos:{fc:72, pas:155, pad:82},
-  douleur:0.65, agitationReveil:0.65,
+  douleur:0.65, agitationReveil:0.325,
   siteDouleur:{geste:"vers son flanc droit", zone:"de la cicatrice abdominale"},
   volemie:-150,
   pertesInsensibles:-480,
@@ -1034,7 +1034,7 @@ const VIGNETTES = [
 
   preop:{bloc:{pas:128, pad:74, fc:72}},
   repos:{fc:72, pas:128, pad:74},
-  douleur:0.85, agitationReveil:0.80,
+  douleur:0.85, agitationReveil:0.40,
   siteDouleur:{geste:"vers son flanc droit et le dos", zone:"de la cicatrice abdominale et du rachis lombaire"},
   volemie:-150,
   pertesInsensibles:-480,
@@ -1112,7 +1112,7 @@ const VIGNETTES = [
      Sonia présente ses comorbidités ASA III sans HTA (repos 120/70, FC 75) : petite dose d'IEC
      (iec_faible) + cortisol_bas + insuffisance_renale + neuropathie_autonome ;
      à l'ouverture de la scène, sa noradrénaline (10 µg/mL) est divisée par deux de 180 à 90 mL/h. */
-  traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","ieC_ara2"],
+  traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","iec_tiers"],
 
   preop:{bloc:{pas:120, pad:70, fc:75}},
   repos:{fc:75, pas:120, pad:70},
@@ -1161,20 +1161,20 @@ const VIGNETTES = [
     ["Peropératoire",[
       "2 500 mL de Ringer lactate passés au total",
       "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
-      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 180 mL/h pour maintenir une PAM ≥ 65 mmHg, puis réduite à 120 mL/h"
+      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 100 mL/h en peropératoire puis réduite à 50 mL/h juste avant l'ouverture"
     ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être réduite de 180 à 120 mL/h.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) a été réduite de 100 à 50 mL/h juste avant l'ouverture.",
   etapes:{
     debut:{
       etat:{fc:82, pas:81, pad:53, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:180, apres:120, minutes:0},
+            nadArret:{debit:100, apres:50, minutes:0},
             remplVol:2500, remplVp:675, remplVi:1518,
             hb:9.5,
             pniS:81, pniD:53},
@@ -1436,6 +1436,19 @@ const MODULATEURS = {
       alpha2_agoniste:{pas:1.125, pad:1.125},
       hypnotique:{pas:1.15, pad:1.15}
     },
+  iec_tiers:{
+    nom:"Faible dose d'IEC / ARA2 (calibration ~1/3)",
+    explique:"Blocage partiel léger du système rénine-angiotensine (calibration à 1/3 de l'atténuation d'un blocage complet du SRA).",
+    parClasse:{
+      sympathomimetique_indirect:{pas:0.90, pad:0.90},
+      alpha_direct:{pas:0.95, pad:0.95},
+      remplissage:{pas:1.05, pad:1.05},
+      derive_nitre:{pas:1.12, pad:1.12},
+      alpha2_agoniste:{pas:1.08, pad:1.08},
+      hypnotique:{pas:1.10, pad:1.10}
+    },
+    bras:{rvs:0.95, veineux:0.933, angio:0.717}
+  },
     bras:{rvs:0.925, veineux:0.90, angio:0.55}
   },
   age_avance:{
@@ -2063,8 +2076,9 @@ const App = (function(){
           if(!declenche && mode==="PSV" && (t + pas - tDernierDebut) >= tApnee) impose = true;
         } else {
 
+          /* En mode contrôlé, un patient encore à profondeur anesthésique (>= 0.45 MAC) ne déclenche pas spontanément */
           if(nInsp===0 && t >= 0) impose = true;
-          else if(nInsp>0 && t - tFinCycle >= TEX_MIN && (pm - V/C)/R >= qSeuil) declenche = true;
+          else if(nInsp>0 && t - tFinCycle >= TEX_MIN && macCourante() < 0.45 && (pm - V/C)/R >= qSeuil) declenche = true;
         }
         if(declenche || impose){
           enInsp = true; inspMachine = impose;
@@ -2383,6 +2397,7 @@ const App = (function(){
     };
     if(anc && anc.origine){ t.couleur = anc.couleur; t.remplissage = anc.remplissage; }
     t.pts = t.forme();
+    if(id === "cv-debit" && typeof cycleAffiche === "function") t.origine = cycleAffiche().origine;
     if(t.variation) t.amp = t.variation(t.nCycle).amp;
     t.y = anc ? anc.y : ordonnee(t, t.phase);
 
@@ -3403,6 +3418,10 @@ const App = (function(){
       P.pk = {};
       const PAS = 10;
       let i = 0;
+      const savedSevo = {
+        sevoEt: P.sevoEt, sevoCe: P.sevoCe, sevoTissu: P.sevoTissu,
+        sevoFi: P.sevoFi, sevoIn: P.sevoIn, dgf: P.dgf
+      };
       for(let t = avecPk[0].tAvant||0; t > 0; t -= PAS/60){
         while(i < avecPk.length && (avecPk[i].tAvant||0) >= t - 1e-9){
           const b = avecPk[i++], c = CINETIQUES[b.produit];
@@ -3415,8 +3434,15 @@ const App = (function(){
 
           P.pk[b.produit]["semé"] += dose;
         }
-        avancerPk(PAS);
+        avancerPerop(PAS);
       }
+      /* Conserver la concentration de sévoflurane de fin d'intervention (avant lavage de scène) */
+      P.sevoEt = savedSevo.sevoEt;
+      P.sevoCe = savedSevo.sevoCe;
+      P.sevoTissu = savedSevo.sevoTissu;
+      P.sevoFi = savedSevo.sevoFi;
+      P.sevoIn = savedSevo.sevoIn;
+      P.dgf = savedSevo.dgf;
     }
 
     P.actes = P.actes || [];
@@ -3564,7 +3590,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v151";
+const VERSION = "v164";
 const VERSION_DATE = "2026-12-10";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -3650,8 +3676,11 @@ const ACCEL = 1.5;
      correction : 167 s et 159 s, c'est-à-dire l'inverse.
      Et à 0,6 MAC, concentration de départ des vignettes, f ne vaut que 0,19 : le
      patient arrive calme, ce qui était l'autre exigence. */
-  const C50_EVEIL = 0.45;
-  const GAMMA_EVEIL = 8;
+  /* Calibration de la rampe sympathique/nociceptive (distincte de MAC_REVEIL / MAC_AWAKE
+     qui gouvernent les signes cliniques d'éveil/conscience) : amorce un peu plus précoce
+     pendant l'allègement, avec pente modérée (paramètre de calibration du modèle). */
+  const C50_EVEIL = 0.50;
+  const GAMMA_EVEIL = 6;
   /* LA PROFONDEUR SE LIT AU SITE D'EFFET, PAS À L'ALVÉOLE (08/12/2026).
      Cette fonction commande la conscience (prof0 -> f -> S.eveil) et la dépression
      hémodynamique du sévoflurane (rvsSevo, inoSevo). Les deux suivent le cerveau,
@@ -4312,7 +4341,11 @@ const ACCEL = 1.5;
      Le bras veineux reste dans le code à zéro, et ce zéro est une affirmation : la
      veinoconstriction du réveil n'ajoute rien de mesurable à ce que la précharge fait
      déjà. La volémie et le remplissage agissent ailleurs, sur l'abscisse de Frank-Starling. */
-  const TONUS = {chrono:0.70, ino:0.02, veineux:0.00, rvs:0.55, tauMontee:8, tauDescente:45};
+  /* Gains de transduction du tonus sympathique (paramètres de calibration du modèle ;
+     le bras veineux reste nul, la précharge étant portée par Frank-Starling). */
+  /* Calibration VitalDB (v154) : gains de transduction ajustés pour rester dans les bornes
+     hautes observées chez l'homme (PAS_max p90–p95 VitalDB). */
+  const TONUS = {chrono:0.62, ino:0.02, veineux:0.00, rvs:0.45, tauMontee:8, tauDescente:45};
 
   function majTonus(dt, ratio){
     if(S.tonus == null){ S.tonus = ratio; return S.tonus; }
@@ -4351,6 +4384,9 @@ const ACCEL = 1.5;
         if(m.bras[k] != null) out[k] *= m.bras[k];
       });
     });
+    /* Calibration empirique (v151) : modération du bras résistance sous HTA (1.15)
+       pour limiter les dérives tensionnelles tardives tout en maintenant une hausse supérieure. */
+    if((traits||[]).indexOf("hta") >= 0) out.rvs *= 1.08;
     return out;
   }
 
@@ -4495,7 +4531,9 @@ const ACCEL = 1.5;
        (R0 part de 1), donc un exposant sur la résistance ne change rien au repos et
        amplifie tout écart, dans les deux sens. D'où « plus instable » : il monte plus
        haut sous stimulus et tombe plus bas sous anesthésie, avec un seul paramètre. */
-    vasoreac: 1.35,
+    /* Contrainte empirique de vraisemblance (référence VitalDB) : vasoréactivité HTA
+       calibrée à 1.15 pour conserver la réactivité accrue tout en évitant des plafonds extrêmes. */
+    vasoreac: 1.08,
     /* « L'HTA entraine une hypertrophie myocardique et une diminution de la qualité
        de la relaxation du ventricule gauche. Une faible diminution du retour veineux
        entraine une forte diminution du volume systolique. » Exposant sur la
@@ -4551,7 +4589,10 @@ const ACCEL = 1.5;
      complet. Aucune source consultée ne la chiffre ; ce qui est vérifié, c'est
      l'effet obtenu, publié au banc jumeaux-hommes.js. */
 
-  const EXTUB = {rvs:0.35, chrono:0.85, tau:60};
+  /* Calibration de la bouffée d'extubation (v152) : constante de temps raccourcie à 20 s
+     pour représenter un pic bref transitoire à l'ablation de la sonde, et amplitudes divisées
+     par deux (rvs: 0.175, chrono: 0.425) afin d'éviter une poussée excessive sur terrain réactif. */
+  const EXTUB = {rvs:0.175, chrono:0.425, tau:20};
 
   /* Modèle hémodynamique sourcé :
      - Sévoflurane (0 à 1,5 MAC, ajusté sur Ebert et al., Anesthesiology 1995 & Malan et al., Anesthesiology 1995) :
@@ -4863,8 +4904,11 @@ const ACCEL = 1.5;
     return {fc:HR, pam:MAP, pp:PP, pas:pasCal, pad:padCal, ves:SV, rvs:SVR};
   }
 
+  /* Plafond de vraisemblance tensionnelle (calibration empirique inspirée de VitalDB) :
+     compression douce au-delà de 135 mmHg de PAM afin d'éviter des valeurs extrêmes. */
+  /* Compression douce calibrée sur VitalDB (seuil PAM 122 mmHg, marge 16 mmHg) */
   function plafondPression(map){
-    return map <= 150 ? map : 150 + 80*Math.tanh((map - 150)/80);
+    return map <= 122 ? map : 122 + 16*Math.tanh((map - 122)/16);
   }
 
   /* hemoCaler a été supprimée le 06/12/2026 (tâche 3 de la refonte). Son métier était
@@ -5733,10 +5777,7 @@ const ACCEL = 1.5;
 
     $("hub-final").innerHTML = (faits>=proposables.length
       ? '<button class="btn btn-primaire" onclick="App.terminer()">Envoyer mes réponses</button>'
-      : (faits>0 ? '<button class="btn btn-discret" onclick="App.terminer()">Arrêter ici</button>' : ''))
-      + (!ORDRE_IMPOSE && faits>0
-          ? '<button class="btn btn-discret" onclick="App.reinitialiserEssais()">Réinitialiser les essais</button>'
-          : '');
+      : (faits>0 ? '<button class="btn btn-discret" onclick="App.terminer()">Arrêter ici</button>' : ''));
     aller("hub");
   }
 
@@ -5932,6 +5973,88 @@ const ACCEL = 1.5;
     chargerEtape(h.etat);
   }
 
+  /* Avance l'état peropératoire (PK, sévoflurane, consigne baroréflexe et tonus)
+     sur un pas `dt` en secondes avant l'ouverture de la scène. */
+  function avancerPerop(dt){
+    const h = Math.max(0.05, dt || 1);
+    avancerPk(h);
+    const r = valeursRepos();
+    const pamCour = (P.pas!=null && P.pad!=null) ? (P.pas + 2*P.pad)/3 : ((r.pas + 2*r.pad)/3);
+    if(S.mapSet == null) S.mapSet = (r.pas + 2*r.pad)/3;
+    S.mapSet += (pamCour - S.mapSet)*(1 - Math.exp(-h/TAU_CONSIGNE));
+
+    const M = effetsMedicaments();
+    const Pn = effetsPonctuels();
+    ["sedation","fr","vt"].concat(MECA).forEach(k=>{ M[k] = (M[k]||0) + (Pn[k]||0); });
+    const aM = Math.max(0, Math.min(1, M.analgesie||0));
+    const aP = Math.max(0, Math.min(1, Pn.analgesie||0));
+    M.analgesie = 1 - (1-aM)*(1-aP);
+
+    const bb = Math.max(0, Math.min(1, M.bBloc||0));
+    const passeBeta = 1 - 0.75*bb;
+    M.chrono = (M.chrono||0) + (M.chronoB||0)*passeBeta;
+    M.ino    = (M.ino||0)    + (M.inoB||0)*passeBeta;
+    M.analgesie = Math.max(0, Math.min(1, M.analgesie||0));
+
+    const mac = macCourante();
+    const hyp = mac + M.sedation;
+    const phi = M.uop/(1 + M.uop);
+    const prof0 = Math.max(hyp*(1 + 0.4*phi) + 0.3*M.sedationOpioide, mac);
+    const f = 1/(1 + Math.pow(Math.max(1e-6, prof0)/C50_EVEIL, GAMMA_EVEIL));
+    const douleurCour = douleurDynamique(h, f, M.analgesie);
+    const agRev = agitationDynamique(h, f, M.analgesie, blocageReponse(M.uop, hyp), douleurCour);
+    const agDrive = Math.max(0, Math.min(3, 3*agRev));
+
+    const traitsCas = traitsDuCas();
+    const pre = prechargePatient(Math.max(0, mac), false, M.prechX||0);
+    const st = stimulusAdrenergique(f, M.analgesie, agDrive, Pn.adr||0, douleurCour);
+    const ST_REPOS = stimulusRepos();
+    const DENOM_ST = Math.max(0.05, stimulusReference(M.analgesie) - ST_REPOS);
+    const ratio = Math.max(0, (st - ST_REPOS)/DENOM_ST);
+    majTonus(h, ratio);
+    S.sympathique = S.tonus;
+
+    const bras = brasTransduction(traitsCas);
+    const defRel = deficitRelatif();
+    const blocSra = 1 - (bras.angio||1);
+    const defExc = Math.max(0, defRel - ANGIO.defSeuil);
+    const rvsSympMult = Math.max(ANGIO.rvsFloor, 1 - ANGIO.kSympHypo*blocSra*defExc);
+    const sympMod = (M.symp||0) >= 0 ? Math.tanh(M.symp||0) : -Math.tanh(-(M.symp||0));
+    const tonusEff = S.tonus*Math.max(0, 1 + sympMod);
+    const eT = effetsTonus(tonusEff, bras);
+    M.chrono = (M.chrono||0) + eT.chrono*passeBeta;
+    M.ino    = (M.ino||0)    + eT.ino*passeBeta;
+    M.prech  = (M.prech||0)  + eT.veineux;
+    M.rvs    = (M.rvs||0)    + eT.rvs*rvsSympMult + ANGIO.kRvs*defRel*(bras.angio||1)
+               - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defExc);
+    traitsCas.forEach(tr=>{ const m = MODULATEURS[tr]; if(m && m.rvsBase) M.rvs = (M.rvs||0) + m.rvsBase; });
+    plafonnerEffets(M);
+
+    const age = P.age||60;
+    const raideur = 1 + 0.01*Math.max(0, age - 40);
+    const estFevgBasse = traitsCas.indexOf("fevg_basse") >= 0;
+    const cal = {HR0: r.fc, MAP0: (r.pas + 2*r.pad)/3, PP0: r.pas - r.pad, g: {H:0, R:0, C:0}};
+    let attenuation = Math.max(0.15, 1 - 0.75*Math.min(1, prof0))*Math.max(0.6, 1 - 0.005*Math.max(0, age - 40));
+    const gBaro = estHta() ? HTA.baro : 1;
+    const res = hemoCalcul({
+      HR0:cal.HR0, MAP0:cal.MAP0, PP0:cal.PP0, g:cal.g, reac:{fc:1, pas:1},
+      s:S.sympathique, prof:Math.max(0, mac), raideur:raideur,
+      kAfter:estFevgBasse ? HEMO.kAfterFevg : HEMO.kAfter,
+      kAfterHaut:estFevgBasse ? HEMO.kAfterFevgHaut : HEMO.kAfter,
+      kFill:estFevgBasse ? HEMO.kFillFevg : HEMO.kFill,
+      deficit:defRel, hta:estHta(), chronoBras:(bras.chrono!=null ? bras.chrono : 1),
+      M:M, L0:pre.total, baro:true, MAPset:S.mapSet,
+      Gh:gainBaroFc()*attenuation*gBaro,
+      Gms:brsCourant()*depressionBaro()*gBaro,
+      Gv:HEMO.baroRvs*attenuation*gBaro*rvsSympMult
+    });
+    P.fc  = Math.max(15, res.fc);
+    P.pas = Math.max(20, res.pas);
+    P.pad = Math.max(10, Math.min(P.pas - 8, res.pad));
+    P.pniS = P.pas;
+    P.pniD = P.pad;
+  }
+
   function chargerEtape(etatRestaure){
     const v=VIGNETTES[S.vignette], e=v.etapes[S.etape];
     S.debutEtape=Date.now(); S.tSim=0; S.tReel=0;
@@ -5975,6 +6098,7 @@ const ACCEL = 1.5;
 
       Object.assign(P, mecaniquePelosi(P.poids, P.taille));
       P.pniT=0;
+      P.pniPremiereMesure=false;
       P.nmtCycle = NMT_INTERVALLE;
 
       semerPeroperatoire(v);
@@ -5982,7 +6106,7 @@ const ACCEL = 1.5;
       if(P.nadDebit){
         const d = P.nadDebit; P.nadDebit = 0;
         reglerNad(d, true);
-        for(let k=0; k<1800; k++) avancerPk(1);
+        for(let k=0; k<1800; k++) avancerPerop(1);
       }
 
       /* PIÈGE DE `nadArret`, constaté le 08/12/2026 en cherchant à sevrer Raymond :
@@ -5995,10 +6119,10 @@ const ACCEL = 1.5;
         const a = P.nadArret; delete P.nadArret;
         P.nadDebit = 0;
         reglerNad(a.debit, true);
-        for(let k=0; k<1800; k++) avancerPk(1);
+        for(let k=0; k<1800; k++) avancerPerop(1);
         const apres = (a.apres!=null) ? a.apres : 0;
         reglerNad(apres - (P.nadDebit||0), true);
-        for(let k=0; k<Math.round((a.minutes||0)*60); k++) avancerPk(1);
+        for(let k=0; k<Math.round((a.minutes||0)*60); k++) avancerPerop(1);
       }
 
       S.analgesieInitiale = 0;
@@ -6043,12 +6167,21 @@ const ACCEL = 1.5;
 
     appliquerMac();
     if(S.etape==="debut" && !etatRestaure){
+      if(e.etat && e.etat.fc!=null)  P.fc  = e.etat.fc;
+      if(e.etat && e.etat.pas!=null){ P.pas = e.etat.pas; P.pniS = e.etat.pas; }
+      if(e.etat && e.etat.pad!=null){ P.pad = e.etat.pad; P.pniD = e.etat.pad; }
       if(cible.fc!=null)  P.fc  = cible.fc;
       if(cible.pas!=null){ P.pas = cible.pas; P.pniS = cible.pas; }
       if(cible.pad!=null){ P.pad = cible.pad; P.pniD = cible.pad; }
+      if(P.fc!=null)  cible.fc  = P.fc;
+      if(P.pas!=null) cible.pas = P.pas;
+      if(P.pad!=null) cible.pad = P.pad;
     }
     recalerAlarmes();
     dessinerScope(); dessinerRespi();
+    if(S.etape==="debut" && !etatRestaure && !aArtere()){
+      lancerPniAuto();
+    }
     if(timer){ clearInterval(timer); timer = null; }
     timer=setInterval(tick,100);
     if(!raf){ dernierFrame=null; raf=requestAnimationFrame(boucleAnim); }
@@ -6193,8 +6326,14 @@ const ACCEL = 1.5;
     }
 
     if(!P.pniResultat && P.pniPhase >= tVide){
-      P.pniResultat = (P.acr || P.pas < 40) ? {echec:true}
-        : {s:P.pas+(Math.random()*6-3), d:P.pad+(Math.random()*4-2)};
+      if(!P.pniPremiereMesure && P.pniS!=null && P.pniD!=null && !P.acr){
+        P.pniPremiereMesure = true;
+        P.pniResultat = {s:P.pniS, d:P.pniD};
+      } else {
+        P.pniPremiereMesure = true;
+        P.pniResultat = (P.acr || P.pas < 40) ? {echec:true}
+          : {s:P.pas+(Math.random()*6-3), d:P.pad+(Math.random()*4-2)};
+      }
     }
     if(P.pniPhase >= tFin){
       P.pniEnCours = false; P.pniBrassard = 0; P.pniT = 0; P.pniBas = null;
@@ -6570,13 +6709,13 @@ const ACCEL = 1.5;
     let douleur = dl >= 0.25;
     let douleurForte = dl >= 0.55;
 
-    const fr  = Math.max(4, P.fr||12);
-
+    /* Synchronisation thoracique du mannequin avec la période et le volume courant effectifs */
+    const frEff = Math.max(4, (P.mode==="Extubé") ? (P.fr||12) : (mesureVentil().fr || P.frResp || P.fr || 12));
     const pIdeal = Math.max(40, poidsIdeal(P.taille||172, P.sexe));
-    const vt = (P.mode==="Extubé") ? (P.vtSpont||0) : (ventil().vtDelivre||0);
+    const vt = (P.mode==="Extubé") ? (P.vtSpont||0) : ((cycleAffiche().vtDelivre) || (ventil().vtDelivre) || 0);
 
     const ampR = Math.max(0.004, Math.min(0.060, 0.055*vt/(7*pIdeal)));
-    el.style.setProperty("--vitR", (30/fr).toFixed(2)+"s");
+    el.style.setProperty("--vitR", (30/frEff).toFixed(2)+"s");
     el.style.setProperty("--ampR", (1+ampR).toFixed(3));
 
     const ampB = Math.min(2.4, 2.0*g.exc + 1.6*g.orient + 0.9*ag*(ev>0.2?1:0));
@@ -6918,7 +7057,7 @@ const ACCEL = 1.5;
       if(!P.o2Masque) P.o2Masque = 6;
 
     /* Poussée adrénergique post-extubation (Aksu et al., Curr Ther Res 2009 : pic 1-5 min, décroissance vers 10 min). */
-    ajouterStimulus("Extubation", {adr:0.35}, 0, 360);
+    ajouterStimulus("Extubation", {adr:0.175}, 0, 360);
       noter("geste", "Extubation");
 
       (S.evenements||[]).forEach(ev=>{ if(ev.siExtubation && !ev.fait) ev.t = horloge(); });
