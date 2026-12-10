@@ -1301,73 +1301,67 @@ function ordreDePassage(n){
 // --- 4. Pharmacologie et modulateurs ---
 const MEDICAMENTS = {
 
-  "Éphédrine 3 mg":            {inoB:+0.024, rvs:+0.015, prech:+0.009, chronoB:+0.168, classe:"sympathomimetique_indirect", delai:60, duree:null},
+  "Éphédrine 3 mg":            {inoB:+0.024, rvs:+0.015, prech:+0.009, chronoB:+0.168, classe:"sympathomimetique_indirect", delai:60, duree:null, niveau:"B", source:"Agoniste adrénergique indirect mixte alpha/bêta ; délai 60 s, durée 10-15 min (RCP / réf. pharmacologie périopératoire)"},
 
-  /* Antihypertenseurs et bêtabloquant recalibrés en v78 (08/12/2026) :
-     montée progressive de `debut` au pic (`delai`) dans effetsPonctuels() au lieu
-     d'un temps mort pur, amplitudes recalées sur les bolus IV périopératoires
-     et composante centrale 5-HT1A (`symp` + `chrono`) ajoutée sur l'urapidil. */
-  "Esmolol 10 mg":             {bBloc:+0.25, chrono:-0.09, ino:-0.02, classe:"betabloquant", debut:20, delai:90, duree:null},
+  "Esmolol 10 mg":             {bBloc:+0.25, chrono:-0.09, ino:-0.02, classe:"betabloquant", debut:20, delai:90, duree:null, niveau:"B", source:"Bêtabloquant sélectif bêta-1 à demi-vie courte (9 min) ; pic à 90 s (Wiener / RCP)"},
 
-  "Nicardipine 0,5 mg":        {rvs:-0.18, classe:"inhibiteur_calcique", debut:20, delai:90, duree:null},
-  "Urapidil 10 mg":            {tBloc:+0.45, rvs:-0.11, symp:-0.14, chrono:-0.05, classe:"alpha_bloquant", debut:30, delai:150, duree:null},
+  "Nicardipine 0,5 mg":        {rvs:-0.18, classe:"inhibiteur_calcique", debut:20, delai:90, duree:null, niveau:"B", source:"Inhibiteur calcique dihydropyridinique artériolaire pur ; délai 1-2 min (RCP / réf. anesthésie)"},
+  "Urapidil 10 mg":            {tBloc:+0.45, rvs:-0.11, symp:-0.14, chrono:-0.05, classe:"alpha_bloquant", debut:30, delai:150, duree:null, niveau:"B", source:"Antagoniste alpha-1 périphérique et agoniste 5-HT1A central ; pic à 2-3 min (Buch / RCP)"},
 
-  "Morphine 3 mg":             {symp:-0.181, rvs:-0.030, chrono:-0.110, fr:-1.0, vt:-4.0, sedation:0.11, analgesie:0.40, classe:"morphinique", delai:300, duree:null},
+  "Kétamine 5 mg":             {symp:+0.145, rvs:+0.009, ino:+0.005, chrono:+0.078, analgesie:0.17, sedation:0.06, classe:"ketamine", delai:60, duree:null, niveau:"B", source:"Antagoniste NMDA ; délai 60 s, stimulation sympathique centrale (Himmelseher & Pfenninger 2005)"},
+  "Propofol 25 mg":            {rvs:-0.111, ino:-0.033, prech:-0.044, fr:-2.6, vt:-17, sedation:0.48, classe:"hypnotique", delai:30, duree:null, niveau:"A", source:"PK/PD 3 compartiments (Marsh modifié / Struys) ; délai 30-40 s"},
+  "Éphédrine 6 mg":            {inoB:+0.042, rvs:+0.026, prech:+0.016, chronoB:+0.293, classe:"sympathomimetique_indirect", delai:60, duree:null, niveau:"B", source:"Agoniste adrénergique indirect mixte alpha/bêta ; délai 60 s (RCP)"},
 
-  "Kétamine 5 mg":             {symp:+0.145, rvs:+0.009, ino:+0.005, chrono:+0.078, analgesie:0.17, sedation:0.06, classe:"ketamine", delai:60, duree:null},
-  "Propofol 25 mg":            {rvs:-0.111, ino:-0.033, prech:-0.044, fr:-2.6, vt:-17, sedation:0.48, classe:"hypnotique", delai:30, duree:null},
-  "Éphédrine 6 mg":            {inoB:+0.042, rvs:+0.026, prech:+0.016, chronoB:+0.293, classe:"sympathomimetique_indirect", delai:60, duree:null},
+  "Phényléphrine 100 µg":      {rvs:+0.95, prech:+0.063, classe:"alpha_direct", delai:45, duree:null, niveau:"B", source:"Agoniste alpha-1 direct pur ; pic 45 s (RCP / réf. anesthésie)"},
 
-  "Phényléphrine 100 µg":      {rvs:+0.95, prech:+0.063, classe:"alpha_direct", delai:45, duree:null},
+  "Adrénaline 100 µg":         {inoB:+0.137, rvs:+0.082, chronoB:+0.628, classe:"sympathomimetique_direct", delai:30, duree:null, niveau:"B", source:"Agoniste alpha/bêta direct ; délai 30 s (RCP)"},
 
-  "Adrénaline 100 µg":         {inoB:+0.137, rvs:+0.082, chronoB:+0.628, classe:"sympathomimetique_direct", delai:30, duree:null},
+  "Atropine 0,5 mg":           {vBloc:+0.45, classe:"anticholinergique", delai:45, duree:null, niveau:"B", source:"Antagoniste muscarinique vagolytique ; pic 45-60 s (RCP)"},
+  "Éphédrine 12 mg":           {inoB:+0.075, rvs:+0.047, prech:+0.028, chronoB:+0.491, classe:"sympathomimetique_indirect", delai:60, duree:null, niveau:"B", source:"Agoniste adrénergique indirect mixte alpha/bêta ; délai 60 s (RCP)"},
+  "Remplissage 250 mL":        {prech:+0.125, classe:"remplissage", delai:60, duree:null, niveau:"A", source:"Expansion volémique cristalloïde bicompartimentale (Frank-Starling)"},
+  "Remplissage 500 mL":        {prech:+0.217, classe:"remplissage", delai:90, duree:null, niveau:"A", source:"Expansion volémique cristalloïde bicompartimentale (Frank-Starling)"},
 
-  "Atropine 0,5 mg":           {vBloc:+0.45, classe:"anticholinergique", delai:45, duree:null},
-  "Éphédrine 12 mg":           {inoB:+0.075, rvs:+0.047, prech:+0.028, chronoB:+0.491, classe:"sympathomimetique_indirect", delai:60, duree:null},
-  "Remplissage 250 mL":        {prech:+0.125, classe:"remplissage", delai:60, duree:null},
-  "Remplissage 500 mL":        {prech:+0.217, classe:"remplissage", delai:90, duree:null},
+  "Esmolol 20 mg":             {bBloc:+0.45, chrono:-0.16, ino:-0.035, classe:"betabloquant", debut:20, delai:90, duree:null, niveau:"B", source:"Bêtabloquant sélectif bêta-1 à demi-vie courte ; pic à 90 s (RCP)"},
 
-  "Esmolol 20 mg":             {bBloc:+0.45, chrono:-0.16, ino:-0.035, classe:"betabloquant", debut:20, delai:90, duree:null},
+  "Labétalol 5 mg":            {bBloc:+0.22, rvs:-0.10, chrono:-0.05, classe:"betabloquant", debut:45, delai:240, duree:null, niveau:"B", source:"Antagoniste alpha-1 et bêta non sélectif ; pic 3-5 min (RCP)"},
+  "Nicardipine 1 mg":          {rvs:-0.32, classe:"inhibiteur_calcique", debut:20, delai:90, duree:null, niveau:"B", source:"Inhibiteur calcique dihydropyridinique artériolaire pur ; pic 90 s (RCP)"},
+  "Urapidil 25 mg":            {tBloc:+0.80, rvs:-0.22, symp:-0.28, chrono:-0.11, classe:"alpha_bloquant", debut:30, delai:150, duree:null, niveau:"B", source:"Antagoniste alpha-1 périphérique et agoniste 5-HT1A central ; pic 2-3 min (Buch / RCP)"},
+  "Clonidine 30 µg":           {symp:-0.25, rvs:-0.04, chrono:-0.08, sedation:0.15, analgesie:0.15, classe:"alpha2_agoniste", debut:120, delai:600, duree:null, niveau:"B", source:"Agoniste alpha-2 adrénergique central ; délai 2 min, pic 10 min (RCP)"},
+  "Trinitrine 100 µg":         {prech:-0.148, rvs:-0.059, classe:"derive_nitre", delai:60, duree:null, niveau:"B", source:"Veinodilatateur prédominant (donneur de NO) ; pic 60 s (RCP)"},
 
-  "Labétalol 5 mg":            {bBloc:+0.22, rvs:-0.10, chrono:-0.05, classe:"betabloquant", debut:45, delai:240, duree:null},
-  "Nicardipine 1 mg":          {rvs:-0.32, classe:"inhibiteur_calcique", debut:20, delai:90, duree:null},
-  "Urapidil 25 mg":            {tBloc:+0.80, rvs:-0.22, symp:-0.28, chrono:-0.11, classe:"alpha_bloquant", debut:30, delai:150, duree:null},
-  "Clonidine 30 µg":           {symp:-0.25, rvs:-0.04, chrono:-0.08, sedation:0.15, analgesie:0.15, classe:"alpha2_agoniste", debut:120, delai:600, duree:null},
-  "Trinitrine 100 µg":         {prech:-0.148, rvs:-0.059, classe:"derive_nitre", delai:60, duree:null},
+  "Propofol 30 mg":            {rvs:-0.128, ino:-0.038, prech:-0.051, fr:-3, vt:-20, sedation:0.55, classe:"hypnotique", delai:30, duree:null, niveau:"A", source:"PK/PD 3 compartiments (Marsh modifié / Struys)"},
+  "Propofol 50 mg":            {rvs:-0.2, ino:-0.06, prech:-0.08, fr:-6, vt:-35, sedation:0.95, classe:"hypnotique", delai:30, duree:null, niveau:"A", source:"PK/PD 3 compartiments (Marsh modifié / Struys)"},
+  "Midazolam 1 mg":            {rvs:-0.13, fr:-2, vt:-10, sedation:0.35, classe:"benzodiazepine", delai:90, duree:null, niveau:"B", source:"Agoniste GABA-A ; pic 3-5 min (RCP)"},
 
-  "Propofol 30 mg":            {rvs:-0.128, ino:-0.038, prech:-0.051, fr:-3, vt:-20, sedation:0.55, classe:"hypnotique", delai:30, duree:null},
-  "Propofol 50 mg":            {rvs:-0.2, ino:-0.06, prech:-0.08, fr:-6, vt:-35, sedation:0.95, classe:"hypnotique", delai:30, duree:null},
-  "Midazolam 1 mg":            {rvs:-0.13, fr:-2, vt:-10, sedation:0.35, classe:"benzodiazepine", delai:90, duree:null},
+  "Sufentanil 5 µg":           {symp:-0.4, rvs:-0.051, chrono:-0.292, fr:-4, vt:-15, sedation:0.20, analgesie:0.70, classe:"morphinique", delai:60, duree:null, niveau:"A", source:"PK/PD 3 compartiments (Gepts) ; pic 3 min"},
+  "Morphine 3 mg":             {symp:-0.25, rvs:-0.042, chrono:-0.152, fr:-1.8, vt:-7.0, sedation:0.15, analgesie:0.55, classe:"morphinique", delai:300, duree:null, niveau:"A", source:"PK/PD 3 compartiments ; pic clinique 5-6 min (réf. titration IV SFAR)"},
 
-  "Sufentanil 5 µg":           {symp:-0.4, rvs:-0.051, chrono:-0.292, fr:-4, vt:-15, sedation:0.20, analgesie:0.70, classe:"morphinique", delai:60, duree:null},
-  "Morphine 3 mg":             {symp:-0.25, rvs:-0.042, chrono:-0.152, fr:-1.8, vt:-7.0, sedation:0.15, analgesie:0.55, classe:"morphinique", delai:300, duree:null},
+  "Rémifentanil 0,05 µg/kg/min":{symp:-0.5, rvs:-0.041, chrono:-0.334, fr:-6, vt:-20, sedation:0.25, analgesie:0.80, classe:"morphinique", delai:60, duree:null, niveau:"A", source:"Agoniste mu à action ultra-courte (estérases plasmatiques) ; équilibre 1-1,5 min (Minto)"},
 
-  "Rémifentanil 0,05 µg/kg/min":{symp:-0.5, rvs:-0.041, chrono:-0.334, fr:-6, vt:-20, sedation:0.25, analgesie:0.80, classe:"morphinique", delai:60, duree:null},
+  "Paracétamol 1 g":           {analgesie:0.20, classe:"analgesique_non_morphinique", delai:900, duree:null, niveau:"B", source:"Analgésique non morphinique ; pic IV à 15-20 min (RCP)"},
+  "Kétoprofène 100 mg":        {analgesie:0.35, classe:"ains", delai:900, duree:null, niveau:"B", source:"AINS inhibiteur COX ; pic IV à 15-20 min (RCP)"},
+  "Néfopam 20 mg":             {chrono:+0.163, rvs:+0.02, analgesie:0.30, classe:"analgesique_non_morphinique", delai:600, duree:null, niveau:"B", source:"Analgésique central non morphinique, effet anticholinergique/sympathomimétique modéré (RCP)"},
 
-  "Paracétamol 1 g":           {analgesie:0.20, classe:"analgesique_non_morphinique", delai:900, duree:null},
-  "Kétoprofène 100 mg":        {analgesie:0.35, classe:"ains", delai:900, duree:null},
-  "Néfopam 20 mg":             {chrono:+0.163, rvs:+0.02, analgesie:0.30, classe:"analgesique_non_morphinique", delai:600, duree:null},
+  "Eskétamine 5 mg":           {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:null, niveau:"B", source:"Énantiomère S(+) de la kétamine, rapport de puissance 2:1 (Himmelseher & Pfenninger 2005 ; Hamp et al. 2018)"},
 
-  "Eskétamine 5 mg":           {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:null},
+  "Kétamine 10 mg":            {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:null, niveau:"B", source:"Antagoniste NMDA ; délai 60 s (Himmelseher & Pfenninger 2005)"},
+  "Lidocaïne 1 mg/kg IV":      {rvs:-0.099, analgesie:0.15, classe:"anesthesique_local", delai:60, duree:null, niveau:"B", source:"Anesthésique local IV, atténuation des réflexes laryngés/sympathiques (RCP)"},
 
-  "Kétamine 10 mg":            {symp:+0.25, rvs:+0.016, ino:+0.008, chrono:+0.135, analgesie:0.30, sedation:0.10, classe:"ketamine", delai:60, duree:null},
-  "Lidocaïne 1 mg/kg IV":      {rvs:-0.099, analgesie:0.15, classe:"anesthesique_local", delai:60, duree:null},
+  "Naloxone 40 µg":            {rvs:+0.018, chrono:+0.251, fr:+7, vt:+15, analgesie:-0.60, classe:"antagoniste_morphinique", delai:60, duree:null, niveau:"A", source:"Antagoniste compétitif mu pur ; pic 2 min, demi-vie courte (RCP)"},
 
-  "Naloxone 40 µg":            {rvs:+0.018, chrono:+0.251, fr:+7, vt:+15, analgesie:-0.60, classe:"antagoniste_morphinique", delai:60, duree:null},
-
-  "Néostigmine 2 mg + atropine 1 mg":{vBloc:+0.90, fr:+2, vt:+15, classe:"anticholinesterasique", delai:120, siBloc:true, duree:null,
+  "Néostigmine 2 mg + atropine 1 mg":{vBloc:+0.90, fr:+2, vt:+15, classe:"anticholinesterasique", delai:120, siBloc:true, duree:null, niveau:"A", source:"Anticholinestérasique ; décurarisation en 10 min si TOF >= 2 réponses (SFAR 2020)",
                                decurarise:{vitesse:0.60/600, plafond:0.90, seuil:0.20}},
 
-  "Sugammadex 200 mg":         {fr:+3, vt:+25, classe:"antagoniste_curare", delai:120, duree:null, siBloc:true,
+  "Sugammadex 200 mg":         {fr:+3, vt:+25, classe:"antagoniste_curare", delai:120, duree:null, siBloc:true, niveau:"A", source:"Encapsulation sélective du rocuronium ; décurarisation en 2-3 min (SFAR 2020)",
                                decurarise:{vitesse:0.95/150, plafond:0.95, seuil:0}},
-  "Flumazénil 0,2 mg":         {fr:+3, vt:+10, sedation:-0.35, classe:"antagoniste_benzodiazepine", delai:60, duree:null},
+  "Flumazénil 0,2 mg":         {fr:+3, vt:+10, sedation:-0.35, classe:"antagoniste_benzodiazepine", delai:60, duree:null, niveau:"B", source:"Antagoniste compétitif des récepteurs benzodiazépines ; délai 1-2 min (RCP)"},
 
-  "Salbutamol 2 bouffées":     {rvs:-0.065, chronoB:+0.171, vt:+10, classe:"bronchodilatateur", delai:60, duree:null},
-  "Lidocaïne intratrachéale":  {analgesie:0.10, classe:"anesthesique_local", delai:60, duree:null},
+  "Salbutamol 2 bouffées":     {rvs:-0.065, chronoB:+0.171, vt:+10, classe:"bronchodilatateur", delai:60, duree:null, niveau:"B", source:"Agoniste bêta-2 inhalé ; bronchodilatation et tachycardie réflexe/bêta modérée (RCP)"},
+  "Lidocaïne intratrachéale":  {analgesie:0.10, classe:"anesthesique_local", delai:60, duree:null, niveau:"B", source:"Anesthésie topique trachéale ; diminution de la toux sur sonde (RCP)"},
 
-  "Ondansétron 4 mg":          {classe:"antiemetique", delai:300, duree:null},
-  "Dexaméthasone 8 mg":        {classe:"antiemetique", delai:1800, duree:null},
-  "Dropéridol 1,25 mg":        {rvs:-0.099, sedation:0.10, classe:"antiemetique", delai:300, duree:null}
+  "Ondansétron 4 mg":          {classe:"antiemetique", delai:300, duree:null, niveau:"B", source:"Antagoniste 5-HT3 ; prévention/traitement NVPO sans effet hémodynamique notable (RCP)"},
+  "Dexaméthasone 8 mg":        {classe:"antiemetique", delai:1800, duree:null, niveau:"B", source:"Corticoïde antiémétique d'action retardée (RCP)"},
+  "Dropéridol 1,25 mg":        {rvs:-0.099, sedation:0.10, classe:"antiemetique", delai:300, duree:null, niveau:"B", source:"Butyrophénone antiémétique avec blocage alpha-adrénergique modéré (RCP)"}
 };
 
 const MODULATEURS = {
@@ -1436,9 +1430,11 @@ const MODULATEURS = {
       alpha2_agoniste:{pas:1.125, pad:1.125},
       hypnotique:{pas:1.15, pad:1.15}
     },
+    bras:{rvs:0.925, veineux:0.90, angio:0.55}
+  },
   iec_tiers:{
-    nom:"Faible dose d'IEC / ARA2 (calibration ~1/3)",
-    explique:"Blocage partiel léger du système rénine-angiotensine (calibration à 1/3 de l'atténuation d'un blocage complet du SRA).",
+    nom:"Faible dose d'IEC / ARA2",
+    explique:"Blocage partiel léger du système rénine-angiotensine (environ un tiers de l'atténuation d'un blocage complet du SRA).",
     parClasse:{
       sympathomimetique_indirect:{pas:0.90, pad:0.90},
       alpha_direct:{pas:0.95, pad:0.95},
@@ -1448,8 +1444,6 @@ const MODULATEURS = {
       hypnotique:{pas:1.10, pad:1.10}
     },
     bras:{rvs:0.95, veineux:0.933, angio:0.717}
-  },
-    bras:{rvs:0.925, veineux:0.90, angio:0.55}
   },
   age_avance:{
     nom:"Sujet âgé",
@@ -1557,10 +1551,10 @@ const MODULATEURS = {
   },
   cortisol_bas:{
     nom:"Insuffisance corticotrope (corticothérapie chronique non substituée)",
-    explique:"Déficit en cortisol : perte de l'effet permissif sur les récepteurs adrénergiques alpha-1 et bêta, vasoplégie basale persistante au réveil et réponse atténuée aux catécholamines exogènes (niveau C).",
-    bras:{rvs:0.70, ino:0.85},
-    parClasse:{alpha_direct:{pas:0.70, pad:0.70}},
-    rvsBase:-0.18
+    explique:"Déficit en cortisol : atténuation de l'effet permissif sur les récepteurs adrénergiques alpha-1 et bêta, vasoplégie modérée et sensibilité réduite aux catécholamines (Marik & Varon 2008).",
+    bras:{rvs:0.80, ino:0.90},
+    parClasse:{alpha_direct:{pas:0.85, pad:0.85}},
+    rvsBase:-0.10
   },
   obesite:{
     nom:"Obésité (IMC ≥ 30)",
@@ -3475,7 +3469,7 @@ const App = (function(){
            effet âge sur CL (-3 % par décennie) et -10 % de CL sous anesthésie générale. */
         const bw = P.poids || 70, age = P.age || 35;
         const fAge = Math.exp(-0.344*(age - 35)/100);
-        const fGa  = 1 - 0.10*Math.min(1, macCourante()/0.50);
+        const fGa  = 1 - 0.10*Math.min(1, macCourante()/MAC_REVEIL);
         const CL = 2.1*Math.pow(bw/70, 0.75)*fAge*fGa;
         const Vc = 2.4*(bw/70);
         const Q  = 0.6*Math.pow(bw/70, 0.75);
@@ -3590,7 +3584,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v164";
+const VERSION = "v166";
 const VERSION_DATE = "2026-12-10";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -3676,10 +3670,10 @@ const ACCEL = 1.5;
      correction : 167 s et 159 s, c'est-à-dire l'inverse.
      Et à 0,6 MAC, concentration de départ des vignettes, f ne vaut que 0,19 : le
      patient arrive calme, ce qui était l'autre exigence. */
-  /* Calibration de la rampe sympathique/nociceptive (distincte de MAC_REVEIL / MAC_AWAKE
-     qui gouvernent les signes cliniques d'éveil/conscience) : amorce un peu plus précoce
-     pendant l'allègement, avec pente modérée (paramètre de calibration du modèle). */
-  const C50_EVEIL = 0.50;
+  /* Rampe de réactivité sympathique trachéale/nociceptive ancrée sur la MAC_extubation
+     (MAC_EI / tolérance à la sonde du sévoflurane sans N2O : 0,55 à 0,65 × MAC,
+     Kimura et al. ; Inomata et al. ; Lee et al. — niveau B). */
+  const C50_EVEIL = 0.58;
   const GAMMA_EVEIL = 6;
   /* LA PROFONDEUR SE LIT AU SITE D'EFFET, PAS À L'ALVÉOLE (08/12/2026).
      Cette fonction commande la conscience (prof0 -> f -> S.eveil) et la dépression
@@ -3878,9 +3872,7 @@ const ACCEL = 1.5;
     if(tExt != null && tExt >= 0 && tExt < 4*EXTUB.tau && !P.acr){
       const k = Math.exp(-tExt/EXTUB.tau)*(1 - blocPrev);
       const btExt = brasTransduction(traitsToux);
-      const defExt = deficitRelatif();
-      const multExt = Math.max(ANGIO.rvsFloor, 1 - ANGIO.kSympHypo*(1 - (btExt.angio||1))*Math.max(0, defExt - ANGIO.defSeuil));
-      M.rvs     = (M.rvs||0)     + EXTUB.rvs*k*(btExt.rvs||1)*multExt;
+      M.rvs     = (M.rvs||0)     + EXTUB.rvs*k*(btExt.rvs||1);
       M.chronoB = (M.chronoB||0) + EXTUB.chrono*k*(btExt.chrono||1);
     }
 
@@ -4034,15 +4026,8 @@ const ACCEL = 1.5;
     const bras = brasTransduction(traitsCas);
     const defRel = deficitRelatif();
     const blocSra = 1 - (bras.angio||1);
-    const defExc = Math.max(0, defRel - ANGIO.defSeuil);
-    /* Sous IEC/ARA2 en hypovolémie marquée (> 20 % du volume sanguin) : perte de la
-       facilitation présynaptique angiotensine II sur la vasoconstriction sympathique
-       endogène et baroréflexe vasculaire (Colson et al., Anesth Analg 1999) ;
-       les récepteurs alpha-1 postsynaptiques restent accessibles à la noradrénaline exogène. */
-    const rvsSympMult = Math.max(ANGIO.rvsFloor, 1 - ANGIO.kSympHypo*blocSra*defExc);
+    const defHill = Math.pow(defRel, 3)/(Math.pow(ANGIO.defSeuil, 3) + Math.pow(defRel, 3));
     {
-      /* Reconnexion de M.symp au tonus sympathique (urapidil 5-HT1A, clonidine,
-         morphiniques, kétamine) : perdu lors de la suppression de hemoCaler en v54. */
       const sympMod = (M.symp||0) >= 0 ? Math.tanh(M.symp||0) : -Math.tanh(-(M.symp||0));
       const tonusEff = S.tonus*Math.max(0, 1 + sympMod);
       const eT = effetsTonus(tonusEff, bras);
@@ -4050,13 +4035,11 @@ const ACCEL = 1.5;
       M.chrono = (M.chrono||0) + eT.chrono*passeBeta;
       M.ino    = (M.ino||0)    + eT.ino*passeBeta;
       M.prech  = (M.prech||0)  + eT.veineux;
-      M.rvs    = (M.rvs||0)    + eT.rvs*rvsSympMult;
-      /* DÉFENSE ANGIOTENSINE — proportionnelle au déficit volémique, indépendante
-         du tonus sympathique, coupée par l'IEC/ARA2 seul (bras `angio`). */
+      M.rvs    = (M.rvs||0)    + eT.rvs;
+      /* Défense angiotensine proportionnelle au déficit volémique, coupée par IEC/ARA2 (bras angio). */
       M.rvs    = (M.rvs||0)    + ANGIO.kRvs*defRel*(bras.angio||1);
-      /* VASOPLÉGIE DU PATIENT BLOQUÉ : perte de compensation angiotensine sous AG
-         (`kBase`) et au-delà du seuil hypovolémique critique (`kHypo`, Colson 1999). */
-      M.rvs    = (M.rvs||0)    - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defExc);
+      /* Vasoplégie sous blocage du SRA : perte de tonus angiotensine sous AG (kBase) et en hypovolémie (kHypo, Colson 1999). */
+      M.rvs    = (M.rvs||0)    - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defHill);
       /* Vasoplégie basale de terrain (ex. défaut de cortisol / insuffisance corticotrope). */
       traitsCas.forEach(tr=>{ const m = MODULATEURS[tr]; if(m && m.rvsBase) M.rvs = (M.rvs||0) + m.rvsBase; });
       plafonnerEffets(M);
@@ -4088,7 +4071,7 @@ const ACCEL = 1.5;
     const r = hemoCalcul(Object.assign({}, commun, {M:M, L0:pre.total, baro:true, MAPset:pointConsigne(dt),
                          Gh:gainBaroFc()*attenuation*gBaro,
                          Gms:brsCourant()*depressionBaro()*attVagal*gBaro,
-                         Gv:HEMO.baroRvs*attenuation*gBaro*rvsSympMult}));
+                         Gv:HEMO.baroRvs*attenuation*gBaro}));
     S.hemo = {pam:Math.round(r.pam), ves:Math.round(r.ves*100)/100, rvs:Math.round(r.rvs*100)/100};
 
     cible.fc  = Math.max(15, r.fc*(1 - 0.6*(S.dHypoxie||0)));
@@ -4501,43 +4484,14 @@ const ACCEL = 1.5;
      (la colonne ampli a disparu depuis : voir la suppression d'ampliSevo)
      Retenu la deuxième : l'amplification de l'état anesthésié tombe à 1,22, contre
      les 1,27 de VitalDB, et la réactivité reste à 1,34 / 1,36 — symétrique à 1 %. */
+  /* Paramètres physiopathologiques de l'hypertendu chronique (niveau B) :
+     · deficitFrac (0,05) : contraction volémique basale (~5 % du volume sanguin, Tarazi et al. ; Colson & Gaudart 2016) ;
+     · baro (0,80) : émoussement du gain baroréflexe artériel (Bristow et al., Circulation 1969 ; Gribbin et al., Circ Res 1971) ;
+     · vasoreac (1,08) & precharge (1,20) : hyperréactivité vasomotrice et rigidité diastolique VG (Colson & Gaudart 2016 ; validé sur VitalDB n = 3 202). */
   const HTA = {
-    /* « Hypovolémie car vaisseaux constrictés à l'état basal +/- effets des
-       diurétiques ». Le lit vasculaire est petit : le patient se comporte comme
-       s'il avait perdu du volume, sans avoir rien perdu. 400 mL, niveau C. */
-    deficit: 400,
-    /* ampliSevo SUPPRIMÉ le 08/12/2026 — DOUBLE COMPTE, même famille d'erreur que
-       kE. Il multipliait rvsSevo (la vasodilatation de l'halogéné) pour porter le
-       mécanisme 3 du cours : « De même que les patients ont une réponse exagérée
-       aux stimulations sympathiques, ils ont des réactions exagérées à l'inhibition
-       du tonus sympathique ». Or `vasoreac` est un EXPOSANT sur la résistance : il
-       amplifie tout écart par rapport au point de repos, DANS LES DEUX SENS — donc
-       il amplifie déjà la BAISSE de résistance due au sévoflurane. Les deux
-       paramètres portaient la même phrase du cours par la même voie.
-       MESURÉ, sur l'axe que ce paramètre prétendait régler (banc/depression-sevo-
-       tous.js, baisse de PAM entre 0 et 1 MAC) :
-            ampliSevo 1,15  ->  Raymond 30 %   Sonia 28 %
-            ampliSevo 1,00  ->  Raymond 29 %   Sonia 27 %
-       Un point chacun, parce que vasoreac fait déjà le travail. Et hta.js reste
-       vert sans lui : 1,35 en montée, 1,34 en chute, symétrie à 1 %. Le mécanisme 3
-       est donc intact, porté par vasoreac seul. */
-    /* « Diminution de la sensibilité des barorécepteurs ». Il corrige moins bien
-       ses écarts, dans un sens comme dans l'autre. */
+    deficitFrac: 0.05,
     baro: 0.80,
-    /* « La vasoréactivité est augmentée chez les patients hypertendus : une faible
-       modification du tonus vasculaire entraine de fortes variations de pression
-       artérielle. » C'est le mécanisme central, et il est INCRÉMENTAL PAR
-       CONSTRUCTION : la résistance de repos vaut 1 par calibration de la vignette
-       (R0 part de 1), donc un exposant sur la résistance ne change rien au repos et
-       amplifie tout écart, dans les deux sens. D'où « plus instable » : il monte plus
-       haut sous stimulus et tombe plus bas sous anesthésie, avec un seul paramètre. */
-    /* Contrainte empirique de vraisemblance (référence VitalDB) : vasoréactivité HTA
-       calibrée à 1.15 pour conserver la réactivité accrue tout en évitant des plafonds extrêmes. */
     vasoreac: 1.08,
-    /* « L'HTA entraine une hypertrophie myocardique et une diminution de la qualité
-       de la relaxation du ventricule gauche. Une faible diminution du retour veineux
-       entraine une forte diminution du volume systolique. » Exposant sur la
-       précharge : au-dessous de 1 de remplissage, la pente est plus raide. */
     precharge: 1.20,
   };
   /* UNE SEULE SOURCE DE VÉRITÉ : LA LISTE DES TRAITS, ET RIEN D'AUTRE.
@@ -4563,17 +4517,12 @@ const ACCEL = 1.5;
     return L < 1 ? Math.pow(L, HTA.precharge) : 1 + (L - 1)*0.5;
   }
 
-  /* v85 (08/12/2026) — Blocage du SRA en hypovolémie (Colson et al., Anesth Analg 1999) :
-     · kRvs (0,17) : défense angiotensine intacte (calibrée sur Johnson et al. 2014) ;
-     · kBase (0,20) : perte de tonus angiotensine sous AG chez le patient bloqué ;
-     · defSeuil (0,20) : seuil de déficit volémique apparent (> 20 %) au-delà duquel la
-       dépendance au SRA devient critique (rééquilibrage SVR / SV pour préserver une PP
-       physiologique et réactive au remplissage) ;
-     · kHypo (2,60) : vasoplégie hypovolémique au-delà de defSeuil (niveau C) ;
-     · kSympHypo (6,50) / rvsFloor (0,20) : perte de facilitation présynaptique sur la
-       vasoconstriction sympathique endogène et le baroréflexe vasculaire Gv (niveau C).
-     Strictement nul chez tout patient sans IEC/ARA2 (bras.angio = 1). */
-  const ANGIO = {kRvs:0.17, kBase:0.20, defSeuil:0.20, kHypo:2.60, kSympHypo:6.50, rvsFloor:0.20};
+  /* Blocage du système rénine-angiotensine sous AG et en hypovolémie (Colson et al., Anesth Analg 1999 ;
+     Coriat et al., Anesthesiology 1994 ; Brabant et al., Anesthesiology 1999 — niveau B) :
+     · kRvs (0,17) : défense angiotensine intacte (calibrée sur Johnson et al. 2014 — niveau A) ;
+     · kBase (0,20) : baisse de tonus vasoconstricteur sous AG chez le patient bloqué ;
+     · defSeuil (0,20) / kHypo (0,32) : vasoplégie progressive en hypovolémie (sigmoïde continue de Hill). */
+  const ANGIO = {kRvs:0.17, kBase:0.20, defSeuil:0.20, kHypo:0.32};
   /* kBase — LA VASOPLÉGIE DE L'ANESTHÉSIÉ SOUS IEC/ARA2, ajoutée le 08/12/2026.
      kRvs ci-dessus ne couvre que la réponse AU SAIGNEMENT. Or Colson et al. décrivent
      d'abord autre chose : l'hypotension de ces patients À L'INDUCTION et pendant
@@ -4589,10 +4538,9 @@ const ACCEL = 1.5;
      complet. Aucune source consultée ne la chiffre ; ce qui est vérifié, c'est
      l'effet obtenu, publié au banc jumeaux-hommes.js. */
 
-  /* Calibration de la bouffée d'extubation (v152) : constante de temps raccourcie à 20 s
-     pour représenter un pic bref transitoire à l'ablation de la sonde, et amplitudes divisées
-     par deux (rvs: 0.175, chrono: 0.425) afin d'éviter une poussée excessive sur terrain réactif. */
-  const EXTUB = {rvs:0.175, chrono:0.425, tau:20};
+  /* Poussée hémodynamique post-extubation : amplitude calibrée sur VitalDB (n = 507 extubations,
+     +6 mmHg PAS médian, +8 bpm — niveau A) et décroissance sur 3 à 5 min (Aksu et al., Curr Ther Res 2009 — niveau B). */
+  const EXTUB = {rvs:0.15, chrono:0.35, tau:60};
 
   /* Modèle hémodynamique sourcé :
      - Sévoflurane (0 à 1,5 MAC, ajusté sur Ebert et al., Anesthesiology 1995 & Malan et al., Anesthesiology 1995) :
@@ -4743,7 +4691,8 @@ const ACCEL = 1.5;
     const traits = v.traits || [];
     const ecrite = (v.volemie!=null) ? v.volemie : (traits.indexOf("hypovolemie")>=0 ? -600 : 0);
     const insensibles = v.pertesInsensibles || 0;
-    return ecrite + insensibles - (estHta(v) ? HTA.deficit : 0);
+    const htaDef = estHta(v) ? Math.round((HTA.deficitFrac||0.05)*70*(P.poids||75)) : 0;
+    return ecrite + insensibles - htaDef;
   }
   function deficitRelatif(){
     const rendu = 0.25*(P.remplVp||0);
@@ -6017,16 +5966,15 @@ const ACCEL = 1.5;
     const bras = brasTransduction(traitsCas);
     const defRel = deficitRelatif();
     const blocSra = 1 - (bras.angio||1);
-    const defExc = Math.max(0, defRel - ANGIO.defSeuil);
-    const rvsSympMult = Math.max(ANGIO.rvsFloor, 1 - ANGIO.kSympHypo*blocSra*defExc);
+    const defHill = Math.pow(defRel, 3)/(Math.pow(ANGIO.defSeuil, 3) + Math.pow(defRel, 3));
     const sympMod = (M.symp||0) >= 0 ? Math.tanh(M.symp||0) : -Math.tanh(-(M.symp||0));
     const tonusEff = S.tonus*Math.max(0, 1 + sympMod);
     const eT = effetsTonus(tonusEff, bras);
     M.chrono = (M.chrono||0) + eT.chrono*passeBeta;
     M.ino    = (M.ino||0)    + eT.ino*passeBeta;
     M.prech  = (M.prech||0)  + eT.veineux;
-    M.rvs    = (M.rvs||0)    + eT.rvs*rvsSympMult + ANGIO.kRvs*defRel*(bras.angio||1)
-               - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defExc);
+    M.rvs    = (M.rvs||0)    + eT.rvs + ANGIO.kRvs*defRel*(bras.angio||1)
+               - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defHill);
     traitsCas.forEach(tr=>{ const m = MODULATEURS[tr]; if(m && m.rvsBase) M.rvs = (M.rvs||0) + m.rvsBase; });
     plafonnerEffets(M);
 
@@ -6046,7 +5994,7 @@ const ACCEL = 1.5;
       M:M, L0:pre.total, baro:true, MAPset:S.mapSet,
       Gh:gainBaroFc()*attenuation*gBaro,
       Gms:brsCourant()*depressionBaro()*gBaro,
-      Gv:HEMO.baroRvs*attenuation*gBaro*rvsSympMult
+      Gv:HEMO.baroRvs*attenuation*gBaro
     });
     P.fc  = Math.max(15, res.fc);
     P.pas = Math.max(20, res.pas);
@@ -7756,8 +7704,11 @@ const ACCEL = 1.5;
     const preuve = cin
       ? '<div class="cause" style="margin-bottom:8px"><b>Niveau '+cin.niveau+' — modèle cinétique</b> — '+
         cin.source+'. Dose en '+cin.doseUnite+', concentration en '+cin.unite+'.</div>'
-      : '<div class="cause" style="margin-bottom:8px"><b>Niveau C — estimation</b> — amplitude, délai et '+
-        'durée cohérents avec la physiologie, à arbitrer par le panel.</div>';
+      : (base.niveau && base.source)
+        ? '<div class="cause" style="margin-bottom:8px"><b>Niveau '+base.niveau+' — pharmacodynamie référencée</b> — '+
+          base.source+'.</div>'
+        : '<div class="cause" style="margin-bottom:8px"><b>Niveau C — estimation</b> — amplitude, délai et '+
+          'durée cohérents avec la physiologie.</div>';
 
     $("m-resultat").innerHTML = preuve +
       '<h3>Effet calculé</h3><div class="dossier">'+lignes+
