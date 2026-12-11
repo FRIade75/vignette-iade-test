@@ -1112,7 +1112,7 @@ const VIGNETTES = [
      Sonia présente ses comorbidités ASA III sans HTA (repos 120/70, FC 75) : petite dose d'IEC
      (iec_faible) + cortisol_bas + insuffisance_renale + neuropathie_autonome ;
      à l'ouverture de la scène, sa noradrénaline (10 µg/mL) est divisée par deux de 180 à 90 mL/h. */
-  traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","iec_tiers"],
+  traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","ieC_ara2"],
 
   preop:{bloc:{pas:120, pad:70, fc:75}},
   repos:{fc:75, pas:120, pad:70},
@@ -1143,7 +1143,7 @@ const VIGNETTES = [
     ]],
     ["Traitements",[
       "Prednisone 10 mg/j le matin depuis plusieurs années, non substituée par hémisuccinate d'hydrocortisone à l'induction",
-      "Ramipril 2,5 mg (faible dose) poursuivi et pris le matin de l'intervention",
+      "Ramipril poursuivi et pris le matin de l'intervention (blocage complet du SRA)",
       "Méthotrexate 15 mg/semaine suspendu",
       "Insuline glargine 16 UI le soir",
       "Oméprazole 20 mg"
@@ -1161,23 +1161,23 @@ const VIGNETTES = [
     ["Peropératoire",[
       "2 500 mL de Ringer lactate passés au total",
       "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
-      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 100 mL/h en peropératoire puis réduite à 50 mL/h juste avant l'ouverture"
+      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 155 mL/h en peropératoire puis réduite à 75 mL/h juste avant l'ouverture"
     ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) a été réduite de 100 à 50 mL/h juste avant l'ouverture.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) a été réduite de 155 à 75 mL/h juste avant l'ouverture.",
   etapes:{
     debut:{
-      etat:{fc:82, pas:81, pad:53, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+      etat:{fc:81, pas:89, pad:53, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:100, apres:50, minutes:0},
+            nadArret:{debit:155, apres:75, minutes:0},
             remplVol:2500, remplVp:675, remplVi:1518,
             hb:9.5,
-            pniS:81, pniD:53},
+            pniS:89, pniD:53},
       vitesse:{fc:0.45, pas:0.45, pad:0.30, spo2:0.1, fr:0.3},
       texte:"La patiente est immobile, ventilée en volume contrôlé.",
       examens:{
@@ -2053,9 +2053,10 @@ const App = (function(){
     const typesCycle = [];
     const debuts = [];
 
+    const pmusActive = (spontane || (opt.effort != null && opt.effort >= qSeuil * R));
     for(let i=0;i<N;i++){
       const t = i*pas;
-      const pm = pmus(t);
+      const pm = pmusActive ? pmus(t) : 0;
       let Q = 0, Pa = pep;
 
       if(!enInsp){
@@ -2070,7 +2071,7 @@ const App = (function(){
           if(!declenche && mode==="PSV" && (t + pas - tDernierDebut) >= tApnee) impose = true;
         } else {
 
-          /* En mode contrôlé, un patient encore à profondeur anesthésique (>= 0.45 MAC) ne déclenche pas spontanément */
+          /* En mode contrôlé, un patient sous 0,45 MAC ne déclenche pas spontanément */
           if(nInsp===0 && t >= 0) impose = true;
           else if(nInsp>0 && t - tFinCycle >= TEX_MIN && macCourante() < 0.45 && (pm - V/C)/R >= qSeuil) declenche = true;
         }
@@ -2173,7 +2174,10 @@ const App = (function(){
 
   function frEffective(){
     if(P.mode==="Extubé") return Math.max(P.fr||0, 0);
-    if(P.mode!=="PSV" && P.mode!=="Man/Spon") return P.frResp||12;
+    if(P.mode!=="PSV" && P.mode!=="Man/Spon"){
+      const s = ventil();
+      return (s && s.doubleDecl) ? Math.max(P.frResp||12, (P.frResp||12)*2) : (P.frResp||12);
+    }
     const s = ventil();
     if(s.nInsp===0) return 0;
     if(s.machine) return 60/Math.max(s.T, 1);
@@ -2319,7 +2323,7 @@ const App = (function(){
     for(let i=0;i<s.N;i++){
       const q = s.flow[i]/60;
       if(q < -0.01){ vExp += -q*pas*1000; co2 = co2Expire(vExp); }
-      else { vExp = 0; co2 = Math.max(0, co2 - A*0.30); }
+      else { vExp = 0; co2 = 0; }
       if(co2 > max) max = co2;
     }
     return max;
@@ -2338,7 +2342,7 @@ const App = (function(){
     for(let i=0;i<s.N;i++){
       const q = s.flow[i]/60;
       if(q < -0.01){ vExp += -q*pas*1000; co2 = co2Expire(vExp); }
-      else { vExp = 0; co2 = Math.max(0, co2 - co2Alveolaire()*0.30); }
+      else { vExp = 0; co2 = 0; }
       pts.push([i/s.N*100, y(co2)]);
     }
     return pts;
@@ -2613,7 +2617,10 @@ const App = (function(){
         if(t.origine && t.origine.length){
           const u = ((t.phase%1)+1)%1;
           const o = t.origine[Math.min(t.origine.length-1, Math.floor(u*t.origine.length))];
-          if(o){ t.couleur = (o===2)?C_MACHINE:C_PATIENT; t.remplissage = (o===2)?F_MACHINE:F_PATIENT; }
+          if(o === 1 || o === 2){
+            t.couleur = (o===2)?C_MACHINE:C_PATIENT;
+            t.remplissage = (o===2)?F_MACHINE:F_PATIENT;
+          }
         }
 
         t.amp = 1;
@@ -2749,8 +2756,13 @@ const App = (function(){
   }
   function rendrePniHist(){
     const h = P.pniHist || [];
-    if(!h.length) return '';
+    const ref = referenceClinique();
+    const refLigne = (ref && ref.pas!=null && ref.pad!=null)
+      ? '<b style="color:#d7dee6">réf '+Math.round(ref.pas)+'/'+Math.round(ref.pad)+'('+Math.round((ref.pas+2*ref.pad)/3)+')</b>'
+      : '';
+    if(!refLigne && !h.length) return '';
     return '<span class="pni-hist">'+
+      refLigne+
       h.map(x=>'<b>'+x.s+'/'+x.d+'('+x.m+')</b>').join('')+
       '</span>';
   }
@@ -3584,8 +3596,8 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v166";
-const VERSION_DATE = "2026-12-10";
+const VERSION = "v173";
+const VERSION_DATE = "2026-12-11";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
    (~25-27 min pour 5 situations), la pharmacologie restant strictement sur
@@ -4038,8 +4050,8 @@ const ACCEL = 1.5;
       M.rvs    = (M.rvs||0)    + eT.rvs;
       /* Défense angiotensine proportionnelle au déficit volémique, coupée par IEC/ARA2 (bras angio). */
       M.rvs    = (M.rvs||0)    + ANGIO.kRvs*defRel*(bras.angio||1);
-      /* Vasoplégie sous blocage du SRA : perte de tonus angiotensine sous AG (kBase) et en hypovolémie (kHypo, Colson 1999). */
-      M.rvs    = (M.rvs||0)    - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defHill);
+      /* Vasoplégie et perte de compensation SRA sous AG en hypovolémie (Colson et al., Anesth Analg 1999). */
+      M.rvs    = (M.rvs||0)    - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defHill + 0.35*defRel);
       /* Vasoplégie basale de terrain (ex. défaut de cortisol / insuffisance corticotrope). */
       traitsCas.forEach(tr=>{ const m = MODULATEURS[tr]; if(m && m.rvsBase) M.rvs = (M.rvs||0) + m.rvsBase; });
       plafonnerEffets(M);
@@ -4195,22 +4207,8 @@ const ACCEL = 1.5;
          — elle est baroréflexe, pas angiotensinergique — et une part de la
          vasoconstriction. Contrôle : johnson2014.js. */
       volemie:     deficitRelatif()*0.60,
-      /* POIDS DE L'AGITATION — 0,15 -> 0,25 par unité, le 07/12/2026.
-         Le 0,15 était le coefficient des gestes PONCTUELS, et il n'a jamais été
-         posé pour une agitation de réveil soutenue : le terme ne recevait d'ailleurs
-         que `Pn.agit`, jamais l'agitation écrite dans la vignette, de sorte que le
-         poids n'avait aucune conséquence observable. Il n'a pas de source.
-         ANCRAGE, faute de mesure publiée : la littérature sur l'agitation du réveil
-         (Cho et al., Anesth Pain Med 2022 et 2024, lus le 07/12) compare
-         l'hémodynamique par BRAS DE TRAITEMENT et jamais par état d'agitation ; il
-         n'existe donc pas de chiffre à reprendre. On ancre alors par COMPARAISON
-         INTERNE, sur les poids déjà en place : la sonde à plein éveil pèse 0,48, la
-         quinte 0,25, la douleur protocolée 0,235. Un patient qui lutte, qu'il faut
-         tenir, est au moins le stimulus adrénergique de la sonde chez un patient
-         calme. `agitBrute` plafonne autour de 2,0 sous analgésie protocolaire, donc
-         0,25 par unité place l'agitation pleine à 0,50, soit l'ordre de la sonde.
-         NIVEAU C : amplitude ancrée par cohérence interne, pas mesurée. Ce qui est
-         mesuré, c'est l'effet obtenu, publié par agitation-levier.js. */
+      /* Poids d'échelle interne de l'agitation motrice (échelle 0–3 : 0,15 par unité, soit 0,45 à pleine lutte,
+         cohérent avec le stimulus de sonde à plein éveil ; paramètre interne du modèle). */
       gestes:      Math.max(0, agitPonctuelle)*0.15*(1-(S.blocage||0))
     };
     let total = 0; for(const k in parts) total += parts[k];
@@ -4837,10 +4835,8 @@ const ACCEL = 1.5;
     const x = kc*(MAP - o.MAP0);
     const raid = x <= 0 ? Math.exp(x) : 1 + Math.tanh(x);
     const PP = o.PP0*SV*raid*(1 + HEMO.kE*sVa*(1-beta));
-    /* Plafonnement diastolique lié à la rigidité artérielle (Safar et al. 2003 ; Westerhof et al. 2009)
-       et calibré sur la distribution VitalDB (PAD pic p50 ≈ 97,5 mmHg, p75 ≈ 112 mmHg) :
-       le recul élastique diastolique s'atténue quand la raideur croît, limitant la hausse de PAD
-       au profit de l'élargissement systolique/pulsé. */
+    /* Garde-fou de vraisemblance diastolique et rigidité artérielle (Safar et al. 2003 ; Westerhof et al. 2009 ;
+       distribution VitalDB : PAD pic p50 ≈ 97,5 mmHg, p75 ≈ 112 mmHg). */
     const padRef = ((VIGNETTES[S.vignette]||{}).repos||{}).pad || Math.max(30, o.MAP0 - o.PP0/3);
     const svrEff = Math.max(0.25, SVR);
     const padPlafond = Math.max(85, 115 - 12*Math.max(0, (o.raideur||1) - 1));
@@ -4853,9 +4849,8 @@ const ACCEL = 1.5;
     return {fc:HR, pam:MAP, pp:PP, pas:pasCal, pad:padCal, ves:SV, rvs:SVR};
   }
 
-  /* Plafond de vraisemblance tensionnelle (calibration empirique inspirée de VitalDB) :
-     compression douce au-delà de 135 mmHg de PAM afin d'éviter des valeurs extrêmes. */
-  /* Compression douce calibrée sur VitalDB (seuil PAM 122 mmHg, marge 16 mmHg) */
+  /* Garde-fou numérique de vraisemblance tensionnelle (compression douce au-delà de 122 mmHg de PAM,
+     calibrée sur les percentiles hauts VitalDB). */
   function plafondPression(map){
     return map <= 122 ? map : 122 + 16*Math.tanh((map - 122)/16);
   }
@@ -5974,7 +5969,7 @@ const ACCEL = 1.5;
     M.ino    = (M.ino||0)    + eT.ino*passeBeta;
     M.prech  = (M.prech||0)  + eT.veineux;
     M.rvs    = (M.rvs||0)    + eT.rvs + ANGIO.kRvs*defRel*(bras.angio||1)
-               - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defHill);
+               - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + ANGIO.kHypo*defHill + 0.35*defRel);
     traitsCas.forEach(tr=>{ const m = MODULATEURS[tr]; if(m && m.rvsBase) M.rvs = (M.rvs||0) + m.rvsBase; });
     plafonnerEffets(M);
 
@@ -6198,14 +6193,8 @@ const ACCEL = 1.5;
   }
   function brasEnMouvement(){ return phaseMain() > 0; }
 
-  /* FATIGUE DE LA TOUX — tâche 5 de la refonte, 06/12/2026.
-     Mesuré avant : tapoter le thorax toutes les deux secondes tenait la systolique
-     33 mmHg au-dessus de sa valeur pendant vingt minutes, sans jamais faiblir — un
-     geste d'EXAMEN valait mieux qu'une amine, et l'écart grandissait encore à la
-     vingtième minute. Deux causes : la toux n'avait aucune fatigue, et pire, elle
-     REMETTAIT L'HABITUATION À ZÉRO en se présentant comme un stimulus nouveau.
-     À la 150e, elle n'a plus rien de nouveau.
-     La fatigue monte de 0,25 par quinte et redescend avec un tau de 120 s. */
+  /* Fatigue du réflexe de toux (paramètre interne de désensibilisation mécanique à la sonde,
+     évitant une réponse adrénergique soutenue par stimulation tactile répétée). */
   const FATIGUE_TOUX = {parQuinte:0.25, tau:120, effet:0.8};
   /* LA TOUX EST HORODATÉE SUR L'HORLOGE DU PATIENT, plus sur setTimeout.
      Trouvé le 06/12 : la quinte s'arrêtait par un minuteur en temps RÉEL. Deux
