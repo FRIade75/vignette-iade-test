@@ -1659,17 +1659,6 @@ function effetReel(nomMedicament, traits){
           classe:base.classe, raisons:uniques};
 }
 
-function modulerEndogene(variation, traits){
-  const out = Object.assign({}, variation);
-  (traits||[]).forEach(t=>{
-    const m = MODULATEURS[t];
-    if(!m || !m.endogene) return;
-    ["fc","pas","pad","fr"].forEach(k=>{
-      if(out[k]!=null && m.endogene[k]!=null) out[k] = Math.round(out[k]*m.endogene[k]*10)/10;
-    });
-  });
-  return out;
-}
 
 // --- 5. Pharmacocinétique compartimentale ---
 const CINETIQUES = {
@@ -2025,7 +2014,7 @@ const App = (function(){
           if(expActive > 0 && te < tExpActive) p = -expActive*Math.sin(Math.PI*te/tExpActive);
         }
       }
-      if(ineff){
+      if(ineff && mode!=="Man/Spon"){
         const v = t - ineff.t;
         if(v > 0 && v < (ineff.duree||0.7)) p += ineff.amp*Math.sin(Math.PI*v/(ineff.duree||0.7));
       }
@@ -2070,10 +2059,7 @@ const App = (function(){
 
           if(!declenche && mode==="PSV" && (t + pas - tDernierDebut) >= tApnee) impose = true;
         } else {
-
-          /* En mode contrôlé, un patient sous 0,45 MAC ne déclenche pas spontanément */
           if(nInsp===0 && t >= 0) impose = true;
-          else if(nInsp>0 && t - tFinCycle >= TEX_MIN && macCourante() < 0.45 && (pm - V/C)/R >= qSeuil) declenche = true;
         }
         if(declenche || impose){
           enInsp = true; inspMachine = impose;
@@ -2108,7 +2094,7 @@ const App = (function(){
           if(V <= 0 && Q < 0) Q = 0;
           V = Math.max(0, V + Q*pas);
 
-          Pa = pep - 2.0*Q;
+          Pa = pep - 0.6*Q;
           if(tr >= finTi){ enInsp = false; tFinInsp = tr; tFinCycle = t; }
         } else {
           const Pcible = pep + dP*Math.min(1, tr/slope);
@@ -2201,13 +2187,9 @@ const App = (function(){
       cacheCycle = simulerCycle(180, opts);
 
       if(P.mode==="PSV" || P.mode==="Man/Spon" || P.mode==="Extubé"){
-        for(let essai=0; essai<3; essai++){
-          if(!(cacheCycle.nInsp>0 && cacheCycle.tDernierInsp!=null)) break;
-          const besoin = (cacheCycle.tFinInsp||1) + 0.8;
-          if((RESPI.T - cacheCycle.tDernierInsp) >= besoin) break;
-          const Tavant = RESPI.T;
-          RESPI.T = Math.min(20, cacheCycle.tDernierInsp + besoin + Math.random()*0.5);
-          RESPI.versEffort = Math.max(0.3, (RESPI.versEffort||1) - (RESPI.T - Tavant));
+        const besoin = ((cacheCycle && cacheCycle.tFinInsp) || 1.2) + 0.9;
+        if(RESPI.T < besoin){
+          RESPI.T = Math.min(10, besoin);
           opts.T = RESPI.T;
           cacheCycle = simulerCycle(180, opts);
         }
@@ -2541,7 +2523,8 @@ const App = (function(){
     const versEffort = utile ? RESPI.versEffort : 1e9;
     const premier = Math.min(versEffort, versMachine);
 
-    RESPI.T = spontane ? Math.max(1.0, Math.min(20, (premier<1e8 ? premier : RESPI.versEffort) + 1.5 + Math.random()*0.6)) : 60/Math.max(P.frResp||12, 3);
+    const tSpont = 60/Math.max(frPat, 4);
+    RESPI.T = spontane ? Math.max(1.2, Math.min(10, tSpont*(1 + (Math.random()-0.5)*0.22))) : 60/Math.max(P.frResp||12, 3);
 
     if(spontane) c.retard = Math.max(0, Math.min(RESPI.T*0.98, RESPI.versEffort));
     else {
@@ -2756,13 +2739,8 @@ const App = (function(){
   }
   function rendrePniHist(){
     const h = P.pniHist || [];
-    const ref = referenceClinique();
-    const refLigne = (ref && ref.pas!=null && ref.pad!=null)
-      ? '<b style="color:#d7dee6">réf '+Math.round(ref.pas)+'/'+Math.round(ref.pad)+'('+Math.round((ref.pas+2*ref.pad)/3)+')</b>'
-      : '';
-    if(!refLigne && !h.length) return '';
+    if(!h.length) return '';
     return '<span class="pni-hist">'+
-      refLigne+
       h.map(x=>'<b>'+x.s+'/'+x.d+'('+x.m+')</b>').join('')+
       '</span>';
   }
@@ -3435,10 +3413,8 @@ const App = (function(){
 
                      : Math.min(b.plafond!=null ? b.plafond : 1e9,
                                 (b.parKg||0)*poidsDePrescription(b.poids, P));
-          if(!P.pk[b.produit]) P.pk[b.produit] = {a1:0,a2:0,a3:0,ce:0,total:0, semé:0, t0:Date.now()};
+          if(!P.pk[b.produit]) P.pk[b.produit] = {a1:0,a2:0,a3:0,ce:0,total:0, t0:Date.now()};
           P.pk[b.produit].a1 += dose;
-
-          P.pk[b.produit]["semé"] += dose;
         }
         avancerPerop(PAS);
       }
@@ -3596,7 +3572,7 @@ const App = (function(){
    porte la version du simulateur qui l'a produite, ce dont le mémoire a
    besoin si le simulateur bouge pendant le recueil. À monter à chaque
    publication. */
-const VERSION = "v173";
+const VERSION = "v178";
 const VERSION_DATE = "2026-12-11";
 
 /* ×1,5 (v87, 09/12/2026) : compromis temps d'écran / réalisme clinique
@@ -4650,6 +4626,21 @@ const ACCEL = 1.5;
   const REMPL = {libreHomme:90, libreFemme:60, libre:90, gardeVeine:1.5,
                  bolusHomme:90, bolusFemme:60, bolus:90,
                  kd:0.06, ke:0.005, x0:2.0, Vk75:1400, aProf:0.30, aPtp:0.025};
+
+  /* Regroupement isolé des paramètres empiriques et de vraisemblance du modèle moyen */
+  const PARAMETRES_EMPIRIQUES = Object.freeze({
+    HEMO: Object.freeze({
+      kc: HEMO.kc, kE: HEMO.kE, kFill: HEMO.kFill, kFillFevg: HEMO.kFillFevg,
+      kAfter: HEMO.kAfter, kAfterFevg: HEMO.kAfterFevg, kAfterFevgHaut: HEMO.kAfterFevgHaut,
+      sevo: Object.freeze(Object.assign({}, HEMO.sevo)),
+      prof: Object.freeze(Object.assign({}, HEMO.prof)),
+      brsJeune: HEMO.brsJeune, brsAge: HEMO.brsAge, baroRvs: HEMO.baroRvs,
+      tauFc: HEMO.tauFc, tauPa: HEMO.tauPa
+    }),
+    HTA: Object.freeze(Object.assign({}, HTA)),
+    ANGIO: Object.freeze(Object.assign({}, ANGIO)),
+    REMPL: Object.freeze(Object.assign({}, REMPL))
+  });
   function debitOuvertFemme(){
     return (P && P.sexe === "F") ? REMPL.libreFemme : REMPL.libreHomme;
   }
@@ -4954,21 +4945,6 @@ const ACCEL = 1.5;
     return Math.max(0, Math.min(1, base*(1 - Math.max(0, Math.min(1, S.analgesie||0)))));
   }
 
-  function signesDouleur(){
-    const g = signesEveil(), ag = P.agitation||0;
-    const intube = (P.mode!=="Extubé");
-    const site = (VIGNETTES[S.vignette]||{}).siteDouleur || {};
-    const dl = intensiteDouleur();
-    if(g.exc < 0.15 && g.orient < 0.3) return "Visage détendu, aucun mouvement, aucune réaction à la pression "+(site.zone||"de la cicatrice")+".";
-    if(g.ordres < 0.25) return (dl >= 0.25 ? "Fronce les sourcils par moments. " : "")
-                             + "Mouvements désordonnés des membres supérieurs"+(intube ? ", toux sur la sonde." : ".");
-    if(dl < 0.25) return intube ? "Visage détendu, membres relâchés, il tolère la sonde." : "Visage détendu, membres relâchés.";
-    if(dl < 0.55) return "Sourcils froncés par moments, visage partiellement tendu. Il bouge la main "
-                       + (site.geste||"vers la cicatrice")+(intube ? ", et tolère la sonde." : ".");
-    return ag >= 2
-      ? "Sourcils froncés en permanence, visage tendu, poings serrés. Il porte la main "+(site.geste||"vers la cicatrice")+(intube ? " et lutte contre la sonde." : ".")
-      : "Sourcils froncés, visage tendu, tonus des membres supérieurs augmenté. Il porte la main "+(site.geste||"vers la cicatrice")+".";
-  }
   function ordresSimples(){
     const g = signesEveil();
     const tof = (P.tofRatio!=null) ? P.tofRatio : 1;
@@ -5370,24 +5346,6 @@ const ACCEL = 1.5;
 
   }
 
-  function finParLeTemps(){
-    if(timer){ clearInterval(timer); timer = null; }
-    noter("FIN TEMPS", "Fin de la vignette (durée atteinte)");
-    window.scrollTo(0,0);
-    $("sc-choix").innerHTML =
-      '<div class="panneau">'+
-      '<p class="panneau-titre">La situation s\'arrête ici.</p>'+
-      '<label class="panneau-label" for="fin-diag">Votre diagnostic de la situation :</label>'+
-      '<textarea id="fin-diag" class="saisie-libre" rows="3" placeholder="Ce que vous pensez qu\'il s\'est passé…"></textarea>'+
-      '<button class="btn btn-primaire" onclick="App.confirmerFinTemps()">Valider</button>'+
-      '</div>';
-  }
-  function confirmerFinTemps(){
-    const diag = (($("fin-diag")||{}).value||"").trim();
-    noter("DIAGNOSTIC ANNONCE", diag || "(aucun diagnostic formulé)");
-    noter("SORTIE", "Patient "+(P.mode==="Extubé"?"extubé":"intubé")+", fin de la vignette");
-    finVignette();
-  }
 
   const CIBLE_CLASSE = {
     hypnotique:"profondeur", benzodiazepine:"profondeur",
@@ -6049,23 +6007,24 @@ const ACCEL = 1.5;
       if(P.nadDebit){
         const d = P.nadDebit; P.nadDebit = 0;
         reglerNad(d, true);
-        for(let k=0; k<1800; k++) avancerPerop(1);
+        for(let k=0; k<360; k++) avancerPerop(5);
       }
 
-      /* PIÈGE DE `nadArret`, constaté le 08/12/2026 en cherchant à sevrer Raymond :
-         `apres` n'est PAS un palier de sevrage suivi d'un arrêt. C'est le débit
-         auquel la seringue est LAISSÉE. Avec apres:20 la noradrénaline tourne
-         encore à 20 mL/h pendant toute la vignette, et le pic monte à 228 au lieu
-         de 209. Pour « arrêtée depuis N minutes », écrire apres:0 et minutes:N.
-         Pour « arrêtée à l'instant », apres:0 et minutes:0, ce qu'ont les cinq. */
       if(P.nadArret){
         const a = P.nadArret; delete P.nadArret;
         P.nadDebit = 0;
         reglerNad(a.debit, true);
-        for(let k=0; k<1800; k++) avancerPerop(1);
+        for(let k=0; k<360; k++) avancerPerop(5);
         const apres = (a.apres!=null) ? a.apres : 0;
         reglerNad(apres - (P.nadDebit||0), true);
-        for(let k=0; k<Math.round((a.minutes||0)*60); k++) avancerPerop(1);
+        const secApres = Math.round((a.minutes||0)*60);
+        for(let k=0; k<secApres; k++) avancerPerop(1);
+      }
+
+      P.pniHist = [];
+      if(e.etat && e.etat.pas!=null && e.etat.pad!=null){
+        const ps = Math.round(e.etat.pas), pd = Math.round(e.etat.pad), pm = Math.round((ps + 2*pd)/3);
+        P.pniHist.push({s:ps, d:pd, m:pm});
       }
 
       S.analgesieInitiale = 0;
@@ -7706,9 +7665,184 @@ const ACCEL = 1.5;
       '</div><h3>Pourquoi</h3>'+explications;
   }
 
+  function lancerBancTests(options){
+    const opt = options || {};
+    const instants = opt.instants || [0, 60, 300, 900];
+    const plages = Object.assign({
+      fc:[40, 165], pas:[65, 225], pad:[35, 130], pam:[48, 155],
+      spo2:[88, 100], etco2:[22, 55], mac:[0.0, 1.5]
+    }, opt.plages || {});
+
+    const snapP = Object.assign({}, P);
+    const snapCible = Object.assign({}, cible);
+    const snapVitesse = Object.assign({}, vitesse);
+    const snapS = {
+      vignette: S.vignette, etape: S.etape, tSim: S.tSim, tReel: S.tReel,
+      mapSet: S.mapSet, tonus: S.tonus, sympathique: S.sympathique, tExtub: S.tExtub,
+      fatigueToux: S.fatigueToux, touxFin: S.touxFin,
+      dureeHorsAbs: S.dureeHorsAbs, dureeHorsRel: S.dureeHorsRel,
+      nActions: S.nActions, actionsAuDebut: S.actionsAuDebut, sensInstab: S.sensInstab,
+      dHypotension: S.dHypotension, dHypoxie: S.dHypoxie, dDemande: S.dDemande,
+      hemo: S.hemo, precharge: S.precharge, douleurDyn: S.douleurDyn, agitationDyn: S.agitationDyn,
+      remplSceneVol: S.remplSceneVol, remplSceneBolus: S.remplSceneBolus,
+      base: S.base, eveil: S.eveil, profondeur: S.profondeur, analgesie: S.analgesie,
+      uop: S.uop, frMedic: S.frMedic, blocage: S.blocage, agitationReveil: S.agitationReveil,
+      agitationDrive: S.agitationDrive, reponseAdrenergique: S.reponseAdrenergique
+    };
+    const snapHist = HIST.slice();
+    const snapRespi = Object.assign({}, RESPI, {cycle:Object.assign({}, RESPI.cycle), mesures:Object.assign({}, RESPI.mesures)});
+
+    const resultats = [];
+    const dt = 0.1 * ACCEL;
+    const tMax = Math.max.apply(null, instants);
+    const nPas = Math.ceil(tMax / dt);
+
+    try {
+      VIGNETTES.forEach((v, idx) => {
+        S.vignette = idx;
+        S.etape = "debut";
+        S.tSim = 0; S.tReel = 0;
+        S.mapSet = null; S.tonus = null; S.sympathique = 0; S.tExtub = null;
+        S.fatigueToux = 0; S.touxFin = null;
+        S.dureeHorsAbs = 0; S.dureeHorsRel = 0;
+        S.nActions = 0; S.actionsAuDebut = 0; S.sensInstab = null;
+        S.dHypotension = 0; S.dHypoxie = 0; S.dDemande = 0;
+        S.hemo = null; S.precharge = null; S.douleurDyn = null; S.agitationDyn = null;
+        S.remplSceneVol = 0; S.remplSceneBolus = 0;
+        HIST.length = 0;
+        RESPI.phase = 0; RESPI.n = 0; RESPI.tPat = 0; RESPI.versEffort = null;
+        RESPI.depuisDernier = 0; RESPI.origineFin = 0; RESPI.cycle = {};
+        RESPI.mesures = {vt:null, pcrete:null, pplat:null, etco2:null};
+        cacheCycleN = -1; cacheCle = "";
+
+        const e = v.etapes.debut;
+        P = Object.assign({
+          salle:"BLOC", age:65, poids:75, taille:170, rythme:"sinusal",
+          st:0, agitation:0, nora:0, pniT:0, sevoIn:0, sevoEt:0, dgf:10.0,
+          shunt:0.10, o2Masque:6, fao2:null, temperature:36.2,
+          ti:1.2, pplat:null, tofCompte:4, tofRatio:0.95,
+          compliance:55, resistance:8, deltaPai:10, effortMusculaire:6,
+          trigger:1.0, pmax:40, pinsp:12, slope:0.2, tplatPct:20, inspTerm:25, rrMin:10,
+          tofFait:false, nmtEnCours:false
+        }, e.etat);
+        P.salle = v.salle || "BLOC";
+        const d = v.dossier[0][1].match(/(\d+) ans, (\d+) kg, (\d+) cm/);
+        if(d){ P.age=+d[1]; P.poids=+d[2]; P.taille=+d[3]; }
+        P.sexe = /^\s*Femme/i.test(v.dossier[0][1]) ? "F" : "H";
+        Object.assign(P, mecaniquePelosi(P.poids, P.taille));
+
+        semerPeroperatoire(v);
+        if(P.nadDebit){
+          const nd = P.nadDebit; P.nadDebit = 0;
+          reglerNad(nd, true);
+          for(let k=0; k<360; k++) avancerPerop(5);
+        }
+        if(P.nadArret){
+          const a = P.nadArret; delete P.nadArret;
+          P.nadDebit = 0;
+          reglerNad(a.debit, true);
+          for(let k=0; k<360; k++) avancerPerop(5);
+          const apres = (a.apres!=null) ? a.apres : 0;
+          reglerNad(apres - (P.nadDebit||0), true);
+          const secApres = Math.round((a.minutes||0)*60);
+          for(let k=0; k<secApres; k++) avancerPerop(1);
+        }
+
+        cible = Object.assign({}, e.cible);
+        vitesse = Object.assign({}, e.vitesse);
+        S.base = {agitation:P.agitation||0, etco2:P.etco2||38, vtSpont:P.vtSpont||P.vt||420, st:P.st||0,
+                  frBase:(e.frBase!=null ? e.frBase : ((e.cible&&e.cible.fr!=null) ? e.cible.fr : 18)),
+                  cible:Object.assign({}, cible)};
+        appliquerMac();
+        if(e.etat && e.etat.fc!=null)  P.fc  = e.etat.fc;
+        if(e.etat && e.etat.pas!=null){ P.pas = e.etat.pas; P.pniS = e.etat.pas; }
+        if(e.etat && e.etat.pad!=null){ P.pad = e.etat.pad; P.pniD = e.etat.pad; }
+        if(cible.fc!=null)  P.fc  = cible.fc;
+        if(cible.pas!=null){ P.pas = cible.pas; P.pniS = cible.pas; }
+        if(cible.pad!=null){ P.pad = cible.pad; P.pniD = cible.pad; }
+        if(P.fc!=null)  cible.fc  = P.fc;
+        if(P.pas!=null) cible.pas = P.pas;
+        if(P.pad!=null) cible.pad = P.pad;
+
+        const points = {};
+        const anomalies = [];
+        const capturer = (tSec) => {
+          const pam = Math.round((P.pas + 2*P.pad)/3);
+          const m = {
+            t_s: tSec,
+            fc: Math.round(P.fc),
+            pas: Math.round(P.pas),
+            pad: Math.round(P.pad),
+            pam: pam,
+            spo2: Math.round(P.spo2),
+            etco2: Math.round(P.etco2),
+            mac: Math.round(macCourante()*100)/100
+          };
+          points[tSec] = m;
+          Object.keys(plages).forEach(k => {
+            const val = m[k];
+            const [mn, mx] = plages[k];
+            if(!isFinite(val) || val < mn || val > mx){
+              anomalies.push({t_s:tSec, variable:k, valeur:val, plage:[mn, mx]});
+            }
+          });
+        };
+
+        if(instants.indexOf(0) >= 0) capturer(0);
+
+        for(let step=1; step<=nPas; step++){
+          S.tSim = step * dt;
+          if(cible.fr!=null) derive("fr", dt);
+          [["fc",HEMO.tauFc],["pas",HEMO.tauPa],["pad",HEMO.tauPa]].forEach(([k,tau])=>{
+            if(cible[k]==null) return;
+            if(P[k]==null) P[k] = cible[k];
+            P[k] += (cible[k]-P[k])*(1-Math.exp(-dt/tau));
+          });
+          majEchangesGazeux(dt);
+          majLaryngospasme(dt);
+          majIschemie(dt);
+          majSevo(dt);
+          avancerPk(dt*PHARMA);
+          majRemplissage(dt*PHARMA);
+          appliquerMac();
+
+          instants.forEach(tCible => {
+            if(tCible > 0 && points[tCible] == null && S.tSim >= tCible - 1e-6){
+              capturer(tCible);
+            }
+          });
+        }
+
+        resultats.push({
+          id: v.id,
+          prenom: v.prenom,
+          ok: anomalies.length === 0,
+          points: points,
+          anomalies: anomalies
+        });
+      });
+    } finally {
+      P = snapP;
+      cible = snapCible;
+      vitesse = snapVitesse;
+      Object.assign(S, snapS);
+      HIST.length = 0;
+      snapHist.forEach(x => HIST.push(x));
+      Object.assign(RESPI, snapRespi);
+      cacheCycleN = -1; cacheCle = "";
+    }
+
+    return {
+      version: VERSION,
+      ok: resultats.every(r => r.ok),
+      resultats: resultats
+    };
+  }
+
   const _moteur = {simulerCycle, cycleAffiche, RESPI, S, SEVO3, ventil, effortPatient, avancerRespi, effetsMedicaments,
                    etat:()=>P, mode:m=>{ P.mode=m; }, tick, signesEveil, hemoCalcul,
-                   HTA, HEMO, TONUS, ANGIO, estHta, traitsDuCas, deficitRelatif, volemieApparente, x0Patient,
+                   PARAMETRES_EMPIRIQUES, HTA, HEMO, TONUS, ANGIO, REMPL, lancerBancTests,
+                   estHta, traitsDuCas, deficitRelatif, volemieApparente, x0Patient,
                    /* exposés pour les bancs : installer une amine comme le fait nadArret */
                    reglerNad, avancerPk,
                    observations, niveauConscience, reflexesProtection, ordresSimples,
@@ -7725,7 +7859,7 @@ const ACCEL = 1.5;
 
   avertirFichierLocal();
 
-  return {VERSION: VERSION + " \u00b7 " + VERSION_DATE, _moteur, commencer, reinitialiserEssais, corrigerProfil, ouvrirCode, fermerCode, validerCode, toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, arreterRemifentanil, presserNad, administrer, agir, geste, reglerOxygene, ecartSeuil, acquitterAlarmes, pauseAlarmes, essaiSon, ouvrirFamille, fermerPanneau, ouvrirArmoire, aller, ouvrirModele, calculer, validerProfil, demarrerScene, basculerPatient, fermerPatient, reessayer, telecharger, montrerHub, choisirCas, consulterDossier, retourHub, terminer, lancerPni, lancerTof, retourEtape, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, confirmerFinTemps, annulerPanneau};
+  return {VERSION: VERSION + " \u00b7 " + VERSION_DATE, _moteur, lancerBancTests, commencer, reinitialiserEssais, corrigerProfil, ouvrirCode, fermerCode, validerCode, toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, arreterRemifentanil, presserNad, administrer, agir, geste, reglerOxygene, ecartSeuil, acquitterAlarmes, pauseAlarmes, essaiSon, ouvrirFamille, fermerPanneau, ouvrirArmoire, aller, ouvrirModele, calculer, validerProfil, demarrerScene, basculerPatient, fermerPatient, reessayer, telecharger, montrerHub, choisirCas, consulterDossier, retourHub, terminer, lancerPni, lancerTof, retourEtape, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie,  annulerPanneau};
 })();
 </script>
 </body>
