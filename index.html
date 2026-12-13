@@ -827,8 +827,8 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v195";
-const VERSION_DATE = "2026-12-12";
+const VERSION = "v224";
+const VERSION_DATE = "2026-12-13";
 
 // ============================================================================
 // COUCHE 1 — DATA : Données pures des cas cliniques, molécules et règles
@@ -871,9 +871,10 @@ const DATA = (function(){
       "Métastase hépatique unique d'un cancer colique opéré il y a deux ans"
     ]],
     ["Traitements",[
-      "Périndopril 5 mg (pris le matin même)",
-      "Metformine 850 mg matin et soir",
-      "Atorvastatine 20 mg"
+      "Périndopril 5 mg/j — pris le matin de l'intervention",
+      "Metformine 850 mg matin et soir — non prise le matin, suspendue la veille",
+      "Atorvastatine 20 mg/j — prise la veille au soir",
+      "Pas d'autre traitement au long cours"
     ]],
     ["Chirurgie",[
       "Résection du lobe hépatique droit sous cœlioscopie, 4 h (clampage pédiculaire intermittent)",
@@ -931,15 +932,19 @@ const DATA = (function(){
 
   /* Paire Hommes = 64 ans, 80 kg, 175 cm, colectomie droite (v108, 09/12/2026).
      Michel a ses antécédents ASA III (HTA, coronaropathie stentée il y a 3 ans, stable,
-     diabète, tabac), ramipril suspendu 48 h avant selon la consigne (aucun blocage
-     résiduel du SRA : trait iec_faible retiré le 12/12/2026, choix de flo), autres traitements pris,
+     diabète, tabac). Hypertension imparfaitement equilibree sous bitherapie : 155/85 a
+     60/min a l'entree au bloc. Prise en charge conforme aux recommandations : bisoprolol
+     POURSUIVI le matin (trait betabloquant), ramipril SUSPENDU 48 h avant, donc aucun
+     blocage residuel du SRA. Mesure le 13/12/2026 sur la grille base x IEC : ce couple
+     donne un pic de 212 contre 187 pour Patrick, une PAM nadir de 104 et une FC max de
+     83 ; garder le ramipril aurait coute 24 mmHg de pic. Autres traitements pris,
      douleur/agitation dynamiques (0.65), et profil légèrement hypervolémique
      (volemie: -150, pertesInsensibles: -480, remplVol: 1500, remplVp: 433, remplVi: 907). */
-  traits:["coronarien","hta"],
+  traits:["coronarien","hta","betabloquant"],
 
-  preop:{bloc:{pas:155, pad:82, fc:72}},
+  preop:{bloc:{pas:155, pad:85, fc:60}},
   stMax:2.0,
-  repos:{fc:72, pas:155, pad:82},
+  repos:{fc:60, pas:155, pad:85},
   douleur:0.65, agitationReveil:0.325,
   siteDouleur:{geste:"vers son flanc droit", zone:"de la cicatrice abdominale"},
   volemie:-150,
@@ -954,7 +959,7 @@ const DATA = (function(){
   dossier:[
     ["Patient","Homme, 64 ans, 80 kg, 175 cm"],
     ["ASA","III"],
-    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 155/82 mmHg (PAM 106), FC 72/min</span>"],
+    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 155/85 mmHg (PAM 108), FC 60/min</span>"],
     ["Antécédents",[
       "Cardiopathie ischémique : angioplastie coronaire avec stent actif il y a 3 ans, coronaropathie stable asymptomatique",
       "Hypertension artérielle traitée",
@@ -962,11 +967,12 @@ const DATA = (function(){
       "Tabagisme chronique"
     ]],
     ["Traitements",[
-      "Acide acétylsalicylique 75 mg/j",
-      "Ramipril 2,5 mg/j, suspendu 48 h avant l'intervention selon la consigne de la consultation",
-      "Atorvastatine 20 mg/j",
-      "Metformine (suspendue la veille)",
-      "Autres traitements pris le matin de l'intervention"
+      "Acide acétylsalicylique 75 mg/j — pris le matin de l'intervention",
+      "Bisoprolol 5 mg/j — pris le matin de l'intervention (bêtabloquant poursuivi selon la consigne de la consultation)",
+      "Ramipril 2,5 mg/j — non pris, suspendu 48 h avant l'intervention selon la consigne de la consultation",
+      "Atorvastatine 20 mg/j — prise la veille au soir",
+      "Metformine — non prise, suspendue la veille",
+      "Pas d'autre traitement au long cours"
     ]],
     ["Chirurgie",[
       "Colectomie droite (hémicolectomie droite), 2 h",
@@ -992,13 +998,13 @@ const DATA = (function(){
   intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. Le patient n'a reçu aucun vasopresseur.",
   etapes:{
     debut:{
-      etat:{fc:95, pas:147, pad:83, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+      etat:{fc:74, pas:143, pad:84, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:480, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.96, sevoTissu:0.78, sevoCe:0.96, sevoFi:0.96, dgf:10.0, temperature:36.2, shunt:0.08,
             remplVol:1500, remplVp:433, remplVi:907,
             hb:12.4,
-            pniS:147, pniD:83},
+            pniS:143, pniD:84},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
       examens:{
@@ -1135,11 +1141,12 @@ const DATA = (function(){
       "Diabète cortico-induit avec neuropathie autonome débutante"
     ]],
     ["Traitements",[
-      "Prednisone 10 mg/j le matin depuis plusieurs années, non substituée par hémisuccinate d'hydrocortisone à l'induction",
-      "Ramipril 2,5 mg/j, pris le matin de l'intervention (blocage partiel du SRA)",
-      "Méthotrexate 15 mg/semaine suspendu",
-      "Insuline glargine 16 UI le soir",
-      "Oméprazole 20 mg"
+      "Prednisone 10 mg/j le matin depuis plusieurs années — prise le matin de l'intervention, non substituée par hémisuccinate d'hydrocortisone à l'induction",
+      "Ramipril 2,5 mg/j — pris le matin de l'intervention (blocage partiel du SRA)",
+      "Méthotrexate 15 mg/semaine — non pris, suspendu",
+      "Insuline glargine 16 UI le soir — dose du soir prise, aucune injection le matin",
+      "Oméprazole 20 mg/j — pris le matin de l'intervention",
+      "Pas d'autre traitement au long cours, en particulier pas de bêtabloquant"
     ]],
     ["Chirurgie",[
       "Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30",
@@ -1219,7 +1226,7 @@ const DATA = (function(){
       "Aucun antécédent médical",
       "Allergie à l'amoxicilline"
     ]],
-    ["Traitements","Aucun au long cours"],
+    ["Traitements","Aucun traitement au long cours"],
     ["Chirurgie",[
       "Changement bipolaire de prothèse totale de hanche droite (ablation des implants, greffe cotyloïdienne), 2 h 30",
       "Pertes sanguines estimées à 1 500 mL"
@@ -1699,13 +1706,14 @@ const DATA = (function(){
   const BORNES_ATLAN = Object.freeze({
     pmax:     [12, 80, 5, 40, "Pmax"],
     pinsp:    [7, 80, 1, 15, "Pinsp"],
-    deltaPai: [3, 80, 1, 10, "AI"],
+    deltaPai: [0, 80, 1, 10, "AI"],
     inspTerm: [5, 80, 5, 25, "Insp term"],
     pep:      [2, 35, 1, 3, "PEP"],
     slope:    [0, 2, 0.1, 0.2, "Slope"],
     rrMin:    [3, 25, 1, 10, "FRmin"],
     tplatPct: [0, 60, 5, 20, "% Tplat"],
     trigger:  [0.3, 15, 0.5, 1.0, "Trigger"],
+    synchro:  [0, 1, 1, 1, "Synchro"],
     vt:       [10, 1500, 20, 500, "VT"],
     frResp:   [3, 100, 1, 12, "FR"],
     ti:       [0.2, 10, 0.1, 1.7, "Ti"],
@@ -1717,9 +1725,9 @@ const DATA = (function(){
   const REGLAGES = Object.freeze({
     "Man/Spon": {nom:"Manuel / Spontané", reglages:["fio2","dgf","pep","sevoIn"]},
     "PSV":      {nom:"VS-AI / PEP", reglages:["fio2","dgf","pep","deltaPai","rrMin","trigger","sevoIn"]},
-    "PC":       {nom:"Pression contrôlée", reglages:["fio2","dgf","pep","pinsp","frResp","ti","sevoIn"]},
-    "VC-AF":    {nom:"Volume contrôlé · AutoFlow", reglages:["fio2","dgf","pep","pmax","vt","frResp","ti","sevoIn"]},
-    "VC":       {nom:"Volume contrôlé", reglages:["fio2","dgf","pep","pmax","vt","frResp","ti","tplatPct","sevoIn"]},
+    "PC":       {nom:"Pression contrôlée", reglages:["fio2","dgf","pep","pinsp","frResp","ti","trigger","synchro","sevoIn"]},
+    "VC-AF":    {nom:"Volume contrôlé · AutoFlow", reglages:["fio2","dgf","pep","vt","frResp","ti","trigger","synchro","sevoIn"]},
+    "VC":       {nom:"Volume contrôlé", reglages:["fio2","dgf","pep","vt","frResp","ti","tplatPct","trigger","synchro","sevoIn"]},
     "Extubé":   {nom:"Extubé", reglages:[]}
   });
 
@@ -1834,6 +1842,18 @@ const PARAMS = Object.freeze({
     douleurDefaut:0.50, poidsReveil:0.11,
     tauConsigne:3600, baroPlateauHaut:52, baroPlateauBas:32, baroSoutenu:0.35
   }),
+  // Saturations de sortie. Elles etaient ecrites en dur dans le moteur, sans nom ni
+  // niveau de preuve, depuis la v187 ; sorties du code le 13/12/2026 et calees sur les
+  // percentiles VitalDB de la strate concernee (5 577 cas).
+  SATURATIONS: Object.freeze({
+    pamSeuil:150, pamSpan:45,
+    padPlafondBase:115, padPlafondPente:12, padPlafondMin:85, padSeuilEcart:20, padMarge:18,
+    /* commandeVentil (5,0) a ete supprime le 13/12/2026 : il saturait la
+       modulation de l'ancienne commande ventilatoire par l'ecart de
+       ventilation minute. Cette commande n'existe plus — la chaine a trois
+       niveaux l'a remplacee — et le parametre n'etait plus lu nulle part. */
+    raideurMax:1.0
+  }),
   PLAFOND_EFFETS: Object.freeze({
     rvs:[-0.65,1.50], ino:[-0.60,1.00], chrono:[-0.50,1.20], prech:[-0.50,0.50], symp:[-1.00,1.00]
   }),
@@ -1876,7 +1896,10 @@ const PARAMS = Object.freeze({
     TONUS_VEINEUX:{niveau:"B",   source:"Veinoconstriction sympathique : part neurogène du recrutement splanchnique 2,4 mL/kg (9,2 mL/kg réflexes intacts contre 6,8 sous ganglioplégie pour une baisse de débit de 27 %), soit environ 25 % du volume déplacé, le reste étant passif ; réponse de capacité saturée dès 1 Hz (50 % du maximum) contre 10 % pour la résistance, d'où une forme saturante et non proportionnelle au tonus (Gelman, Anesthesiology 2008)"},
     FATIGUE_TOUX: {niveau:"C",   source:"Désensibilisation mécanique à la sonde lors de stimulations répétées (paramétrage interne)"},
     TOUX_CONTACT: {niveau:"C",   source:"Toux sur sonde au contact : 10-30 % par geste selon la zone et l'éveil, quinte de 3-4,5 s patient (paramétrage interne)"},
-    PLAFOND:      {niveau:"C",   source:"Garde-fous mathématiques de saturation (tanh) bornés sur les percentiles hauts VitalDB"}
+    PLAFOND:      {niveau:"C",   source:"Bornes par mécanisme (rvs, ino, chrono, prech, symp) : garde-fous mathématiques bornés sur les percentiles hauts VitalDB"},
+    SAT_PAM:      {niveau:"B/C", source:"Plafond de PAM, tanh d'asymptote pamSeuil + pamSpan. L'ASYMPTOTE (195) est de niveau B : VitalDB, strate hommes 60-75 profil hypertensif + tachycarde (n=275), PAM max p50 132, p75 145, p90 162, p95 180, p99 193 ; elle valait 138 avant le 13/12/2026, soit entre le p50 et le p75, et tronquait 40 % de la distribution. LA RÉPARTITION entre seuil et amplitude est de niveau C : plusieurs couples donnent la même asymptote (150/45, 160/35, 130/65) et aucune donnée ne dit où la courbe doit commencer à fléchir. Le couple retenu laisse le p75 intact, retire 0,3 mmHg au p90, 3,8 au p95 et 9,6 au p99"},
+    SAT_PAD:      {niveau:"B/C", source:"Même partage que SAT_PAM : les percentiles sont mesurés, la courbure est choisie. Plafond de PAD et compression tanh au-dessus de padPlafond - padSeuilEcart. PAD déduite de VitalDB ((3 PAM - PAS)/2), même strate (n=261) : p50 105, p75 118, p90 130, p95 143, p99 154"},
+    SAT_AUTRES:   {niveau:"C",   source:"raideurMax (amplitude de la raideur artérielle) : paramétrage interne, sans ancrage publié"}
   })
 });
 
@@ -1885,7 +1908,7 @@ const PARAMS = Object.freeze({
 // ============================================================================
 const ENGINE = (function(){
   const { VIGNETTES, MEDICAMENTS, MODULATEURS, CINETIQUES, DOSES_REFERENCE, BORNES_ATLAN, MAC_SEVO_TABLE } = DATA;
-  const { HEMO, HTA, ANGIO, REMPL, TONUS, EXTUB, SEVO3, EVEIL, PLAFOND_EFFETS, FATIGUE_TOUX, AL_VENT, PNI, NMT_INTERVALLE, NAD_CONC, ACCEL, PHARMA } = PARAMS;
+  const { HEMO, HTA, ANGIO, REMPL, TONUS, EXTUB, SEVO3, EVEIL, PLAFOND_EFFETS, SATURATIONS, FATIGUE_TOUX, AL_VENT, PNI, NMT_INTERVALLE, NAD_CONC, ACCEL, PHARMA } = PARAMS;
 
   // Multiplicateurs temporaires pour l'analyse de sensibilité niveau C (1.0 en fonctionnement normal)
   const _sens = {tonusMult: 1, gammaMult: 1, kHypoMult: 1};
@@ -1947,6 +1970,7 @@ const ENGINE = (function(){
     return Math.min(1, 1/(23400/(p*p*p + 150*p) + 1));
   }
 
+  // Mécanique respiratoire (Pelosi : compliance, résistance, CRF, shunt en fonction de l'IMC)
   function mecaniquePelosi(poids, taille){
     const imc = (poids||75)/Math.pow((taille||170)/100, 2);
     const crf = 11.97*Math.exp(-0.096*imc) + 0.46;
@@ -1965,6 +1989,7 @@ const ENGINE = (function(){
       shunt:Math.round(shunt*1000)/1000
     };
   }
+  const mecaniqueRespiratoire = mecaniquePelosi;
 
   // Une seule source de vérité : terrain & volémie apparente
   function traitsDuCas(v){
@@ -2059,9 +2084,18 @@ const ENGINE = (function(){
   function estFemme(){ return P.sexe === "F"; }
   function macCourante(){ return (P.sevoCe!=null ? P.sevoCe : (P.sevoEt||0))/macSevo(P.age); }
   function pepEffective(){ return (P.mode==="Extubé") ? 0 : (P.pep||0); }
+  /* N3 — LA FILIERE. Resistance du laryngospasme : les cordes fermees.
+     Jusqu'au 13/12/2026 le laryngospasme n'existait que dans les echanges
+     gazeux ; la mecanique ne le voyait pas, et les courbes montraient un
+     patient qui ventilait normalement pendant son laryngospasme (mesure du
+     13/12 : VT 727 mL, debit de pointe 95 L/min, capnogramme normal). Il est
+     maintenant une resistance en serie, comme le decrit le cours, et le
+     debit nul tombe de l'equation du mouvement sans etre ecrit nulle part. */
+  const LARYNGO_R = 2000;   // cmH2O/L/s — la filiere fermee
   function resistanceEffective(){
     const r = P.resistance||10;
-    return Math.max(2, (P.mode==="Extubé" || !!P.masqueFacial) ? r - R_SONDE : r);
+    const base = Math.max(2, (P.mode==="Extubé" || !!P.masqueFacial) ? r - R_SONDE : r);
+    return base + (P.laryngospasme ? LARYNGO_R : 0);
   }
   function espaceMort(){ return Math.max(80, 2.0*(P.poids||75)); }
   function co2Alveolaire(){
@@ -2120,12 +2154,17 @@ const ENGINE = (function(){
     return 1 - Math.exp(-tiN/Math.max(0.2, R*C));
   }
 
+  /* Commande respiratoire du patient (architecture vignettes-iade-telephone / v187) :
+     - Sous anesthésie (prof >= 0,60), la commande d'éveil respiratoire est nulle et le seuil
+       apnéique est relevé -> le patient ne déclenche pas dès le début.
+     - À l'émergence (prof < 0,60), la commande revient progressivement autour de 5 mL/kg de poids idéal,
+       modulée de ±25 % par la capnie, et déchargée en VS-AI (PSV). */
   function effortPatient(){
-    const eveil = Math.max(0, Math.min(1, (S.eveil!=null) ? S.eveil : 1));
-    const frRef = (S.base && (S.base.frBase || (S.base.cible && S.base.cible.fr))) || 14;
-    const opio = Math.max(0.15, Math.min(1.2, 1 + (S.frMedic||0)/Math.max(frRef,4)));
+    const prof = Math.max(0, (S.profondeur!=null) ? S.profondeur : macCourante());
+    const eveilResp = prof <= 0.30 ? 1 : prof >= 0.60 ? 0 : (0.60 - prof)/0.30;
+    const frRef = (S.base && S.base.cible && S.base.cible.fr) || 14;
+    const opio = Math.max(0.15, Math.min(1.2, 1 + (S.frMedic||0)/Math.max(frRef, 4)));
     const paco2 = (P.paco2!=null) ? P.paco2 : (P.etco2||38)+3;
-    const prof = Math.max(0, (S.profondeur!=null) ? S.profondeur : 0);
     const depr = Math.max(0, Math.min(1, prof/1.0));
     const op = 1 - Math.min(1, opio);
     const seuil = 38 + 13*depr + 10*op + 16*depr*op;
@@ -2137,18 +2176,16 @@ const ENGINE = (function(){
     const vtCible = 5.0*pis*(1 + 0.12*ag)/1000;
     const C = (P.compliance||55)/1000;
     const remplit = remplissageInsp();
-    const S0 = 2.0;
-    const veRepos = Math.max(1.5, vtCible*14);
-    const dVE = S0*(1 - 0.5*depr)*opio*Math.max(0, paco2 - seuil);
-    const mod = 1 + 5.0*Math.tanh(dVE/(veRepos*5.0));
+    const mod = Math.max(0.75, Math.min(1.25, 1 + 0.03*(paco2 - 40)));
 
     let eveille = vtCible/(C*remplit*0.7)*mod*opio;
     if(P.mode==="PSV") eveille = Math.max(0.35*eveille, eveille - 0.9*(P.deltaPai!=null?P.deltaPai:10));
-    const base = eveil*eveille + (1 - eveil)*chimique;
+    const tof = Math.pow(Math.max(0, P.tofRatio != null ? P.tofRatio : 1), 0.5);
+    const base = (eveilResp*eveille + (1 - eveilResp)*chimique) * tof;
 
     if(P.toux && !P.acr){
       const vigueur = 1 - FATIGUE_TOUX.effet*(S.fatigueToux||0);
-      return Math.max(0, Math.min(25, Math.max(base, 22*Math.max(0.15, vigueur))));
+      return Math.max(0, Math.min(25, Math.max(base, 18*Math.max(0.15, vigueur)*tof)));
     }
     return Math.max(0, Math.min(25, base));
   }
@@ -2158,15 +2195,19 @@ const ENGINE = (function(){
     opt = opt || {};
     const C = (P.compliance||55)/1000;
     const R = resistanceEffective();
+    const Rex = R * 1.15;
     const tau = R*C;
     const mode = opt.modeForce || P.mode;
     const spontane = (mode==="PSV" || mode==="Man/Spon");
+    const controle = (mode==="VC" || mode==="VC-AF" || mode==="PC");
+    const synchro  = controle && (P.synchro==null || P.synchro >= 0.5);
     const rrMin = (P.rrMin!=null ? P.rrMin : 10);
     const frPatient = Math.max(P.fr||14, 1);
     const secours = spontane && mode==="PSV" && frPatient < rrMin;
 
-    const T = opt.T || (spontane ? 60/Math.max(secours?rrMin:frPatient, 3) : 60/Math.max(P.frResp||12, 3));
-    let ti = Math.max(0.25, Math.min(P.ti||1.2, T*0.7));
+    const Tmach = 60/Math.max(P.frResp||12, 3);
+    const T = opt.T || (spontane ? 60/Math.max(secours?rrMin:frPatient, 3) : Tmach);
+    let ti = Math.max(0.25, Math.min(P.ti||1.67, T*0.7));
     if(mode==="PSV") ti = Math.min(ti, Math.min(4.0, 30/Math.max(rrMin,1)));
 
     const pep = (mode==="Extubé") ? 0 : (P.pep!=null ? P.pep : 5);
@@ -2178,22 +2219,29 @@ const ENGINE = (function(){
     const pmax = P.pmax||40;
 
     let dP;
-    if(mode==="PC") dP = (P.pinsp!=null? P.pinsp : 15);
-    else if(mode==="PSV") dP = (P.deltaPai!=null? P.deltaPai : 10);
-    else if(mode==="VC-AF") dP = (opt.afDP!=null) ? opt.afDP
-                      : (P.afDP!=null ? P.afDP : vtCible/(C*(1-Math.exp(-tinsuf/tau))));
+    if(mode==="PC")        dP = Math.max(3, (P.pinsp!=null ? P.pinsp : 15) - pep);
+    else if(mode==="PSV")  dP = (P.deltaPai!=null ? P.deltaPai : 10);
+    else if(mode==="VC-AF") dP = (P.afDP!=null) ? P.afDP : vtCible/(C*(1-Math.exp(-ti/Math.max(0.05,tau))));
     else dP = null;
 
-    const effort = (opt.effort!=null) ? opt.effort : (P.effortMusculaire||6);
+    const effort = (opt.effort!=null) ? opt.effort : effortPatient();
     const tiNeural = Math.max(0.25, opt.tiNeural || 0.9);
     const retard = Math.max(0, opt.retard || 0);
     const expActive = Math.max(0, opt.expActive || 0);
     const tExpActive = opt.tExpActive || 0.8;
     const ineff = opt.ineff || null;
 
+    const trigReg = (P.trigger!=null ? P.trigger : 1.0);
+    const qSeuil = trigReg/60;
+    const pmusActive = (spontane || effort >= Math.max(1.2, qSeuil * R));
+    // En mode contrôlé synchronisé (VACI), le patient déclenche le cycle s'il fait un effort réel
+    const declControle = (synchro && pmusActive && effort >= Math.max(1.5, qSeuil * R * 1.5));
+    // Quand le cycle est synchronisé (VACI), l'effort déclencheur démarre au début du cycle (t = 0)
+    const retardEff = declControle ? 0 : retard;
+
     function pmus(t){
       let p = 0;
-      const u = t - retard;
+      const u = t - retardEff;
       if(u >= 0){
         if(u < tiNeural) p = effort*Math.sin(Math.PI*u/tiNeural);
         else {
@@ -2208,8 +2256,6 @@ const ENGINE = (function(){
       return p;
     }
 
-    const trigReg = (P.trigger!=null ? P.trigger : 3);
-    const qSeuil = trigReg/60;
     const tApnee = 60/Math.max(rrMin,1);
     const reponse = 0.10;
     const pas = T/N;
@@ -2223,7 +2269,6 @@ const ENGINE = (function(){
     let tFinCycle = -1e9, tFinInsp = ti, tDecl = null;
     const typesCycle = [], debuts = [];
 
-    const pmusActive = (spontane || (opt.effort != null && opt.effort >= qSeuil * R));
     for(let i=0;i<N;i++){
       const t = i*pas;
       const pm = pmusActive ? pmus(t) : 0;
@@ -2236,13 +2281,16 @@ const ENGINE = (function(){
           if(nInsp===0 || t - tFinCycle >= TEX_MIN){
             if((pm - V/C)/R >= qDecl) declenche = true;
           }
-          if(!declenche && mode==="PSV" && (t + pas - tDernierDebut) >= tApnee) impose = true;
+          if(!declenche && mode==="PSV" && (P.deltaPai==null || P.deltaPai > 0) && (t + pas - tDernierDebut) >= tApnee) impose = true;
         } else {
-          if(nInsp===0 && t >= 0) impose = true;
+          if(nInsp===0 && t >= 0){
+            if(declControle) declenche = true;
+            else impose = true;
+          }
         }
         if(declenche || impose){
           enInsp = true;
-          tDebutInsp = t + (impose ? 0 : reponse);
+          tDebutInsp = t + (impose || controle ? 0 : reponse);
           tDernierDebut = tDebutInsp;
           debitPointe = 0; nInsp++;
           if(tDecl===null && !impose) tDecl = t;
@@ -2271,24 +2319,31 @@ const ENGINE = (function(){
           Q = (Pmus2 - V/C)/R;
           if(V <= 0 && Q < 0) Q = 0;
           V = Math.max(0, V + Q*pas);
-          Pa = pep - 0.6*Q;
+          Pa = pep - 0.8*Q;
           if(tr >= finTi){ enInsp = false; tFinInsp = tr; tFinCycle = t; }
         } else {
-          const Pcible = pep + dP*Math.min(1, tr/slope);
-          Q = (Pcible + pm - (V/C + pep))/R;
+          const dPeff = (mode==="PSV" && quiCourant===2) ? Math.max(5, dP) : dP;
+          const Pcible = pep + dPeff*Math.min(1, tr/slope);
+          // Valve inspiratoire unidirectionnelle : pas de reflux expiratoire pendant l'insufflation
+          Q = Math.max(0, (Pcible + pm - (V/C + pep))/R);
           V = Math.max(0, V + Q*pas);
           Pa = Pcible;
           if(Q > debitPointe) debitPointe = Q;
-          const cyclePSV = (mode==="PSV" && tr>slope && debitPointe>0 && Q < debitPointe*inspTerm);
+          const cyclePSV = (mode==="PSV" && quiCourant===1 && tr>slope && debitPointe>0 && Q < debitPointe*inspTerm);
           if(cyclePSV || tr >= finTi){ enInsp = false; tFinInsp = tr; tFinCycle = t; }
         }
         if(Pa>pcrete) pcrete = Pa;
         pplat = spontane ? null : Math.min(pcrete, V/C + pep);
       } else {
-        Q = -((V/C) - pm)/R;
+        // Expiration passive douce (Rex > R) + ouverture valve sans pic brutal
+        const tExp = Math.max(0, t - tFinCycle);
+        const valve = 1 - Math.exp(-tExp / 0.045);
+        Q = -((V/C)*valve - pm)/Rex;
         if(V <= 0 && Q < 0) Q = 0;
+        // En mode contrôlé, un effort en expiration freine le débit expiratoire (encoche) sans regonfler à valve fermée
+        if(!spontane && Q > 0) Q = 0;
         V = Math.max(0, V + Q*pas);
-        Pa = pep - (pm>0 ? 0.45 : 0.35)*pm;
+        Pa = pep - (pm>0 ? 0.45 : 0.30)*pm;
       }
       if(Q > 0) volInsp += Q*pas*1000;
       paw.push(Pa); flow.push(Q*60); vol.push(V*1000); origine.push(quiCourant);
@@ -2300,7 +2355,7 @@ const ENGINE = (function(){
       paw, flow, vol, N, ti, tinsuf, T,
       pcrete, pplat, pep, slope, tplat,
       vtDelivre, volInsp, pepIntrinseque,
-      ie:(T-ti)/ti, tau, tFinInsp,
+      ie:Math.max(0.2, (T - ti)/Math.max(0.2, ti)), tau, tFinInsp,
       nInsp, doubleDecl:nInsp > 1, tDecl,
       tDernierInsp:(nInsp>0 ? tDernierDebut : null),
       depuisDernier:(nInsp>0 ? Math.max(0, T - tDernierDebut) : Math.max(0, T + Math.max(0,-tDernierDebut))),
@@ -2312,12 +2367,12 @@ const ENGINE = (function(){
   function ventil(){
     const eff = Math.round(effortPatient()*2)/2;
     const tiN = 0.28*(60/Math.max(4, P.fr||12));
-    const cle = [P.mode,P.masqueFacial?1:0,P.frResp,Math.round(P.fr||0),P.trigger,P.rrMin,P.pmax,P.ti,P.vt,P.pep,P.compliance,P.resistance,
+    const cle = [P.mode,P.masqueFacial?1:0,P.frResp,Math.round(P.fr||0),P.trigger,P.synchro,P.rrMin,P.pmax,P.ti,P.vt,P.pep,P.compliance,P.resistance,
                  P.pinsp,P.deltaPai,eff,tiN.toFixed(2),(P.afDP!=null?Math.round(P.afDP*2)/2:""),P.slope,P.tplatPct,P.inspTerm].join("|");
     if(cle!==cacheCle){
       cacheCle = cle;
       let s = simulerCycle(140, {effort:eff, tiNeural:tiN});
-      if(s.nInsp === 0 && P.mode==="PSV"){
+      if(s.nInsp === 0 && P.mode==="PSV" && (P.deltaPai==null || P.deltaPai > 0)){
         const tApnee = 60/Math.max((P.rrMin!=null?P.rrMin:10),1);
         s = simulerCycle(140, {effort:eff, tiNeural:tiN, T:tApnee, depuisDernier:tApnee});
       }
@@ -2328,10 +2383,7 @@ const ENGINE = (function(){
 
   function frEffective(){
     if(P.mode==="Extubé") return Math.max(P.fr||0, 0);
-    if(P.mode!=="PSV" && P.mode!=="Man/Spon"){
-      const s = ventil();
-      return (s && s.doubleDecl) ? Math.max(P.frResp||12, (P.frResp||12)*2) : (P.frResp||12);
-    }
+    if(P.mode!=="PSV" && P.mode!=="Man/Spon") return P.frResp||12;
     const s = ventil();
     if(s.nInsp===0) return 0;
     if(s.machine) return 60/Math.max(s.T, 1);
@@ -2340,8 +2392,8 @@ const ENGINE = (function(){
 
   function cycleAffiche(onNewCycle){
     const o = RESPI.cycle || {};
-    const cle = [P.mode,P.masqueFacial?1:0,P.frResp,P.trigger,P.rrMin,P.pmax,P.ti,P.vt,P.pep,P.compliance,
-                 P.resistance,P.pinsp,P.deltaPai,P.slope,P.tplatPct,P.inspTerm].join("|");
+    const cle = [P.mode,P.masqueFacial?1:0,P.frResp,P.trigger,P.synchro,P.rrMin,P.pmax,P.ti,P.vt,P.pep,P.compliance,
+                 P.resistance,P.pinsp,P.deltaPai,(P.afDP!=null?Math.round(P.afDP*2)/2:""),P.slope,P.tplatPct,P.inspTerm].join("|");
     if(cacheCycleN !== RESPI.n || cacheCycleCle !== cle){
       cacheCycleN = RESPI.n; cacheCycleCle = cle;
       const opts = {
@@ -2351,14 +2403,16 @@ const ENGINE = (function(){
         origineInitiale: RESPI.origineFin||0
       };
       cacheCycle = simulerCycle(180, opts);
-
-      if(P.mode==="PSV" || P.mode==="Man/Spon" || P.mode==="Extubé"){
-        const besoin = ((cacheCycle && cacheCycle.tFinInsp) || 1.2) + 0.9;
-        if(RESPI.T < besoin){
-          RESPI.T = Math.min(10, besoin);
-          opts.T = RESPI.T;
-          cacheCycle = simulerCycle(180, opts);
-        }
+      // Allonge la fenêtre si une insufflation spontanée démarre trop près du bord droit
+      for(let essai=0; essai<3; essai++){
+        if(!(cacheCycle.nInsp>0 && cacheCycle.tDernierInsp!=null)) break;
+        const besoin = (cacheCycle.tFinInsp||1) + 0.8;
+        if((RESPI.T - cacheCycle.tDernierInsp) >= besoin) break;
+        const Tavant = RESPI.T;
+        RESPI.T = Math.min(14, cacheCycle.tDernierInsp + besoin + rand()*0.4);
+        RESPI.versEffort = Math.max(0.3, (RESPI.versEffort||1) - (RESPI.T - Tavant));
+        opts.T = RESPI.T;
+        cacheCycle = simulerCycle(180, opts);
       }
       RESPI.depuisDernier = cacheCycle.depuisDernier;
       RESPI.origineFin = cacheCycle.origine[cacheCycle.origine.length-1] || RESPI.origineFin || 0;
@@ -2370,6 +2424,7 @@ const ENGINE = (function(){
   }
 
   function mesureVentil(){
+    if(P.laryngospasme) return {vt:0, fr:0, mv:0};
     if(P.mode==="Extubé"){
       const vt = P.vtSpont||400, fr = Math.max(0, P.fr||0);
       return {vt, fr, mv:vt/1000*fr};
@@ -2386,11 +2441,10 @@ const ENGINE = (function(){
   }
 
   function etco2Mesure(){
+    if(P.laryngospasme || (P.tSansCycle||0) >= AL_VENT.apneeSec) return 0;
     const s = cycleAffiche();
     if(!s || !s.flow || !s.N) return co2Alveolaire();
     const pas = s.T/s.N;
-    /* Même tenue que le capnogramme affiché : le CO2 reste alvéolaire pendant la pause expiratoire,
-       et le cycle reprend l'état de sa propre fin (12/12/2026). */
     function passe(v0, c0){
       let vExp = v0, co2 = c0, max = c0;
       for(let i=0;i<s.N;i++){
@@ -2402,7 +2456,8 @@ const ENGINE = (function(){
       return [vExp, co2, max];
     }
     const fin = passe(0, 0);
-    return passe(fin[0], fin[1])[2];
+    const m = passe(fin[0], fin[1])[2];
+    return m > 0 ? m : co2Alveolaire();
   }
 
   function ventilationSpontanee(){
@@ -2412,7 +2467,8 @@ const ENGINE = (function(){
 
   function avancerRespi(dt){
     const spontane = (P.mode==="PSV" || P.mode==="Man/Spon" || P.mode==="Extubé");
-    const eveil = Math.max(0, Math.min(1, (S.eveil!=null) ? S.eveil : 1));
+    const prof = Math.max(0, (S.profondeur!=null) ? S.profondeur : macCourante());
+    const eveilResp = prof <= 0.30 ? 1 : prof >= 0.60 ? 0 : (0.60 - prof)/0.30;
     const ag = (P.agitation||0)/3;
     const frPat = Math.max(4, P.fr||12);
     RESPI.phase += dt/Math.max(1.0, RESPI.T);
@@ -2422,56 +2478,62 @@ const ENGINE = (function(){
     RESPI.n++;
     RESPI.amp = 1;
 
-    const irr = spontane ? (0.08 + 0.40*eveil + 0.15*ag) : 0.02;
+    const irr = spontane ? (0.08 + 0.35*eveilResp + 0.12*ag) : 0.02;
     function intervallePatient(){
       const base = spontane ? 60/frPat : (ventil().T || 4);
       let T = base*(1 + (rand()-0.5)*2*irr);
-      if(spontane && rand() < (0.06 + 0.18*eveil)) T *= 1.25 + rand()*0.55;
-      return Math.max(0.8, Math.min(20, T));
+      if(spontane && rand() < (0.05 + 0.14*eveilResp)) T *= 1.20 + rand()*0.45;
+      return Math.max(0.8, Math.min(14, T));
     }
     if(RESPI.versEffort == null) RESPI.versEffort = intervallePatient()*rand();
 
     const eff = effortPatient();
     const c = {};
-    c.effort = Math.min(25, eff*(0.40 + rand()*1.20));
-    c.tiNeural = Math.max(0.20, 0.28*(60/frPat)*(0.55 + rand()*0.95));
+    c.effort = (eff > 0.05) ? Math.min(25, eff*(0.65 + rand()*0.70)) : 0;
+    c.tiNeural = Math.max(0.25, 0.28*(60/frPat)*(0.70 + rand()*0.60));
 
     const contreMachine = (P.mode!=="Man/Spon" && P.mode!=="Extubé") ? 1 : 0.22;
-    c.expActive = (eveil>0.30 && rand() < contreMachine*(0.10 + 0.28*eveil + 0.30*ag))
-                  ? (1 + 3*eveil + 4*ag)*(0.4 + rand()*0.9) : 0;
+    c.expActive = (eveilResp>0.35 && rand() < contreMachine*(0.08 + 0.22*eveilResp + 0.25*ag))
+                  ? (1 + 2.5*eveilResp + 3*ag)*(0.4 + rand()*0.8) : 0;
     if(P.toux && !P.acr){
       const vig = 1 - FATIGUE_TOUX.effet*(S.fatigueToux||0);
-      c.expActive = Math.max(c.expActive, 15*Math.max(0.15, vig)*(0.7 + rand()*0.6));
-      c.tiNeural *= 0.55;
+      c.expActive = Math.max(c.expActive, 10*Math.max(0.15, vig)*(0.7 + rand()*0.5));
     }
-    if(c.expActive > 0) c.tiNeural *= 0.55;
-    c.tExpActive = 0.5 + rand()*0.6;
+    if(c.expActive > 0) c.tiNeural *= 0.65;
+    c.tExpActive = 0.5 + rand()*0.5;
 
-    if(rand() < Math.max(0, Math.min(0.5, 0.5 - eff/8))){
+    if(eff > 0 && rand() < Math.max(0, Math.min(0.45, 0.45 - eff/8))){
       c.effort = 0; c.expActive = 0;
     }
 
-    const tSpont = 60/Math.max(frPat, 4);
-    RESPI.T = spontane ? Math.max(1.2, Math.min(10, tSpont*(1 + (rand()-0.5)*0.22))) : 60/Math.max(P.frResp||12, 3);
-
-    if(spontane) c.retard = Math.max(0, Math.min(RESPI.T*0.98, RESPI.versEffort));
-    else {
+    if(spontane){
+      const effortMini = ((P.trigger!=null?P.trigger:1)/60)*resistanceEffective();
+      const utile = c.effort >= effortMini*1.1;
+      const tApnee = 60/Math.max((P.rrMin!=null?P.rrMin:10), 1);
+      const versMachine = (P.mode==="PSV" && (P.deltaPai==null || P.deltaPai > 0))
+        ? Math.max(0.05, tApnee - (RESPI.depuisDernier||0)) : 1e9;
+      const versEffort = utile ? RESPI.versEffort : 1e9;
+      const premier = Math.min(versEffort, versMachine);
+      RESPI.T = Math.max(1.2, Math.min(12, (premier<1e8 ? premier : RESPI.versEffort) + 1.5 + rand()*0.5));
+      c.retard = Math.max(0, Math.min(RESPI.T*0.95, RESPI.versEffort));
+    } else {
+      RESPI.T = 60/Math.max(P.frResp||12, 3);
       const Tpat = 60/frPat;
       RESPI.tPat = ((RESPI.tPat||0) + RESPI.T) % Tpat;
       c.retard = Math.min(RESPI.T*0.9, Math.max(0, Tpat - RESPI.tPat));
     }
 
     c.ineff = null;
-    if(c.effort > 0 && eveil>0.15 && rand() < (0.12 + 0.33*eveil)){
+    if(c.effort > 0 && eveilResp>0.25 && rand() < (0.10 + 0.25*eveilResp)){
       const Cp = (P.compliance||55)/1000;
       const tauP = resistanceEffective()*Cp;
       const vtPrec = (cacheCycle && cacheCycle.vtDelivre) || 400;
-      const apres = 0.15 + rand()*0.45;
-      const duree = 0.35 + rand()*0.35;
+      const apres = 0.20 + rand()*0.40;
+      const duree = 0.35 + rand()*0.30;
       const recul = (vtPrec/1000)/Cp * Math.exp(-(apres+duree/2)/Math.max(tauP,0.2));
       c.ineff = {
         t: Math.min(RESPI.T*0.9, (c.retard||0) + 1.0 + apres),
-        amp: Math.max(0.3, Math.min(eff*1.2, recul*(0.30 + rand()*0.90))),
+        amp: Math.max(0.3, Math.min(eff*1.1, recul*(0.30 + rand()*0.70))),
         duree
       };
     }
@@ -2497,6 +2559,27 @@ const ENGINE = (function(){
     RESPI.versEffort = (r!=null && r > ecoule) ? Math.max(0.3, r - ecoule)
                      : Math.max(0.3, (RESPI.versEffort||1) + (RESPI.T - ecoule));
     RESPI.phase = 1;
+  }
+
+  function reinitialiserVentil(){
+    HIST.length = 0;
+    RESPI.phase = 0;
+    RESPI.n = (RESPI.n||0) + 1;
+    RESPI.tPat = 0;
+    RESPI.depuisDernier = 0;
+    RESPI.origineFin = 0;
+    const frPat = Math.max(4, P.fr||12);
+    const controle = (P.mode==="VC" || P.mode==="VC-AF" || P.mode==="PC");
+    RESPI.T = controle ? (60/Math.max(3, P.frResp||12)) : Math.max(2.0, Math.min(6.0, 60/frPat));
+    RESPI.versEffort = 0.4;
+    RESPI.cycle = {
+      effort: effortPatient(),
+      tiNeural: Math.max(0.25, 0.28*(60/frPat)),
+      retard: controle ? 0 : 0.3,
+      expActive: 0, tExpActive: 0.8, ineff: null
+    };
+    RESPI.mesures = {vt:null, pcrete:null, pplat:null, etco2:null};
+    cacheCycleN = -1; cacheCle = "";
   }
 
   // Pharmacocinétique & pharmacodynamie
@@ -2717,26 +2800,25 @@ const ENGINE = (function(){
     if(P.mode !== "VC-AF" || P.masqueFacial){ P.afDP = null; P.afT = 0; return; }
     const C = (P.compliance||55)/1000, R = resistanceEffective(), tau = R*C;
     const T = 60/Math.max(P.frResp||12, 3);
-    const ti = Math.max(0.25, Math.min(P.ti||1.2, T*0.7));
-    const tinsuf = Math.max(0.1, ti - ti*(P.tplatPct!=null?P.tplatPct:20)/100);
-    const gain = C*(1 - Math.exp(-tinsuf/tau));            // litres par cmH2O de pression motrice
+    const ti = Math.max(0.25, Math.min(P.ti||1.67, T*0.7));
+    const gain = C*(1 - Math.exp(-ti/Math.max(0.05, tau)));
     const pep = (P.pep!=null) ? P.pep : 5;
-    const haut = Math.max(0, (P.pmax||40) - 5 - pep);
+    const haut = Math.max(3, (P.pmax||40) - 5 - pep);
     const vtReg = (P.vt||450)/1000;
-    if(P.afDP == null){ P.afDP = Math.min(haut, vtReg/gain); P.afT = 0; return; }
+    if(P.afDP == null){ P.afDP = Math.max(3, Math.min(haut, vtReg/gain)); P.afT = 0; return; }
     P.afT = (P.afT||0) + dt;
     if(P.afT < T) return;
     P.afT -= T;
     const vtDel = (ventil().vtDelivre||0)/1000;
     const corr = (vtReg - vtDel)/gain;
-    P.afDP = Math.max(0, Math.min(haut, P.afDP + Math.max(-3, Math.min(3, corr))));
+    P.afDP = Math.max(3, Math.min(haut, P.afDP + Math.max(-3, Math.min(3, corr))));
   }
   function majEchangesGazeux(dt){
     regulerAutoFlow(dt);
     const mes = mesureVentil();
-    const fr = P.laryngospasme ? 0 : mes.fr;
-    const vt = P.laryngospasme ? 0 : mes.vt/1000;
-    const vd = 2.0*(P.poids||75)/1000;
+    const fr = mes.fr;
+    const vt = mes.vt/1000;
+    const vd = espaceMort()/1000;   // anatomique + appareillage, une seule definition
     const va = Math.max(0, (vt - vd))*fr;
 
     const ev = (S.eveil!=null) ? S.eveil : 1;
@@ -2986,7 +3068,8 @@ const ENGINE = (function(){
     return dFc >= 0 ? 1/(1 + kf*dFc) : Math.min(1.15, 1 - 0.004*dFc);
   }
   function plafondPression(map){
-    return map <= 122 ? map : 122 + 16*Math.tanh((map - 122)/16);
+    const seuil = SATURATIONS.pamSeuil, span = SATURATIONS.pamSpan;
+    return map <= seuil ? map : seuil + span*Math.tanh((map - seuil)/span);
   }
   function hemoCalcul(o){
     const M = o.M || {};
@@ -3045,13 +3128,13 @@ const ENGINE = (function(){
     }
     const kc = HEMO.kc*(o.raideur||1);
     const x = kc*(MAP - o.MAP0);
-    const raid = x <= 0 ? Math.exp(x) : 1 + Math.tanh(x);
+    const raid = x <= 0 ? Math.exp(x) : 1 + SATURATIONS.raideurMax*Math.tanh(x);
     const PP = o.PP0*SV*raid*(1 + HEMO.kE*sVa*(1-beta));
     const padRef = (vignetteCourante().repos||{}).pad || Math.max(30, o.MAP0 - o.PP0/3);
     const svrEff = Math.max(0.25, SVR);
-    const padPlafond = Math.max(85, 115 - 12*Math.max(0, (o.raideur||1) - 1));
-    const padSeuil = padPlafond - 20;
-    const padMarge = 18;
+    const padPlafond = Math.max(SATURATIONS.padPlafondMin, SATURATIONS.padPlafondBase - SATURATIONS.padPlafondPente*Math.max(0, (o.raideur||1) - 1));
+    const padSeuil = padPlafond - SATURATIONS.padSeuilEcart;
+    const padMarge = SATURATIONS.padMarge;
     const padBrut = padRef*(MAP/Math.max(30, o.MAP0))*Math.pow(svrEff, 0.35);
     const padBorne = padBrut <= padSeuil ? padBrut : padSeuil + padMarge*Math.tanh((padBrut - padSeuil)/padMarge);
     const padCal = Math.max(10, Math.min(padPlafond, MAP - 8, padBorne));
@@ -3092,7 +3175,7 @@ const ENGINE = (function(){
     if(o <= 0) return 1;
     if(o >= 0.95) return 0;
     const C = (P.compliance||55)/1000, R = resistanceEffective();
-    const ti = 0.28*60/Math.max(6, P.fr||14);
+    const ti = Math.max(0.4, 0.28*60/Math.max(6, P.fr||14));
     const rvas = 120*o*o;
     return (1 - Math.exp(-ti/((R + rvas)*C)))/(1 - Math.exp(-ti/(R*C)));
   }
@@ -3161,8 +3244,8 @@ const ENGINE = (function(){
     S.agitationDrive = agitationDrive;
     P.agitation = Math.round(Math.max(0, Math.min(3, forceMotrice*tenueVAS*agitationDrive)));
 
-    const frBase = (b.cible && b.cible.fr!=null) ? b.cible.fr : b.frBase;
-    if(frBase!=null) cible.fr = Math.max(0, frBase*(0.5+0.5*f) + M.fr);
+    const frBase = (b.cible && b.cible.fr!=null) ? b.cible.fr : 16;
+    cible.fr = Math.max(0, frBase*(0.5 + 0.5*f) + M.fr);
 
     const Csp = (P.compliance||55)/1000;
     majCurarisation(dt);
@@ -3452,7 +3535,7 @@ const ENGINE = (function(){
         shunt:0.10, o2Masque:6, fao2:null, temperature:36.2,
         ti:1.2, pplat:null, tofCompte:4, tofRatio:0.95,
         compliance:55, resistance:8, deltaPai:10, effortMusculaire:6,
-        trigger:1.0, pmax:40, pinsp:12, slope:0.2, tplatPct:20, inspTerm:25, rrMin:10,
+        trigger:1.0, synchro:1, pmax:40, pinsp:12, slope:0.2, tplatPct:20, inspTerm:25, rrMin:10,
         tofFait:false, nmtEnCours:false, remplOuvert:false
       }, e.etat);
       P.salle = v.salle || "BLOC";
@@ -3460,13 +3543,15 @@ const ENGINE = (function(){
       if(d){ P.age=+d[1]; P.poids=+d[2]; P.taille=+d[3]; }
       P.sexe = /^\s*Femme/i.test(v.dossier[0][1]) ? "F" : "H";
       Object.assign(P, mecaniquePelosi(P.poids, P.taille));
+      if(["PC","VC-AF","VC"].indexOf(P.mode)>=0) P.ti = Math.round((60/Math.max(3,P.frResp||12))/3*100)/100;
+      RESPI.T = (["PC","VC-AF","VC"].indexOf(P.mode)>=0) ? (60/Math.max(3,P.frResp||12)) : (60/Math.max(4,P.fr||12));
       P.pniT = 0; P.pniPremiereMesure = false; P.nmtCycle = NMT_INTERVALLE;
 
       cible = Object.assign({}, e.cible);
       vitesse = Object.assign({}, e.vitesse);
       S.base = {
         agitation:P.agitation||0, etco2:P.etco2||38, vtSpont:P.vtSpont||P.vt||420, st:P.st||0,
-        frBase:(e.frBase!=null ? e.frBase : ((e.cible&&e.cible.fr!=null) ? e.cible.fr : 18)),
+
         cible:Object.assign({}, cible)
       };
 
@@ -3519,6 +3604,12 @@ const ENGINE = (function(){
       vitesse = Object.assign({}, e.vitesse);
     }
     S.evenements = (e.evenements||[]).map(x=>Object.assign({},x,{fait:false}));
+  }
+
+
+  function restituerS(snap){
+    Object.keys(S).forEach(k => { if(!(k in snap)) delete S[k]; });
+    Object.assign(S, snap);
   }
 
   function lancerBancTests(options){
@@ -3583,7 +3674,7 @@ const ENGINE = (function(){
       });
     } finally {
       P = snapP; cible = snapCible; vitesse = snapVitesse;
-      Object.assign(S, snapS);
+      restituerS(snapS);
       HIST.length = 0; snapHist.forEach(x => HIST.push(x));
       Object.assign(RESPI, snapRespi);
       cacheCycleN = -1; cacheCle = "";
@@ -3685,7 +3776,7 @@ const ENGINE = (function(){
     } finally {
       Object.assign(_sens, prevSens);
       P = snapP; cible = snapCible; vitesse = snapVitesse;
-      Object.assign(S, snapS);
+      restituerS(snapS);
       HIST.length = 0; snapHist.forEach(x => HIST.push(x));
       Object.assign(RESPI, snapRespi);
       cacheCycleN = -1; cacheCle = "";
@@ -3768,15 +3859,16 @@ const ENGINE = (function(){
     P:()=>P, S:()=>S, cible:()=>cible, vitesse:()=>vitesse, RESPI, HIST:()=>HIST.slice(),
     setSeed, rand, step, initialiserCas, lancerBancTests, analyserSensibilite,
     poidsIdeal, poidsAjuste, poidsDePrescription, macSevo, macCourante,
-    mecaniquePelosi, traitsDuCas, estHta, volemieApparente, deficitRelatif, x0Patient,
+    mecaniquePelosi, mecaniqueRespiratoire, traitsDuCas, estHta, volemieApparente, deficitRelatif, x0Patient,
     effetReel, administrerPk, reglerNadMoteur, effetsMedicaments, effetsPonctuels,
     avancerPk, majSevo, majEchangesGazeux, majRemplissage, appliquerMac, hemoCalcul,
     simulerCycle, ventil, frEffective, cycleAffiche, mesureVentil, etco2Mesure,
-    avancerRespi, couperCycle, effortPatient, signesEveil, excitation, perfusionCerebrale,
+    avancerRespi, couperCycle, reinitialiserVentil, effortPatient, espaceMort,
+    signesEveil, excitation, perfusionCerebrale,
     intensiteDouleur, ventilationSpontanee, pepEffective, resistanceEffective,
     indicePerfusion, spo2Imprenable, co2Alveolaire, co2Expire, fio2Inspiree,
     pressionIntrathoracique, prechargePatient, debitOuvertFemme, debitBolusFemme,
-    lisser, MECA
+    lisser, MECA, etatP: function(){ return Object.assign({}, P); }
   };
 })();
 
@@ -4317,10 +4409,10 @@ const UI = (function(){
   function maxAbs(a){ let m=0; for(let i=0;i<a.length;i++){ const v=Math.abs(a[i]); if(v>m) m=v; } return m; }
   function majEchelles(s){
     const ref = ENGINE.ventil();
-    const pMax = Math.max(s.pcrete, ref.pcrete, 18)*1.30;
-    const qMax = Math.max(maxAbs(s.flow), maxAbs(ref.flow), 18)*1.20;
-    ECHELLE.paw   = (pMax > ECHELLE.paw)   ? pMax : ECHELLE.paw*0.97 + pMax*0.03;
-    ECHELLE.debit = (qMax > ECHELLE.debit) ? qMax : ECHELLE.debit*0.97 + qMax*0.03;
+    const pMax = Math.max((s&&isFinite(s.pcrete)?s.pcrete:0), (ref&&isFinite(ref.pcrete)?ref.pcrete:0), 18)*1.30;
+    const qMax = Math.max(maxAbs((s&&s.flow)||[]), maxAbs((ref&&ref.flow)||[]), 18)*1.20;
+    ECHELLE.paw   = (pMax > ECHELLE.paw)   ? pMax : ECHELLE.paw*0.95 + pMax*0.05;
+    ECHELLE.debit = (qMax > ECHELLE.debit) ? qMax : ECHELLE.debit*0.95 + qMax*0.05;
   }
   function pawPts(h){
     const s = ENGINE.cycleAffiche(majEchelles);
@@ -4336,13 +4428,9 @@ const UI = (function(){
   function co2Pts(h){
     const s = ENGINE.cycleAffiche(majEchelles);
     const A0 = ENGINE.co2Alveolaire();
-    const ech = (A0 <= 42) ? 50 : (A0 <= 65) ? 75 : 100;
+    const ech = (A0 <= 45) ? 50 : (A0 <= 70) ? 75 : 100;
     const y = v => h - Math.max(0,Math.min(1,v/ech))*h*0.94;
     const pas = s.T/s.N;
-    /* Le CO2 au capteur reste ALVÉOLAIRE pendant la pause de fin d'expiration (débit nul) : il ne retombe
-       à zéro qu'à l'inspiration suivante. Jusqu'au 12/12/2026 il retombait dès que le débit s'annulait,
-       d'où un capnogramme en pointes chez le patient qui respire lentement. Le cycle reprend l'état
-       de sa propre fin (cycle stationnaire), pour que la pause qui précède le premier effort soit tenue. */
     function passe(v0, c0, garder){
       let vExp = v0, co2 = c0;
       for(let i=0;i<s.N;i++){
@@ -4410,6 +4498,8 @@ const UI = (function(){
     const h = Math.max(16, Math.round((cv.clientHeight||40)*dpr));
     cv.width = w; cv.height = h;
     const anc = TRACES[id];
+    const preremplir = (o.preremplir !== false);
+    const redim = !!(anc && anc.buf && (anc.buf.width!==w || anc.buf.height!==h));
     let buf = anc && anc.buf;
     const ancienBuf = buf;
     if(!buf){ buf = document.createElement("canvas"); }
@@ -4418,6 +4508,9 @@ const UI = (function(){
       nouveau.width = w; nouveau.height = h;
       const nctx = nouveau.getContext("2d");
       nctx.fillStyle = o.fond; nctx.fillRect(0,0,w,h);
+      if(redim && !(preremplir && (S.tSim||0) < 1)){
+        nctx.drawImage(anc.buf, 0, 0, w, h);
+      }
       buf = nouveau;
     }
     const t = TRACES[id] = {
@@ -4426,7 +4519,7 @@ const UI = (function(){
       base:(o.base!=null?o.base:null), remplissage:o.remplissage||null, variation:o.variation||null,
       partage:!!o.partage, id,
       x: anc ? Math.min(anc.x/Math.max(anc.w,1)*w, w-1) : 0,
-      phase: anc ? anc.phase : 0,
+      phase: anc ? anc.phase : (o.partage ? ENGINE.RESPI.phase : 0),
       nCycle: anc ? anc.nCycle : 0,
       amp: anc ? anc.amp : 1,
       origine: anc ? anc.origine : null,
@@ -4436,8 +4529,8 @@ const UI = (function(){
     t.pts = t.forme();
     if(id === "cv-debit") t.origine = ENGINE.cycleAffiche(majEchelles).origine;
     if(t.variation) t.amp = t.variation(t.nCycle).amp;
-    t.y = anc ? anc.y : ordonnee(t, t.phase);
-    if(t.buf !== ancienBuf) remplirEcran(t);
+    t.y = anc ? (anc.y/Math.max(anc.h||1,1)*h) : ordonnee(t, t.phase);
+    if(t.buf !== ancienBuf && preremplir && (!anc || (S.tSim||0) < 1)) remplirEcran(t);
     t.ctx.drawImage(t.buf, 0, 0);
     return t;
   }
@@ -4977,7 +5070,7 @@ const UI = (function(){
       majAlarmesRespi.dernier = RESPI.n;
       const s = ENGINE.cycleAffiche(majEchelles);
       const b = $("resp-vt");
-      if(s.nInsp > 0){ RESPI.mesures.vt = Math.round(s.vtDelivre); if(b) b.textContent = RESPI.mesures.vt; }
+      if(s.nInsp > 0){ RESPI.mesures.vt = Math.round(ENGINE.mesureVentil().vt); if(b) b.textContent = RESPI.mesures.vt; }
       /* Comme un vrai moniteur : etCO2, Pcrête et Pplat sont ceux du DERNIER cycle respiré. Une fenêtre
          d'affichage sans inspiration (pause entre deux respirations lentes) les gardait à 0 et à la PEP ;
          ils ne tombent plus qu'en apnée vraie (alarme apnée). */
@@ -5020,9 +5113,16 @@ const UI = (function(){
     return '<svg viewBox="0 0 40 40"><circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="#eef3f8" stroke="#aebccd" stroke-width="3"/>'+
       '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+couleur+'" stroke-width="3" stroke-dasharray="'+(circ*pct)+' '+circ+'" stroke-linecap="round" transform="rotate(-90 '+cx+' '+cx+')"/></svg>';
   }
+  function formatParamRespi(param, valeur){
+    if(param === "synchro") return (valeur >= 0.5) ? "VACI" : "VC";
+    if(param === "deltaPai" && valeur <= 0) return "Arrêt";
+    if(param === "sevoIn"||param === "slope"||param === "ti"||param === "trigger"||param === "dgf") return Number(valeur).toFixed(1);
+    return String(Math.round(valeur));
+  }
   function molette(param, valeur, max, couleur, nom){
-    const aff = (param==="sevoIn"||param==="slope"||param==="ti"||param==="trigger") ? valeur.toFixed(1) : Math.round(valeur);
-    return '<button type="button" class="molette'+(param===reglageActif?' on':'')+'" onclick="App.choisirReglage(\''+param+'\')">'+cadran(valeur,max,couleur)+
+    const aff = formatParamRespi(param, valeur);
+    const valArc = (param === "synchro") ? (valeur >= 0.5 ? 1 : 0) : valeur;
+    return '<button type="button" data-param="'+param+'" class="molette'+(param===reglageActif?' on':'')+'" onclick="App.choisirReglage(\''+param+'\')">'+cadran(valArc,max,couleur)+
       '<div class="molette-val">'+aff+'</div><div class="molette-nom">'+nom+'</div></button>';
   }
   function barreReglage(){
@@ -5032,7 +5132,13 @@ const UI = (function(){
     if(liste.indexOf(reglageActif) < 0) reglageActif = liste[0];
     const k = reglageActif, b = BORNES_ATLAN[k];
     const v = (P[k]!=null) ? P[k] : b[3];
-    const aff = (k==="sevoIn"||k==="slope"||k==="ti"||k==="trigger") ? v.toFixed(1) : Math.round(v);
+    const aff = formatParamRespi(k, v);
+    if(k === "synchro"){
+      return '<div class="molette-barre">'+
+        '<button type="button" class="mb-bouton" onclick="App.regler(\'synchro\',-1)">VC</button>'+
+        '<span class="mb-cur"><b>Synchronisation</b><i>'+aff+'</i></span>'+
+        '<button type="button" class="mb-bouton" onclick="App.regler(\'synchro\',1)">VACI</button></div>';
+    }
     return '<div class="molette-barre">'+
       '<button type="button" class="mb-bouton" onpointerdown="App.presser(\''+k+'\','+(-b[2])+')">−</button>'+
       '<span class="mb-cur"><b>'+String(b[4]).replace(/<[^>]*>/g,"")+'</b><i>'+aff+'</i></span>'+
@@ -5143,33 +5249,48 @@ const UI = (function(){
       '</div>' : '')+
       '</div>';
 
-    initTrace("cv-co2",   {partage:true, forme:()=>co2Pts(1),   couleur:"#d96bc0", fond:"#eef3f8", fenetre:FENETRE_VENT, duree:()=>ENGINE.ventil().T, base:0.90, remplissage:"rgba(232,127,208,.5)"});
-    initTrace("cv-debit", {partage:true, forme:()=>debitPts(1), couleur:cDebit,    fond:"#eef3f8", fenetre:FENETRE_VENT, duree:()=>ENGINE.ventil().T, base:0.46, remplissage:fDebit});
-    initTrace("cv-paw",   {partage:true, forme:()=>pawPts(1),   couleur:"#5b7fc4", fond:"#eef3f8", fenetre:FENETRE_VENT, duree:()=>ENGINE.ventil().T, base:0.90, remplissage:"rgba(109,143,212,.5)"});
+    const pre = !!S.respiPreremplir;
+    initTrace("cv-co2",   {partage:true, preremplir:pre, forme:()=>co2Pts(1),   couleur:"#d96bc0", fond:"#eef3f8", fenetre:FENETRE_VENT, duree:()=>ENGINE.ventil().T, base:0.90, remplissage:"rgba(232,127,208,.5)"});
+    initTrace("cv-debit", {partage:true, preremplir:pre, forme:()=>debitPts(1), couleur:cDebit,    fond:"#eef3f8", fenetre:FENETRE_VENT, duree:()=>ENGINE.ventil().T, base:0.46, remplissage:fDebit});
+    initTrace("cv-paw",   {partage:true, preremplir:pre, forme:()=>pawPts(1),   couleur:"#5b7fc4", fond:"#eef3f8", fenetre:FENETRE_VENT, duree:()=>ENGINE.ventil().T, base:0.90, remplissage:"rgba(109,143,212,.5)"});
   }
 
-  const REGLAGES_CYCLE = {rrMin:1, trigger:1, frResp:1, ti:1, vt:1, pep:1, pinsp:1, deltaPai:1, pmax:1, slope:1, tplatPct:1, inspTerm:1};
+  const REGLAGES_CYCLE = {rrMin:1, trigger:1, synchro:1, frResp:1, ti:1, vt:1, pep:1, pinsp:1, deltaPai:1, pmax:1, slope:1, tplatPct:1, inspTerm:1};
   function tiPourIE2(){
     const T = 60/Math.max(ENGINE.P().frResp||12, 3);
-    return Math.round(T/3*100)/100;
+    return Math.max(0.2, Math.min(10, Math.round(T/3*100)/100));
   }
   function regler(param, pas, silencieux, leger){
     const P = ENGINE.P();
     const ba = BORNES_ATLAN[param];
     let b = ba ? [ba[0], ba[1]] : [0,999];
     if(param==="pep" && P.mode==="Man/Spon") b = [0, ba[1]];
-    let v = (P[param]||0) + pas;
+    if(param==="pinsp") b = [Math.max(7, (P.pep||0) + 3), ba[1]];
+    const avant = P[param]||0;
+    let v = avant + pas;
+    if(param==="ti") v = Math.round(v*10)/10;
     v = Math.max(b[0], Math.min(b[1], Math.round(v*100)/100));
     const change = (v !== P[param]);
     P[param] = v;
+    if(change && param==="pep" && P.mode==="PC"){
+      const dPep = v - avant;
+      P.pinsp = Math.max(Math.max(7, v + 3), Math.min(80, Math.round(((P.pinsp||15) + dPep)*10)/10));
+    }
+    // En modes contrôlés, Ti se recale automatiquement pour garder I:E = 1:2 quand FR change
+    if(param==="frResp" && ["PC","VC-AF","VC"].indexOf(P.mode)>=0) P.ti = tiPourIE2();
     if(change && REGLAGES_CYCLE[param]) ENGINE.couperCycle();
-    if(param==="frResp" && !P.tiFixe) P.ti = tiPourIE2();
     recalerAlarmes();
     if(!silencieux) noterReglage(param);
     if(leger){
-      const aff = (param==="sevoIn"||param==="slope"||param==="ti"||param==="trigger") ? P[param].toFixed(1) : Math.round(P[param]);
+      const aff = formatParamRespi(param, P[param]);
       const c = document.querySelector(".mb-cur i"); if(c) c.textContent = aff;
       const m = document.querySelector(".molette.on .molette-val"); if(m) m.textContent = aff;
+      if(param==="frResp" && ["PC","VC-AF","VC"].indexOf(P.mode)>=0){
+        const mTi = document.querySelector('.molette[data-param="ti"] .molette-val');
+        if(mTi) mTi.textContent = formatParamRespi("ti", P.ti);
+        const mIe = document.querySelector('.molette[data-param="ti"] .molette-ie');
+        if(mIe) mIe.textContent = "I:E 1:2.0";
+      }
     } else {
       dessinerRespi();
     }
@@ -5178,7 +5299,7 @@ const UI = (function(){
   function noterReglage(param){
     const P = ENGINE.P();
     const nom = BORNES_ATLAN[param] ? BORNES_ATLAN[param][4] : param;
-    const valeur = (param==="trigger"||param==="sevoIn"||param==="slope"||param==="ti") ? P[param].toFixed(1) : Math.round(P[param]);
+    const valeur = formatParamRespi(param, P[param]);
     if(serieReglage && serieReglage.param===param && ((S.tSim||0)-serieReglage.t) < 6){
       serieReglage.t = S.tSim||0;
       serieReglage.lignes.forEach(l=>{ l.action = nom+" → "+valeur; });
@@ -5216,7 +5337,8 @@ const UI = (function(){
     P.mode = m;
     if(m==="Man/Spon"){ if(P.pepMachine==null) P.pepMachine = P.pep||0; P.pep = 0; }
     else if(P.pepMachine!=null){ P.pep = P.pepMachine; P.pepMachine = null; }
-    if(["PC","VC-AF","VC"].indexOf(m)>=0 && !P.tiFixe) P.ti = tiPourIE2();
+    if(m==="PC") P.pinsp = Math.max(Math.max(7, (P.pep||0) + 3), P.pinsp || 15);
+    if(["PC","VC-AF","VC"].indexOf(m)>=0) P.ti = tiPourIE2();
     ENGINE.couperCycle();
     recalerAlarmes();
     TELEMETRY.noter("respirateur", "Mode ventilatoire → "+(m==="PSV"?"VS-AI":m));
@@ -5694,6 +5816,7 @@ const UI = (function(){
     if(g.special==="o2"){ ouvrirOxygene(); return; }
     else if(g.special==="extuber"){
       P.modeCircuit = P.mode; P.mode = "Extubé"; P.masqueFacial = false; P.vtSpont = P.vtSpont || 420;
+      S.respiPreremplir = false;
       S.tExtub = S.tSim;
       if(!P.o2Masque) P.o2Masque = 6;
       ajouterStimulus("Extubation", {adr:0.175}, 0, 360);
@@ -5702,17 +5825,24 @@ const UI = (function(){
       if(ENGINE.rand() < risqueLaryngospasme((S.profondeur!=null) ? S.profondeur : 0)) declencherLaryngospasme();
       dessinerRespi();
     } else if(g.special==="masque"){
+      S.respiPreremplir = false;
       if(P.masqueFacial){
         P.modeCircuit = P.mode; P.masqueFacial = false; P.mode = "Extubé"; P.o2Masque = P.o2Masque || 6;
         ["cv-co2","cv-debit","cv-paw"].forEach(k=>{ delete TRACES[k]; });
         TELEMETRY.noter("geste", "Retrait du masque facial");
+        ENGINE.couperCycle();
       } else {
-        P.masqueFacial = true; P.o2Masque = 0; P.mode = P.modeCircuit || P.mode || "Man/Spon"; P.tSansCycle = 0;
+        P.masqueFacial = true; P.o2Masque = 0; P.mode = "PSV"; P.tSansCycle = 0;
+        if(P.pepMachine != null){ P.pep = P.pepMachine; P.pepMachine = null; }
+        P.tAssistanceHausse = S.tSim || 0;
         if(P.laryngospasme) P.laryngoLevee = Math.min(P.laryngoLevee!=null?P.laryngoLevee:999, (P.tLaryngo||0)+35);
         ajouterStimulus("Reprise au masque facial", {agit:+1, adr:0.10}, 0, 20);
-        TELEMETRY.noter("geste", "Reprise au masque facial");
+        TELEMETRY.noter("geste", "Reprise au masque facial (VS-AI)");
+        ["cv-co2","cv-debit","cv-paw"].forEach(k=>{ delete TRACES[k]; });
+        ENGINE.reinitialiserVentil();
+        majAlarmesRespi.dernier = -1;
+        recalerAlarmes();
       }
-      ENGINE.couperCycle();
       dessinerRespi();
     } else if(g.special==="canule"){
       const z = (S.profondeur!=null) ? S.profondeur : 0;
@@ -6255,6 +6385,8 @@ const UI = (function(){
     if(!S.historique) S.historique = [];
 
     if(S.etape==="debut"){
+      ["cv-ecg","cv-art","cv-pleth","cv-co2","cv-debit","cv-paw"].forEach(k=>{ delete TRACES[k]; });
+      S.respiPreremplir = true;
       ECHELLE.paw = 30; ECHELLE.debit = 60;
       majAlarmesRespi.dernier = -1;
       S.toucheEnCours = null; S.familleOuverte = null; S.bolusNadVu = null;
@@ -6575,7 +6707,7 @@ const UI = (function(){
     basculerPatient, fermerPatient, reessayer, telecharger, terminer,
     lancerPni, lancerTof, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, annulerPanneau,
     observations, accorder, SON, TONALITES, hauteurQrs, niveauAlarmeSon, majSon, cycleAlarme, volumeAlarme,
-    alarmesEnPause, messagesAlarme, alarmesCourantes
+    alarmesEnPause, messagesAlarme, alarmesCourantes, ECHELLE, majEchelles
   };
 })();
 
