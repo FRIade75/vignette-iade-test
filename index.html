@@ -462,6 +462,10 @@ textarea.csv{width:100%; height:150px; background:#0d1520; color:#c5d2de; border
 .vp-svg.apnee .vp-tirage{animation:none; opacity:.2;}
 .vp-svg.tousse .vp-thorax{animation-name:vp-tousse; animation-duration:5.5s; animation-timing-function:ease-in-out; animation-iteration-count:infinite;}
 @keyframes vp-tousse{0%,62%{transform:translate(0,0) scale(1);} 66%{transform:translate(0,4px) scale(1.012);} 70%{transform:translate(0,-3px) scale(.994);} 74%{transform:translate(0,3px) scale(1.008);} 78%,100%{transform:translate(0,0) scale(1);}}
+.vp-svg.quinte .vp-thorax{animation:vp-quinte 3s ease-in-out 1;}
+@keyframes vp-quinte{0%,6%{transform:translate(0,0) scale(1);} 12%{transform:translate(0,4px) scale(1.012);} 20%{transform:translate(0,-3px) scale(.994);} 30%,40%{transform:translate(0,0) scale(1);} 46%{transform:translate(0,4px) scale(1.012);} 54%{transform:translate(0,-3px) scale(.994);} 64%,72%{transform:translate(0,0) scale(1);} 78%{transform:translate(0,3px) scale(1.008);} 86%,100%{transform:translate(0,0) scale(1);}}
+.vp-svg.quinte .vp-sonde-img{animation:vp-quinte-sonde 3s ease-in-out 1; transform-box:view-box; transform-origin:160px 232px;}
+@keyframes vp-quinte-sonde{0%,6%{transform:translate(0,0) rotate(0deg);} 12%{transform:translate(-2.2px,-2.4px) rotate(-0.7deg);} 20%{transform:translate(1.1px,1.2px) rotate(0.35deg);} 30%,40%{transform:translate(0,0) rotate(0deg);} 46%{transform:translate(-2.2px,-2.4px) rotate(-0.7deg);} 54%{transform:translate(1.1px,1.2px) rotate(0.35deg);} 64%,72%{transform:translate(0,0) rotate(0deg);} 78%{transform:translate(-1.6px,-1.7px) rotate(-0.5deg);} 86%,100%{transform:translate(0,0) rotate(0deg);}}
 .vp-svg.tousse .vp-sonde-img{animation-name:vp-tousse-sonde; animation-duration:5.5s; animation-timing-function:ease-in-out; animation-iteration-count:infinite; transform-box:view-box; transform-origin:160px 232px;}
 @keyframes vp-tousse-sonde{0%,62%{transform:translate(0,0) rotate(0deg);} 66%{transform:translate(-2.2px,-2.4px) rotate(-0.7deg);} 70%{transform:translate(1.1px,1.2px) rotate(0.35deg);} 74%{transform:translate(-1.6px,-1.7px) rotate(-0.5deg);} 78%,100%{transform:translate(0,0) rotate(0deg);}}
 .vp-tete-g{transform-box:view-box; transform-origin:160px 290px;}
@@ -823,7 +827,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v192";
+const VERSION = "v195";
 const VERSION_DATE = "2026-12-12";
 
 // ============================================================================
@@ -896,14 +900,14 @@ const DATA = (function(){
   etapes:{
     debut:{
 
-      etat:{fc:90, pas:164, pad:88, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:90, pas:163, pad:88, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:9,
             mode:"VC-AF", vt:440, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.84, sevoTissu:1.15, sevoCe:0.84, sevoFi:0.84, dgf:10.0, temperature:36.2, shunt:0.08,
             hb:11.0,
 
             nadArret:{debit:60, apres:0, minutes:0},
-            pniS:164, pniD:88},
+            pniS:163, pniD:88},
 
       vitesse:{fc:0.4, pas:0.17, pad:0.11, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé. La seringue de noradrénaline vient d'être coupée.",
@@ -988,13 +992,13 @@ const DATA = (function(){
   intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. Le patient n'a reçu aucun vasopresseur.",
   etapes:{
     debut:{
-      etat:{fc:93, pas:146, pad:81, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+      etat:{fc:95, pas:147, pad:83, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:480, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.96, sevoTissu:0.78, sevoCe:0.96, sevoFi:0.96, dgf:10.0, temperature:36.2, shunt:0.08,
             remplVol:1500, remplVp:433, remplVi:907,
             hb:12.4,
-            pniS:146, pniD:81},
+            pniS:147, pniD:83},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
       examens:{
@@ -1068,13 +1072,13 @@ const DATA = (function(){
   intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. Le patient n'a reçu aucun vasopresseur.",
   etapes:{
     debut:{
-      etat:{fc:93, pas:130, pad:78, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+      etat:{fc:95, pas:132, pad:80, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:50, resistance:8,
             mode:"VC-AF", vt:480, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:0.96, sevoTissu:0.78, sevoCe:0.96, sevoFi:0.96, dgf:10.0, temperature:36.2, shunt:0.08,
             remplVol:1500, remplVp:433, remplVi:907,
             hb:12.4,
-            pniS:130, pniD:78},
+            pniS:132, pniD:80},
       vitesse:{fc:0.35, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
       texte:"Le patient est immobile, ventilé en volume contrôlé.",
       examens:{
@@ -1159,7 +1163,7 @@ const DATA = (function(){
   intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) a été réduite de 155 à 75 mL/h juste avant l'ouverture.",
   etapes:{
     debut:{
-      etat:{fc:78, pas:80, pad:56, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+      etat:{fc:79, pas:80, pad:56, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
@@ -1238,7 +1242,7 @@ const DATA = (function(){
   intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être divisée par deux, de 50 à 25 mL/h.",
   etapes:{
     debut:{
-      etat:{fc:81, pas:75, pad:51, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
+      etat:{fc:82, pas:75, pad:51, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
@@ -1813,7 +1817,11 @@ const PARAMS = Object.freeze({
     bolusHomme:90, bolusFemme:60, bolus:90,
     kd:0.06, ke:0.005, x0:2.0, Vk75:1400, aProf:0.30, aPtp:0.025
   }),
-  TONUS: Object.freeze({chrono:0.62, ino:0.02, veineux:0.00, rvs:0.45, tauMontee:8, tauDescente:45}),
+  // veineuxMobMlKg : part NEUROGENE du recrutement splanchnique (Gelman 2008 : 9,2 mL/kg reflexes intacts
+  // contre 6,8 sous ganglioplegie, soit 2,4 mL/kg actifs, ~25 % du volume deplace).
+  // veineuxK : demi-saturation basse, la reponse de capacite atteint ~50 % du maximum des 1 Hz
+  // alors que la reponse de resistance n'est qu'a 10 % : le bras veineux sature, il n'est pas lineaire.
+  TONUS: Object.freeze({chrono:0.62, ino:0.02, rvs:0.45, veineuxMobMlKg:2.4, veineuxK:0.25, veineuxTonusRef:1, tauMontee:8, tauDescente:45}),
   EXTUB: Object.freeze({rvs:0.15, chrono:0.35, tau:60}),
   SEVO3: Object.freeze({
     lamBg:0.65, lamVrg:1.69, vVrg70:6.0, fVrg:0.76,
@@ -1822,7 +1830,7 @@ const PARAMS = Object.freeze({
   }),
   EVEIL: Object.freeze({
     macReveil:0.34, macAwake:0.29, macAwakeEt:0.119,
-    c50Eveil:0.60, gammaEveil:6,
+    c50Eveil:0.60, gammaEveil:4.8,
     douleurDefaut:0.50, poidsReveil:0.11,
     tauConsigne:3600, baroPlateauHaut:52, baroPlateauBas:32, baroSoutenu:0.35
   }),
@@ -1830,6 +1838,9 @@ const PARAMS = Object.freeze({
     rvs:[-0.65,1.50], ino:[-0.60,1.00], chrono:[-0.50,1.20], prech:[-0.50,0.50], symp:[-1.00,1.00]
   }),
   FATIGUE_TOUX: Object.freeze({parQuinte:0.25, tau:120, effet:0.8}),
+  // Toux au contact : probabilité par geste selon la zone (mobilisation de la sonde), pondérée par le niveau d'éveil ;
+  // quinte brève (2-3 secousses) au lieu de 6 s continues.
+  TOUX_CONTACT: Object.freeze({p:Object.freeze({crane:0.30, thorax:0.25, yeux:0.15, main:0.10}), eveilPlein:0.75, dureeMin:3.0, dureeMax:4.5}),
   AL: Object.freeze({
     fcHaute:120, fcBasse:50, sysHaute:160, sysBasse:90,
     spo2Basse:90, spo2Haute:100, desat:80, echelleArt:150,
@@ -1856,13 +1867,15 @@ const PARAMS = Object.freeze({
     HTA:          {niveau:"B",   source:"Contraction volémique (~5 %), baroréflexe émoussé et hyperréactivité vasomotrice (Colson & Gaudart 2016 ; Bristow 1969 ; validé sur VitalDB n=3202)"},
     ANGIO_kRvs:   {niveau:"A",   source:"Défense angiotensine intacte en hypovolémie calibrée sur Johnson et al. 2014"},
     ANGIO_kBase:  {niveau:"B",   source:"Vasoplégie sous AG lors de la poursuite des IEC/ARA2 (~15-20 % de baisse supplémentaire de PAM : Colson et al., Anesth Analg 1999 ; Coriat et al., Anesthesiology 1994 ; Brabant et al., Anesthesiology 1999)"},
-    ANGIO_kHypo:  {niveau:"C",   source:"Courbe de Hill en hypovolémie sous blocage du SRA (defSeuil=0,20, kHypo=0,32 : paramétrage interne)"},
-    ANGIO_kDef:   {niveau:"C",   source:"Perte de tonus proportionnelle au déficit sous blocage du SRA (kDef=0,35 : paramétrage interne, sorti du code en dur le 12/12/2026)"},
-    EVEIL_c50:    {niveau:"B",   source:"Seuil de réactivité trachéale ancré sur la MAC_EI / tolérance à la sonde sous sévoflurane seul : 0,55-0,65 MAC (Inomata et al. 1994 ; Kimura et al. 2015 ; Lee et al. 2014 ; retenu 0,60 MAC)"},
-    EVEIL_gamma:  {niveau:"C",   source:"Raideur de la rampe de réactivité sympathique (gammaEveil=6 : paramétrage interne)"},
+    ANGIO_kHypo:  {niveau:"C",   source:"Courbe de Hill en hypovolémie sous blocage du SRA (defSeuil=0,20, kHypo=0,32 : paramétrage interne, non identifiables un à un avec kDef). SORTIE VALIDÉE (niveau B) : cohorte virtuelle de 200 patients appariés, âge 40-80 ans, poids 55-95 kg, saignement 200-1800 mL, SRA intact contre blocage complet. Hypotension PAS < 80 mmHg : 40,5 % sous blocage contre 24,5 % SRA intact, OR 2,09 (IC 95 % 1,36-3,20) ; l'OR publié pour la poursuite d'un IEC vaut 1,70 (51,7 % contre 38,6 %, RR 0,82 IC 0,75-0,89, 8 essais randomisés, n=3080) et tombe dans l'intervalle du modèle"},
+    ANGIO_kDef:   {niveau:"C",   source:"Perte de tonus proportionnelle au déficit sous blocage du SRA (kDef=0,35 : paramétrage interne). L'écart de PAM nadir entre SRA intact et SRA bloqué croît avec le saignement : 18,6 mmHg à -150 mL, 22,8 à -500, 23,6 à -1000 ; au-delà de -1500 les deux bras touchent le plancher et le contraste n'a plus de sens"},
+    EVEIL_c50:    {niveau:"B",   source:"Seuil de réactivité trachéale ancré sur la MACEX sous sévoflurane : 1,07 % chez l'adulte (Inomata 1999), soit 0,54 MAC pour une MAC adulte de 2 % et 0,68 MAC rapportée à la MAC mesurée par Kimura 1994 (1,58 %) ; retenu 0,60 MAC"},
+    EVEIL_gamma:  {niveau:"B",   source:"Raideur de la rampe de réactivité trachéale, déduite du rapport ED95/ED50 publié (relation de Hill : gamma = ln19 / ln(ED95/ED50), rapport sans unité) : Inomata 1999 extubation adulte 2,04/1,07 % = 4,56 ; Kimura 1994 intubation adulte 8,07/4,52 % = 5,08 ; Kimura 1994 incision adulte 2,96/1,58 % = 4,69 ; retenu 4,8. Chez l'enfant la pente est bien plus raide (Inomata 1998 : 1,87/1,64 %) et n'a pas été retenue"},
     EXTUB:        {niveau:"A/B", source:"Amplitude calibrée sur VitalDB (n=507 extubations, +6 mmHg PAS médian, +8 bpm) et décroissance sur 3-5 min (Aksu et al., Curr Ther Res 2009)"},
-    TONUS:        {niveau:"C",   source:"Gains de transduction de la variable latente S.tonus, contraints en sortie sur les percentiles VitalDB"},
+    TONUS:        {niveau:"C",   source:"Gains de transduction de la variable latente S.tonus, contraints en sortie sur les percentiles VitalDB ; non identifiables un à un (tonus et gains ne sont définis qu'à un facteur d'échelle près), seul leur rapport chrono/rvs a un sens"},
+    TONUS_VEINEUX:{niveau:"B",   source:"Veinoconstriction sympathique : part neurogène du recrutement splanchnique 2,4 mL/kg (9,2 mL/kg réflexes intacts contre 6,8 sous ganglioplégie pour une baisse de débit de 27 %), soit environ 25 % du volume déplacé, le reste étant passif ; réponse de capacité saturée dès 1 Hz (50 % du maximum) contre 10 % pour la résistance, d'où une forme saturante et non proportionnelle au tonus (Gelman, Anesthesiology 2008)"},
     FATIGUE_TOUX: {niveau:"C",   source:"Désensibilisation mécanique à la sonde lors de stimulations répétées (paramétrage interne)"},
+    TOUX_CONTACT: {niveau:"C",   source:"Toux sur sonde au contact : 10-30 % par geste selon la zone et l'éveil, quinte de 3-4,5 s patient (paramétrage interne)"},
     PLAFOND:      {niveau:"C",   source:"Garde-fous mathématiques de saturation (tanh) bornés sur les percentiles hauts VitalDB"}
   })
 });
@@ -1965,12 +1978,24 @@ const ENGINE = (function(){
     const ecrite = (v && v.volemie!=null) ? v.volemie : (traits.indexOf("hypovolemie")>=0 ? -600 : 0);
     const insensibles = (v && v.pertesInsensibles) || 0;
     const htaDef = estHta(v) ? Math.round((HTA.deficitFrac||0.05)*70*((pat&&pat.poids)||75)) : 0;
-    return ecrite + insensibles - htaDef;
+    return ecrite + insensibles - htaDef + mobilisationVeineuse(traits, pat);
   }
   function deficitRelatif(v, pat){
     const rendu = 0.25*((pat&&pat.remplVp)||0);
-    const VS = 70*((pat&&pat.poids)||75);
+    const poids = (pat&&pat.poids)||75;
+    const VS = 70*poids;
     return Math.max(0, Math.min(0.5, (-volemieApparente(v, pat) - rendu)/VS));
+  }
+  // Veinoconstriction sympathique : volume mobilise depuis le reservoir splanchnique, en mL.
+  // Sature vite avec le tonus (Gelman 2008), attenue par le bras veineux du terrain (SRA bloque).
+  // La reference est FIXE et exterieure au sujet : le tonus de reference (ratio = 1). Ce que le patient
+  // a deja mobilise a ce tonus-la est contenu dans la volemie ecrite et dans les constantes d'ouverture ;
+  // seul l'ecart a cette reference est compte ici, sinon la compensation serait comptee deux fois.
+  function satVeineuse(t){ return Math.max(0, t)/(Math.max(0, t) + TONUS.veineuxK); }
+  function mobilisationVeineuse(traits, pat){
+    const poids = (pat&&pat.poids)||75;
+    const brasV = brasTransduction(traits).veineux;
+    return TONUS.veineuxMobMlKg*poids*brasV*(satVeineuse(S.tonus||0) - satVeineuse(TONUS.veineuxTonusRef));
   }
   function x0Patient(v, pat){
     return REMPL.x0 + volemieApparente(v, pat)/(REMPL.Vk75*((pat&&pat.poids)||75)/75);
@@ -2902,7 +2927,6 @@ const ENGINE = (function(){
     return {
       chrono:  TONUS.chrono *t*(bras.chrono ||1),
       ino:     TONUS.ino    *t*(bras.ino    ||1),
-      veineux: TONUS.veineux*t*(bras.veineux||1),
       rvs:     TONUS.rvs    *t*(bras.rvs    ||1)
     };
   }
@@ -3182,7 +3206,6 @@ const ENGINE = (function(){
       const passeBeta2 = 1 - 0.75*Math.max(0, Math.min(0.9, M.bBloc||0));
       M.chrono = (M.chrono||0) + eT.chrono*passeBeta2;
       M.ino    = (M.ino||0)    + eT.ino*passeBeta2;
-      M.prech  = (M.prech||0)  + eT.veineux;
       M.rvs    = (M.rvs||0)    + eT.rvs + ANGIO.kRvs*defRel*(bras.angio||1)
                  - blocSra*(ANGIO.kBase*Math.min(1, prof0/0.60) + (ANGIO.kHypo * _sens.kHypoMult)*defHill + ANGIO.kDef*defRel);
       traitsCas.forEach(tr=>{ const m = MODULATEURS[tr]; if(m && m.rvsBase) M.rvs = (M.rvs||0) + m.rvsBase; });
@@ -4159,7 +4182,7 @@ const TELEMETRY = (function(){
 // ============================================================================
 const UI = (function(){
   const { VIGNETTES, SEQUENCES, MEDICAMENTS, MODULATEURS, CINETIQUES, DOSES_REFERENCE, BORNES_ATLAN, REGLAGES, FAMILLES, PLATEAU, O2_PALIERS, DOMAINES, REPONSES_AUTORISEES_2ANS } = DATA;
-  const { ACCEL, PHARMA, ORDRE_IMPOSE, REGLAGES_RESPI, MODES_MODIFIABLES, ENDPOINT, AL, AL_VENT, PNI, NMT_INTERVALLE, NAD_CONC, FATIGUE_TOUX, EVEIL } = PARAMS;
+  const { ACCEL, PHARMA, ORDRE_IMPOSE, REGLAGES_RESPI, MODES_MODIFIABLES, ENDPOINT, AL, AL_VENT, PNI, NMT_INTERVALLE, NAD_CONC, FATIGUE_TOUX, TOUX_CONTACT, EVEIL } = PARAMS;
   const RESPI_COMPLET = (REGLAGES_RESPI === "tous");
   const FENETRE_SCOPE = 7;
   const FENETRE_VENT  = 28;
@@ -5302,7 +5325,9 @@ const UI = (function(){
     svg.classList.toggle("sue", ag >= 2 && ev > 0.5);
 
     const surSonde = (P.mode !== "Extubé") || !!P.masqueFacial;
-    svg.classList.toggle("tousse", !!P.toux || (g.exc >= 0.50 && surSonde));
+    const buteSonde = (g.exc >= 0.50 && surSonde);
+    svg.classList.toggle("tousse", buteSonde);
+    svg.classList.toggle("quinte", !!P.toux && !buteSonde);
     svg.classList.toggle("deglutit", g.deg >= 0.45 || (!!reaction && g.deg >= 0.12));
     svg.classList.toggle("obstrue", obs >= 0.5);
     svg.classList.toggle("apnee", (P.tSansCycle||0) > 15 && ENGINE.effortPatient() < 1.5);
@@ -5394,12 +5419,11 @@ const UI = (function(){
   }
   function brasEnMouvement(){ return phaseMain() > 0; }
 
-  function declencherToux(duree){
+  function declencherToux(dureeS){
     const P = ENGINE.P();
-    const ms = duree||6000;
     S.fatigueToux = Math.min(1, (S.fatigueToux||0) + FATIGUE_TOUX.parQuinte);
     P.toux = true;
-    S.touxFin = (S.tSim||0) + ms/1000;
+    S.touxFin = (S.tSim||0) + dureeS;
     dessinerRespi();
   }
 
@@ -5418,8 +5442,12 @@ const UI = (function(){
     const obeit = g.ordres > 0.50;
     S.toucheEnCours = {zone, t:S.tSim||0, t0:Date.now()/1000, repond:eveille, obeit};
     const peutTousser = ((P.tofRatio!=null ? P.tofRatio : 1) - 0.30)/0.60 > 0.25;
-    if(!P.toux && peutTousser && eveille && P.mode!=="Extubé" && !P.masqueFacial && (g.exc > 0.25 || g.orient > 0.25))
-      declencherToux(6000);
+    const niveau = Math.max(g.exc, g.orient);
+    if(!P.toux && peutTousser && eveille && P.mode!=="Extubé" && !P.masqueFacial && niveau > 0.25){
+      const pToux = (TOUX_CONTACT.p[zone]||0) * Math.min(1, (niveau - 0.25)/(TOUX_CONTACT.eveilPlein - 0.25));
+      if(ENGINE.rand() < pToux)
+        declencherToux(TOUX_CONTACT.dureeMin + ENGINE.rand()*(TOUX_CONTACT.dureeMax - TOUX_CONTACT.dureeMin));
+    }
     const issue = (z.teste === "ordre")
       ? (obeit ? " — il serre la main" : (eveille ? " — il bouge, sans répondre à l'ordre" : " — aucune réaction"))
       : (z.teste === "paupiere")
