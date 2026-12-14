@@ -834,7 +834,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v261";
+const VERSION = "v263";
 const VERSION_DATE = "2026-12-14";
 
 // ============================================================================
@@ -3491,8 +3491,7 @@ const ENGINE = (function(){
       let th;
       if(o.Gms){
         const hrRef = Math.max(20, Math.min(200, HRi));
-        // Réponse vagale plus vive sur poussée hypertensive aiguë (dev > 0) que le baroréflexe soutenu en hypotension
-        const gainSens = (dev > 0) ? 0.90 : EVEIL.baroSoutenu;
+        const gainSens = (dev > 0) ? 0.50 : EVEIL.baroSoutenu;
         const pente = o.Gms*gainSens*hrRef*hrRef/60000;
         const A = (dev < 0) ? EVEIL.baroPlateauHaut : EVEIL.baroPlateauBas;
         th = A*Math.tanh(-pente*dev/A);
