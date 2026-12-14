@@ -182,6 +182,9 @@ button{font-family:inherit;}
 .case-cote b{display:block; font-size:.78rem;}
 .c-ecg{color:var(--ecg);} .c-art{color:var(--art);} .c-pleth{color:var(--pleth);} .c-pni{color:var(--pni);}
 .c-nmt{color:#c9a4ff;} .c-nmt span{opacity:.8;}
+.c-nmt.fr-extube{color:#ffffff;}
+.c-nmt.fr-extube b{font-size:1.05rem; color:#ffffff;}
+.c-nmt.fr-extube span{color:#ffffff; opacity:.9;}
 .alarme .case-val{animation:clign .9s infinite; background:rgba(224,197,58,.18); border-radius:3px; padding:0 4px; margin:0 -4px;}
 .alarme-rouge .case-val{background:rgba(214,45,32,.30);}
 @keyframes clign{50%{opacity:.5;}}
@@ -657,6 +660,17 @@ textarea.csv{width:100%; height:150px; background:var(--csv-fond); color:var(--c
   .vp-main-img{transition:none;}
 }
 
+.tuto-cadre{
+  position:relative; width:100%; background:#060a10; border:1px solid var(--bord);
+  border-radius:10px; overflow:hidden; margin:12px 0 14px;
+}
+.tuto-cadre video{
+  display:block; width:100%; max-height:62vh; background:#000;
+}
+.tuto-secours{
+  padding:12px 14px; font-size:.88rem; color:var(--texte-doux);
+}
+
 /* Échelle globale */
 html{
   --ech:.7;
@@ -670,7 +684,6 @@ html{
 <div class="app">
 
   <section id="ec-accueil" class="ecran actif">
-    
     <div id="alerte-fichier" style="display:none;border-left:3px solid #e8c37a;
          background:rgba(232,195,122,.08);padding:12px 14px;border-radius:9px;margin-bottom:16px">
       <b style="color:#e8c37a">Cette page a été ouverte depuis un fichier enregistré sur l'appareil.</b>
@@ -679,15 +692,25 @@ html{
       communiqué — il commence par <code>https://</code>. Si vous continuez quand même, il faudra
       copier le texte affiché à la fin et nous l'envoyer à la main.</p>
     </div>
-    <h1>Instabilité hémodynamique à l'émergence</h1>
-    <p>Cinq situations de fin d'intervention. Le scope et le respirateur évoluent en temps réel : vous décidez, la situation réagit.</p>
-    <p>Comptez environ dix minutes. Il n'y a pas de bonne réponse attendue — c'est votre pratique réelle qui nous intéresse.</p>
-    <div class="dossier">
-      <div class="dossier-ligne"><dt>Recueil</dt><dd>Anonyme. Aucune donnée permettant de vous identifier n'est collectée.</dd></div>
-      <div class="dossier-ligne"><dt>Usage</dt><dd>Mémoire professionnel IADE, Université Paris Cité.</dd></div>
-      <div class="dossier-ligne"><dt>Envoi</dt><dd>Vos réponses partent automatiquement à la fin. Rien à faire de votre côté.</dd></div>
+    <p>Vous vous trouvez sur la page d'accueil d'un simulateur de prise en charge d'un patient en phase d'émergence.</p>
+    <p>Pour notre mémoire EIADE nous cherchons à observer votre prise en charge lors de cette phase.</p>
+    <p>Afin de simplifier la prise en main de notre outil nous avons réalisé un tutoriel, cliquez ci-dessous pour le découvrir.</p>
+    <button class="btn btn-primaire" onclick="App.ouvrirTutoriel()">Découvrir le tutoriel</button>
+    <p>Ceci reste une simulation, certaines actions ne sont pas disponibles.</p>
+    <p>Merci d'avance pour votre participation !</p>
+  </section>
+
+  <section id="ec-tutoriel" class="ecran">
+    <h1>Tutoriel vidéo</h1>
+    <p class="note">Visionnez la présentation de l'outil avant de renseigner votre profil et de démarrer.</p>
+    <div class="tuto-cadre">
+      <video id="tuto-video" controls playsinline preload="metadata">
+        <source src="tutoriel.mp4" type="video/mp4">
+        <p class="tuto-secours">Votre navigateur ne peut pas lire la vidéo intégrée. Vérifiez que le fichier <code>tutoriel.mp4</code> est présent à côté de la page HTML.</p>
+      </video>
     </div>
-    <button class="btn btn-primaire" onclick="App.commencer()">Commencer</button>
+    <button class="btn btn-primaire" onclick="App.continuerDepuisTutoriel()">Continuer vers le profil</button>
+    <button class="btn btn-retour" onclick="App.aller('accueil')">Retour à l'accueil</button>
   </section>
 
   <section id="ec-profil" class="ecran">
@@ -900,7 +923,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v276";
+const VERSION = "v286";
 const VERSION_DATE = "2026-12-14";
 
 // ============================================================================
@@ -3691,7 +3714,7 @@ const ENGINE = (function(){
     S.agitationDrive = agitationDrive;
     P.agitation = Math.round(Math.max(0, Math.min(3, forceMotrice*tenueVAS*agitationDrive)));
 
-    cible.fr = chaineVentilatoire().patron.fr;
+    cible.fr = (effortPatient() <= 0.05 || commandeCentrale().ve <= 0.05) ? 0 : chaineVentilatoire().patron.fr;
 
     const Csp = (P.compliance||55)/1000;
     majCurarisation(dt);
@@ -3861,7 +3884,7 @@ const ENGINE = (function(){
     }
 
     if(!o.preop){
-      if(cible.fr!=null) derive("fr", dt, bruit);
+      if(cible.fr!=null) derive("fr", dt, cible.fr > 0 ? bruit : false);
       [["fc",HEMO.tauFc],["pas",HEMO.tauPa],["pad",HEMO.tauPa]].forEach(([k,tau])=>{
         if(cible[k]==null) return;
         if(P[k]==null) P[k] = cible[k];
@@ -5605,7 +5628,7 @@ const UI = (function(){
     return t;
   }
   const ECRANS_THEME_AUTORISES = ["accueil", "profil", "hub"];
-  const ECRANS_THEME_MASQUES = ["scene", "dossier"];
+  const ECRANS_THEME_MASQUES = ["scene", "dossier", "casfin"];
   function majEtatThemeBouton(nomEcran){
     const ecranActif = nomEcran || (function(){
       const el = document.querySelector(".ecran.actif");
@@ -6254,7 +6277,7 @@ const UI = (function(){
       : '<b class="'+(aArtere()?'':'pni-val')+'">'+Math.round(P.pniS)+'/'+Math.round(P.pniD)+'</b>'+
         '<span class="pni-pam">('+Math.round((P.pniS+2*P.pniD)/3)+')</span>';
     const autoMin = Math.round((PNI.intervalle/60)*10)/10;
-    return '<span class="pni-g">'+tete+'il y a '+Math.round((P.pniT||0)/ACCEL)+' s · auto '+autoMin+' min</span>'+
+    return '<span class="pni-g">'+tete+'il y a '+Math.round(P.pniT||0)+' s · auto '+autoMin+' min</span>'+
            '<span class="pni-l2">'+val+'</span></span>'+limD+rendrePniHist()+'<em class="tap">Mesurer</em>';
   }
   function gonflagePni(){
@@ -6312,7 +6335,11 @@ const UI = (function(){
 
   function rendreNmt(){
     const P = ENGINE.P();
-    if(P.mode === "Extubé" || P.masqueFacial) return '<span>NMT</span><b style="font-size:.6rem">—</b>';
+    if(P.mode === "Extubé"){
+      const frVal = P.acr ? "0" : String(Math.round(Math.max(0, P.fr || 0)));
+      return '<span>FR</span><b>'+frVal+'</b><span>/min</span>';
+    }
+    if(P.masqueFacial) return '<span>NMT</span><b style="font-size:.6rem">—</b>';
     if(P.nmtEnCours) return '<span>NMT</span><b style="font-size:.6rem">—</b><em class="tap encours">en cours</em>';
     if(P.nmtEchec) return '<span>NMT</span><b>-?-</b><span style="opacity:.75">mouvement</span><em class="tap">auto '+NMT_INTERVALLE+' s</em>';
     if(P.tofFait) return '<span>TOF</span><b>'+P.tofCompte+'/4</b>'+(P.tofRatio!=null?'<span>'+Math.round(P.tofRatio*100)+' %</span>':'')+'<em class="tap">auto '+NMT_INTERVALLE+' s</em>';
@@ -6369,7 +6396,7 @@ const UI = (function(){
           '<div class="case-val"><span class="case-chiffre">'+Math.round(P.spo2)+'</span></div></div>'+
       '</div></div>'+
       '<div class="bas-scope">'+
-        '<div class="c-nmt" id="nmt-case" onclick="App.lancerTof()">'+rendreNmt()+'</div>'+
+        '<div class="c-nmt'+(ENGINE.P().mode==="Extubé"?" fr-extube":"")+'" id="nmt-case" onclick="App.lancerTof()">'+rendreNmt()+'</div>'+
         '<div class="c-pni'+(alPni?" pni-alarme":"")+'" id="pni-case" onclick="App.lancerPni()">'+rendrePni()+'</div>'+
       '</div>'+
       '<div class="touches">'+
@@ -6425,6 +6452,8 @@ const UI = (function(){
       ba.classList.toggle("al-rouge-txt", !alarmesEnPause() && rouges.length>0);
       ba.classList.toggle("al-jaune-txt", !alarmesEnPause() && !rouges.length && jaunes.length>0);
     }
+    const nc = $("nmt-case");
+    if(nc){ nc.innerHTML = rendreNmt(); nc.classList.toggle("fr-extube", P.mode === "Extubé"); }
     const pc = $("pni-case");
     if(pc){ pc.innerHTML = rendrePni();
       pc.classList.toggle("pni-alarme", !aArtere() && !P.pniEnCours && !P.pniEchec && (P.pniS>AL.sysHaute || P.pniS<AL.sysBasse)); }
@@ -7670,6 +7699,8 @@ const UI = (function(){
   // Navigation, participant, dossier & envoi
 
   function aller(nom){
+    const vid = $("tuto-video");
+    if(nom !== "tutoriel" && vid && !vid.paused){ try{ vid.pause(); }catch(e){} }
     document.querySelectorAll(".ecran").forEach(e=>e.classList.remove("actif"));
     $("ec-"+nom).classList.add("actif");
     if(nom!=="scene"){ S.reglagesOuverts = false; document.body.style.paddingBottom = ""; }
@@ -7716,6 +7747,23 @@ const UI = (function(){
     return {nom:d.nom, reponse:rep || "Non renseigné"};
   }
 
+  function ouvrirTutoriel(){
+    const pa = participant(), pr = pa.profil || {};
+    S.participant = pa;
+    if(pr.experience && pr.viscerale && pr.orthopedique){
+      S.profil = {experience:pr.experience, viscerale:pr.viscerale, orthopedique:pr.orthopedique};
+    }
+    aller("tutoriel");
+    const vid = $("tuto-video");
+    if(vid){
+      try{ vid.currentTime = 0; const p = vid.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
+    }
+  }
+  function continuerDepuisTutoriel(){
+    const vid = $("tuto-video");
+    if(vid && !vid.paused){ try{ vid.pause(); }catch(e){} }
+    aller("profil");
+  }
   function commencer(){
     const pa = participant(), pr = pa.profil || {};
     if(pr.experience && pr.viscerale && pr.orthopedique){
@@ -8228,9 +8276,9 @@ const UI = (function(){
     validerProfil, choisirCas, consulterDossier, retourHub, ecartSeuil, demarrerScene, retourEtape,
     toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, arreterRemifentanil,
     presserNad, administrer, agir, geste, reglerOxygene, acquitterAlarmes, pauseAlarmes, essaiSon,
-    ouvrirFamille, fermerPanneau, ouvrirArmoire, ouvrirModele, calculer,
+    ouvrirFamille, fermerPanneau, ouvrirArmoire, ouvrirModele, calculer, continuerDepuisTutoriel,
     basculerPatient, fermerPatient, reessayer, telecharger, terminer,
-    lancerPni, lancerTof, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, annulerPanneau,
+    ouvrirTutoriel, lancerPni, lancerTof, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, annulerPanneau,
     observations, accorder, SON, TONALITES, hauteurQrs, niveauAlarmeSon, majSon, cycleAlarme, volumeAlarme,
     alarmesEnPause, messagesAlarme, alarmesCourantes, bancEchelles, ECHELLE, AUTO, majEchelles,
     lireTheme, appliquerTheme, basculerTheme
