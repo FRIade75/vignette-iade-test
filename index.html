@@ -32,6 +32,7 @@
   --frise-fond:#141c26; --frise-bord:#2b4a6f; --frise-cat:#7d93ab;
   --num-fond:#22303e; --fait-fond:#1d4a2c; --fait-texte:#8fe0a5;
   --verrou-fond:#3a2f1c; --verrou-texte:#d8b47a;
+  --cache-fond:repeating-linear-gradient(-45deg, rgba(255,255,255,.02) 0 10px, rgba(255,255,255,.055) 10px 20px), var(--surface);
   --test-bord:#4a6a8c; --test-num-fond:#1f3246; --test-num-texte:#9fd0ff;
   --reglage-fond:#67ab55; --reglage-texte:#7fd894;
   --majeur-teinte:rgba(201,118,47,.14); --extuber-bg1:rgba(201,118,47,.20); --extuber-bg2:rgba(201,118,47,.07);
@@ -57,6 +58,7 @@ html[data-theme="clair"]{
   --frise-fond:#f6f8fa; --frise-bord:#94a3b8; --frise-cat:#475569;
   --num-fond:#e2e8f0; --fait-fond:#dcfce7; --fait-texte:#166534;
   --verrou-fond:#fef3c7; --verrou-texte:#92400e;
+  --cache-fond:repeating-linear-gradient(-45deg, rgba(17,17,17,.02) 0 10px, rgba(17,17,17,.05) 10px 20px), var(--surface);
   --test-bord:#64748b; --test-num-fond:#e2e8f0; --test-num-texte:#1e3a8a;
   --reglage-fond:#2f7d24; --reglage-texte:#1f6e17;
   --majeur-teinte:rgba(201,118,47,.10); --extuber-bg1:rgba(201,118,47,.14); --extuber-bg2:rgba(201,118,47,.05);
@@ -454,11 +456,17 @@ textarea.csv{width:100%; height:150px; background:var(--csv-fond); color:var(--c
 .carte-cas:hover{background:var(--surface-h); border-color:var(--signal);}
 .carte-cas .num{flex:0 0 26px; height:26px; border-radius:50%; background:var(--num-fond); display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; color:var(--texte-doux);}
 .carte-cas[disabled]{opacity:.42; cursor:default;}
+.carte-cas[disabled]:hover{background:var(--surface); border-color:var(--bord);}
 .carte-cas.fait{opacity:.75;}
 .carte-cas.fait .num{background:var(--fait-fond); color:var(--fait-texte);}
 .carte-cas.verrouillee{opacity:.65; border-style:dashed;}
 .carte-cas.verrouillee .num{background:var(--verrou-fond); color:var(--verrou-texte); font-weight:600;}
 .carte-cas.verrouillee .sous{color:var(--verrou-texte);}
+.carte-cas.cachee{opacity:.88; border-style:dashed; background:var(--cache-fond);}
+.carte-cas.cachee:hover{background:var(--cache-fond); border-color:var(--bord);}
+.carte-cas.cachee .num{background:var(--num-fond); color:var(--texte-doux);}
+.carte-cas.cachee .cache-titre{color:var(--texte-doux); font-weight:600; display:inline-flex; align-items:center; gap:6px;}
+.carte-cas.cachee .sous{color:var(--texte-doux); font-weight:500;}
 .carte-cas .sous{display:block; font-size:.76rem; color:var(--texte-doux); margin-top:3px;}
 .hub-sep{font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; color:var(--texte-doux); margin:16px 0 6px; padding-bottom:4px; border-bottom:1px solid var(--bord);}
 .hub-sep:first-child{margin-top:4px;}
@@ -660,17 +668,6 @@ textarea.csv{width:100%; height:150px; background:var(--csv-fond); color:var(--c
   .vp-main-img{transition:none;}
 }
 
-.tuto-cadre{
-  position:relative; width:100%; background:#060a10; border:1px solid var(--bord);
-  border-radius:10px; overflow:hidden; margin:12px 0 14px;
-}
-.tuto-cadre video{
-  display:block; width:100%; max-height:62vh; background:#000;
-}
-.tuto-secours{
-  padding:12px 14px; font-size:.88rem; color:var(--texte-doux);
-}
-
 /* Échelle globale */
 html{
   --ech:.7;
@@ -698,19 +695,6 @@ html{
     <button class="btn btn-primaire" onclick="App.ouvrirTutoriel()">Découvrir le tutoriel</button>
     <p>Ceci reste une simulation, certaines actions ne sont pas disponibles.</p>
     <p>Merci d'avance pour votre participation !</p>
-  </section>
-
-  <section id="ec-tutoriel" class="ecran">
-    <h1>Tutoriel vidéo</h1>
-    <p class="note">Visionnez la présentation de l'outil avant de renseigner votre profil et de démarrer.</p>
-    <div class="tuto-cadre">
-      <video id="tuto-video" controls playsinline preload="metadata">
-        <source src="tutoriel.mp4" type="video/mp4">
-        <p class="tuto-secours">Votre navigateur ne peut pas lire la vidéo intégrée. Vérifiez que le fichier <code>tutoriel.mp4</code> est présent à côté de la page HTML.</p>
-      </video>
-    </div>
-    <button class="btn btn-primaire" onclick="App.continuerDepuisTutoriel()">Continuer vers le profil</button>
-    <button class="btn btn-retour" onclick="App.aller('accueil')">Retour à l'accueil</button>
   </section>
 
   <section id="ec-profil" class="ecran">
@@ -812,31 +796,27 @@ html{
     <p id="dos-intro"></p>
 
     <div class="champ" id="dos-seuil-champ" hidden>
-      <label>Pour CE patient : quelle est la tolérance maximale que vous vous accordez avant de <b>renoncer à extuber</b> ?</label>
+      <label for="q-seuil-var-pct">Pour CE patient : quel pourcentage maximal de variation par rapport à la valeur de référence (entrée au bloc) tolérez-vous pour <b>extuber</b> ?</label>
       <p class="note" id="dos-seuil-repos"></p>
+      <div class="seuil-paire" style="margin-bottom:14px;">
+        <span class="seuil-champ" style="grid-column:1 / -1;"><label for="q-seuil-var-pct">PA / FC</label>
+          <span class="seuil-boite">
+            <input id="q-seuil-var-pct" type="number" inputmode="numeric" min="0" max="100" step="1"><u>± %</u></span></span>
+      </div>
+      <label>À quels seuils <b>renoncez-vous à extuber</b> ?</label>
       <div class="seuil-paire">
-
         <span class="seuil-champ"><label for="q-seuil-pam-bas">PAM minimale</label>
           <span class="seuil-boite">
-            <input id="q-seuil-pam-bas" type="number" inputmode="numeric" min="10" max="250" step="1"
-                   oninput="App.ecartSeuil()"><u>mmHg</u></span>
-          <span class="seuil-ecart" id="ec-seuil-pam-bas"></span></span>
+            <input id="q-seuil-pam-bas" type="number" inputmode="numeric" min="10" max="250" step="1"><u>mmHg</u></span></span>
         <span class="seuil-champ"><label for="q-seuil-pas-haut">PAS maximale</label>
           <span class="seuil-boite">
-            <input id="q-seuil-pas-haut" type="number" inputmode="numeric" min="10" max="300" step="1"
-                   oninput="App.ecartSeuil()"><u>mmHg</u></span>
-          <span class="seuil-ecart" id="ec-seuil-pas-haut"></span></span>
+            <input id="q-seuil-pas-haut" type="number" inputmode="numeric" min="10" max="300" step="1"><u>mmHg</u></span></span>
         <span class="seuil-champ"><label for="q-seuil-fc-bas">FC minimale</label>
           <span class="seuil-boite">
-            <input id="q-seuil-fc-bas" type="number" inputmode="numeric" min="10" max="200" step="1"
-                   oninput="App.ecartSeuil()"><u>/min</u></span>
-          <span class="seuil-ecart" id="ec-seuil-fc-bas"></span></span>
-        
+            <input id="q-seuil-fc-bas" type="number" inputmode="numeric" min="10" max="200" step="1"><u>/min</u></span></span>
         <span class="seuil-champ"><label for="q-seuil-fc-haut">FC maximale</label>
           <span class="seuil-boite">
-            <input id="q-seuil-fc-haut" type="number" inputmode="numeric" min="10" max="300" step="1"
-                   oninput="App.ecartSeuil()"><u>/min</u></span>
-          <span class="seuil-ecart" id="ec-seuil-fc-haut"></span></span>
+            <input id="q-seuil-fc-haut" type="number" inputmode="numeric" min="10" max="300" step="1"><u>/min</u></span></span>
       </div>
     </div>
     
@@ -923,8 +903,8 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v286";
-const VERSION_DATE = "2026-12-14";
+const VERSION = "v294";
+const VERSION_DATE = "2026-12-16";
 
 // ============================================================================
 // COUCHE 1 — DATA : Données pures des cas cliniques, molécules et règles
@@ -1368,10 +1348,10 @@ const DATA = (function(){
 ];
 
   const SEQUENCES = Object.freeze([
-    Object.freeze(["A","C","B","D"]),
-    Object.freeze(["B","D","A","C"]),
-    Object.freeze(["C","A","D","B"]),
-    Object.freeze(["D","B","C","A"])
+    Object.freeze(["A","B","D","C"]),
+    Object.freeze(["B","C","A","D"]),
+    Object.freeze(["C","D","B","A"]),
+    Object.freeze(["D","A","C","B"])
   ]);
 
   const MEDICAMENTS = {
@@ -1900,7 +1880,7 @@ const DATA = (function(){
 const PARAMS = Object.freeze({
   ACCEL: 1.5,
   PHARMA: 1,
-  ORDRE_IMPOSE: false,
+  ORDRE_IMPOSE: true,
   REGLAGES_RESPI: "tous",
   MODES_MODIFIABLES: true,
   ENDPOINT: "https://script.google.com/macros/s/AKfycbwzjs0-EHt-wDIruM7Erut1Md4lggkBJiRn6ytjfGkrzY8m_tRkqjNovYYIGzgRpuIZ/exec",
@@ -5284,6 +5264,7 @@ const TELEMETRY = (function(){
       bloc_pad:   ((v.preop||{}).bloc||{}).pad ?? "",
       bloc_fc:    ((v.preop||{}).bloc||{}).fc  ?? "",
       debut_iso:S.debutISO||"", fuseau_min:(S.fuseauMin!=null?S.fuseauMin:""),
+      variation_visee_pct: dSeuil.varPct ?? "",
       seuil_pas_haut:     dSeuil.pasHaut ?? "",
       seuil_pas_haut_pct: dSeuil.pasHautPct ?? "",
       seuil_pam_bas:      dSeuil.pamBas ?? "",
@@ -5509,14 +5490,14 @@ const TELEMETRY = (function(){
     const p = payload(0, iface);
     let out="participant;session;version;interface;date;experience;viscerale;orthopedique;"+
             "vignette;code;bloc_pas;bloc_pad;bloc_fc;"+
-            "debut_iso;fin_iso;fuseau_min;seuil_pas_haut;seuil_pas_haut_pct;seuil_pam_bas;seuil_pam_bas_pct;seuil_fc_haut;seuil_fc_haut_pct;seuil_fc_bas;seuil_fc_bas_pct;delta_pas_haut;delta_pam_bas;delta_fc_haut;delta_fc_bas;hors_seuil_declare;sequence;rang;etape;categorie;nature;cible;action;delai_s;FC;PAS;PAD;PAM;SpO2;FR;PNI_S;PNI_D;PNI_age_s\n";
+            "debut_iso;fin_iso;fuseau_min;variation_visee_pct;seuil_pas_haut;seuil_pas_haut_pct;seuil_pam_bas;seuil_pam_bas_pct;seuil_fc_haut;seuil_fc_haut_pct;seuil_fc_bas;seuil_fc_bas_pct;delta_pas_haut;delta_pam_bas;delta_fc_haut;delta_fc_bas;hors_seuil_declare;sequence;rang;etape;categorie;nature;cible;action;delai_s;FC;PAS;PAD;PAM;SpO2;FR;PNI_S;PNI_D;PNI_age_s\n";
     p.journal.forEach(l=>{
       out+=[l.participant||p.participant||"",p.session,p.version,p.interface,p.date,p.profil.experience,
         p.profil.viscerale||"", p.profil.orthopedique||"",
         l.vignette,l.code,
         l.bloc_pas||"",l.bloc_pad||"",l.bloc_fc||"",
         l.debut_iso||"",(p.horodatage[l.vignette]||{}).fin||"",
-        l.fuseau_min,l.seuil_pas_haut,l.seuil_pas_haut_pct,l.seuil_pam_bas,l.seuil_pam_bas_pct,
+        l.fuseau_min,l.variation_visee_pct!=null?l.variation_visee_pct:"",l.seuil_pas_haut,l.seuil_pas_haut_pct,l.seuil_pam_bas,l.seuil_pam_bas_pct,
         l.seuil_fc_haut,l.seuil_fc_haut_pct,l.seuil_fc_bas,l.seuil_fc_bas_pct,
         l.delta_pas_haut!=null?l.delta_pas_haut:"",l.delta_pam_bas!=null?l.delta_pam_bas:"",
         l.delta_fc_haut!=null?l.delta_fc_haut:"",l.delta_fc_bas!=null?l.delta_fc_bas:"",
@@ -5561,7 +5542,7 @@ const TELEMETRY = (function(){
 })();
 
 // ============================================================================
-// COUCHE 4 — UI : Vue réactive, moniteurs, son, patient, navigation & recueil
+// COUCHE 4 — UI : Vue réactive, moniteurs, son, patient, navigation & base de données
 // ============================================================================
 const UI = (function(){
   const { VIGNETTES, SEQUENCES, MEDICAMENTS, MODULATEURS, CINETIQUES, DOSES_REFERENCE, BORNES_ATLAN, REGLAGES, FAMILLES, PLATEAU, O2_PALIERS, DOMAINES, REPONSES_AUTORISEES_2ANS } = DATA;
@@ -5674,7 +5655,7 @@ const UI = (function(){
 
   function numeroSequence(){
     const u = (typeof location!=="undefined" ? ((location.search||"")+" "+(location.hash||"")) : "");
-    const m = u.match(/seq[=-]([1-4])/);
+    const m = u.match(/(?:seq|carre|latin)[=-]([1-4])/i);
     return m ? +m[1] : 1 + Math.floor(Math.random()*4);
   }
   function ordreDePassage(n){
@@ -7699,8 +7680,6 @@ const UI = (function(){
   // Navigation, participant, dossier & envoi
 
   function aller(nom){
-    const vid = $("tuto-video");
-    if(nom !== "tutoriel" && vid && !vid.paused){ try{ vid.pause(); }catch(e){} }
     document.querySelectorAll(".ecran").forEach(e=>e.classList.remove("actif"));
     $("ec-"+nom).classList.add("actif");
     if(nom!=="scene"){ S.reglagesOuverts = false; document.body.style.paddingBottom = ""; }
@@ -7753,15 +7732,6 @@ const UI = (function(){
     if(pr.experience && pr.viscerale && pr.orthopedique){
       S.profil = {experience:pr.experience, viscerale:pr.viscerale, orthopedique:pr.orthopedique};
     }
-    aller("tutoriel");
-    const vid = $("tuto-video");
-    if(vid){
-      try{ vid.currentTime = 0; const p = vid.play(); if(p && p.catch) p.catch(()=>{}); }catch(e){}
-    }
-  }
-  function continuerDepuisTutoriel(){
-    const vid = $("tuto-video");
-    if(vid && !vid.paused){ try{ vid.pause(); }catch(e){} }
     aller("profil");
   }
   function commencer(){
@@ -7818,14 +7788,32 @@ const UI = (function(){
     montrerHub();
   }
 
+  function situationCachee(idx){
+    if(!(ORDRE_IMPOSE && !MODE_ESSAI)) return null;
+    const v = VIGNETTES[idx];
+    if(!v || !v.analysee || S.faits[v.id] || domaineVerrouille(v)) return null;
+    const ordre = S.ordre || ordreDePassage(S.sequence || (S.sequence=numeroSequence()));
+    const casEval = ordre.filter(i => VIGNETTES[i] && VIGNETTES[i].analysee);
+    const k = casEval.indexOf(idx);
+    if(k <= 0) return null;
+    const precedentesOk = casEval.slice(0, k).every(j => S.faits[VIGNETTES[j].id] || !!domaineVerrouille(VIGNETTES[j]));
+    if(precedentesOk) return null;
+    let prevNum = k;
+    for(let p = k - 1; p >= 0; p--){
+      if(!domaineVerrouille(VIGNETTES[casEval[p]])){ prevNum = p + 1; break; }
+    }
+    return {num: k + 1, apres: prevNum};
+  }
+
   function montrerHub(){
     const ordre = S.ordre || (S.ordre = ordreDePassage(S.sequence || (S.sequence=numeroSequence())));
+    const imposerOrdre = ORDRE_IMPOSE && !MODE_ESSAI;
     const bloquee = idx => !!domaineVerrouille(VIGNETTES[idx]);
     const proposables = ordre.filter(i=>!bloquee(i));
     const faits = proposables.filter(i=>S.faits[VIGNETTES[i].id]).length;
     $("hub-etat").textContent = faits===0
-      ? (ORDRE_IMPOSE ? "Les situations s'enchaînent dans un ordre imposé. La première sert à prendre l'outil en main."
-                      : "Essai : ordre libre. En recueil, la séquence tirée au sort sera imposée, et la première situation servira à prendre l'outil en main.")
+      ? (imposerOrdre ? "Les situations de l'étude sont masquées et se débloquent l'une après l'autre selon l'ordre tiré au sort. Vous pouvez commencer par la prise en main ou directement par la situation 1."
+                      : "Essai : ordre libre. En base de données, les situations 2, 3 et 4 sont masquées et se débloquent successivement après la situation 1.")
       : faits+" situation"+(faits>1?"s":"")+" sur "+proposables.length+" terminée"+(faits>1?"s":"");
 
     const pa = S.participant || (S.participant = participant());
@@ -7844,10 +7832,18 @@ const UI = (function(){
           '<button type="button" onclick="App.corrigerProfil()">Corriger</button> · <button type="button" onclick="App.ouvrirCode()">J\'ai commencé sur un autre appareil</button></p>';
     }
 
+    const iconeCadenas = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
     const carteHtml = (idx, rang, numAffiche) => {
       const v = VIGNETTES[idx], fait = S.faits[v.id], verrou = domaineVerrouille(v);
       const estTest = !v.analysee;
-      const suivante = !fait && !verrou && (!ORDRE_IMPOSE || ordre.slice(0,rang).every(j=>S.faits[VIGNETTES[j].id] || bloquee(j)));
+      const cache = situationCachee(idx);
+      const suivante = !fait && !verrou && !cache;
+      if(cache){
+        return '<button class="carte-cas cachee" disabled>'+
+          '<span class="num">'+numAffiche+'</span>'+
+          '<span><span class="cache-titre">'+iconeCadenas+'Situation '+numAffiche+'</span>'+
+          '<span class="sous">Débloquée après la situation '+cache.apres+'</span></span></button>';
+      }
       return '<button class="carte-cas'+(estTest?" carte-test":"")+(fait?" fait":"")+(verrou?" verrouillee":"")+'"'+(suivante ? ' onclick="App.choisirCas('+idx+')"' : ' disabled')+'>'+
         '<span class="num">'+(fait?"✓":(verrou?"–":(estTest?"Test":numAffiche)))+'</span><span>'+v.titre+'<span class="sous">'+
         (verrou ? "Non proposée : vous n'avez pas pris en charge de "+verrou.nom+" récemment" : fait ? "Terminée" : suivante ? v.sousTitre : "à venir")+'</span></span></button>';
@@ -7879,7 +7875,10 @@ const UI = (function(){
     ecrireParticipant(pa); S.participant = pa;
     montrerHub();
   }
-  function choisirCas(i){ S.vignette = i; S.rang = (S.ordre || []).indexOf(i) + 1; montrerDossier(); }
+  function choisirCas(i){
+    if(situationCachee(i)) return;
+    S.vignette = i; S.rang = (S.ordre || []).indexOf(i) + 1; montrerDossier();
+  }
   function consulterDossier(){ montrerDossier(true); }
   function retourHub(){ montrerHub(); }
 
@@ -7898,16 +7897,7 @@ const UI = (function(){
     const fc  = (r.fc!=null)  ? r.fc  : e.fc;
     return {pas:(pas!=null) ? pas : null, pam:(pas!=null && pad!=null) ? (pas + 2*pad)/3 : null, fc:(fc!=null) ? fc : null};
   }
-  function ecartSeuil(){
-    const base = reposSeuil();
-    CHAMPS_SEUIL.forEach(([ide, idz, quoi])=>{
-      const i=$(ide), z=$(idz); if(!i||!z) return;
-      const val = parseFloat(i.value), b = base[quoi];
-      if(!b || !isFinite(val) || i.value===""){ z.textContent=""; return; }
-      const pc = Math.round((val/b - 1)*100);
-      z.textContent = (pc > 0 ? "+" : "") + pc + " % de la référence (" + Math.round(b) + ")";
-    });
-  }
+  function ecartSeuil(){}
   function montrerDossier(consultation){
     const v=VIGNETTES[S.vignette];
     $("dos-prog").textContent="Situation "+(S.vignette+1)+" sur "+VIGNETTES.length;
@@ -7924,7 +7914,7 @@ const UI = (function(){
       champ.hidden = !!consultation;
       if(!consultation){
         const d = (S.seuils && S.seuils[v.id]) || {};
-        [["q-seuil-pas-haut","pasHaut"],["q-seuil-pam-bas","pamBas"],["q-seuil-fc-haut","fcHaut"],["q-seuil-fc-bas","fcBas"]].forEach(([ide,cle])=>{
+        [["q-seuil-var-pct","varPct"],["q-seuil-pas-haut","pasHaut"],["q-seuil-pam-bas","pamBas"],["q-seuil-fc-haut","fcHaut"],["q-seuil-fc-bas","fcBas"]].forEach(([ide,cle])=>{
           const e=$(ide); if(e) e.value = d[cle]!=null ? d[cle] : "";
         });
         const ref = TELEMETRY.referenceClinique(v);
@@ -7999,22 +7989,25 @@ const UI = (function(){
     majEtatThemeBouton("scene");
     const v0 = VIGNETTES[S.vignette];
     const ch = CHAMPS_SEUIL.map(c => $(c[0]));
+    const chVar = $("q-seuil-var-pct");
     let sd = "";
     if(ch[0]){
       const n = ch.map(e => e ? parseInt(e.value,10) : NaN);
+      const varPct = chVar ? parseInt(chVar.value, 10) : NaN;
       const bornes = {pasHaut:[10,300], pamBas:[10,250], fcHaut:[10,300], fcBas:[10,200]};
       const cles = ["pasHaut","pamBas","fcHaut","fcBas"];
       const noms = {pasHaut:"la PAS maximale que vous tolérez", pamBas:"la PAM minimale que vous tolérez", fcHaut:"la fréquence maximale que vous tolérez", fcBas:"la fréquence minimale que vous tolérez"};
       const errEl = $("dos-err");
       const manquantes = cles.filter((c,i)=> !isFinite(n[i]));
-      if(manquantes.length){
-        if(errEl) errEl.textContent="Merci d'indiquer les quatre valeurs — PAM minimale, PAS maximale, FC minimale et FC maximale — avant de prendre le patient en charge.";
+      if(!isFinite(varPct) || manquantes.length){
+        if(errEl) errEl.textContent="Merci d'indiquer le pourcentage maximal de variation toléré (PA / FC) ainsi que les quatre seuils — PAM minimale, PAS maximale, FC minimale et FC maximale — avant de prendre le patient en charge.";
         return;
       }
       const fautives = cles.filter((c,i)=> !(n[i] >= bornes[c][0] && n[i] <= bornes[c][1]));
-      if(fautives.length){
-        const d = fautives.map(c => noms[c]+" ("+bornes[c][0]+" à "+bornes[c][1]+")");
-        if(errEl) errEl.textContent = (fautives.length===1 ? "Une valeur semble être une faute de frappe : " : "Des valeurs semblent être des fautes de frappe : ")+d.join(" ; ")+".";
+      const erreurs = fautives.map(c => noms[c]+" ("+bornes[c][0]+" à "+bornes[c][1]+")");
+      if(!(varPct >= 0 && varPct <= 100)) erreurs.unshift("le pourcentage maximal de variation PA / FC toléré (0 à 100 %)");
+      if(erreurs.length){
+        if(errEl) errEl.textContent = (erreurs.length===1 ? "Une valeur semble être une faute de frappe : " : "Des valeurs semblent être des fautes de frappe : ")+erreurs.join(" ; ")+".";
         return;
       }
       if(n[3] >= n[2]){
@@ -8025,13 +8018,14 @@ const UI = (function(){
       const b0 = reposSeuil();
       const pct = (val, base) => base ? Math.round((val/base - 1)*100) : "";
       S.seuils[v0.id] = {
+        varPct:varPct,
         pasHaut:n[0], pamBas:n[1], fcHaut:n[2], fcBas:n[3],
         pasHautPct:pct(n[0], b0.pas), pamBasPct:pct(n[1], b0.pam),
         fcHautPct:pct(n[2], b0.fc), fcBasPct:pct(n[3], b0.fc)
       };
       const d = S.seuils[v0.id];
       const sgn = x => (x > 0 ? "+" : "") + x + " %";
-      sd = "tolère jusqu'à "+n[0]+" mmHg de PAS ("+sgn(d.pasHautPct)+"), jusqu'à "+n[1]+" mmHg de PAM ("+sgn(d.pamBasPct)+"), de "+n[3]+" ("+sgn(d.fcBasPct)+") à "+n[2]+"/min ("+sgn(d.fcHautPct)+") de fréquence avant de renoncer à extuber";
+      sd = "tolère ±"+varPct+" % de variation PA/FC par rapport à la référence ; renonce à extuber au-delà de "+n[0]+" mmHg de PAS ("+sgn(d.pasHautPct)+"), sous "+n[1]+" mmHg de PAM ("+sgn(d.pamBasPct)+"), hors "+n[3]+" ("+sgn(d.fcBasPct)+") à "+n[2]+"/min ("+sgn(d.fcHautPct)+") de fréquence";
     }
 
     resetSon(); demarrerSon(); majTouchesAlarme();
@@ -8276,7 +8270,7 @@ const UI = (function(){
     validerProfil, choisirCas, consulterDossier, retourHub, ecartSeuil, demarrerScene, retourEtape,
     toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, arreterRemifentanil,
     presserNad, administrer, agir, geste, reglerOxygene, acquitterAlarmes, pauseAlarmes, essaiSon,
-    ouvrirFamille, fermerPanneau, ouvrirArmoire, ouvrirModele, calculer, continuerDepuisTutoriel,
+    ouvrirFamille, fermerPanneau, ouvrirArmoire, ouvrirModele, calculer,
     basculerPatient, fermerPatient, reessayer, telecharger, terminer,
     ouvrirTutoriel, lancerPni, lancerTof, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, annulerPanneau,
     observations, accorder, SON, TONALITES, hauteurQrs, niveauAlarmeSon, majSon, cycleAlarme, volumeAlarme,
