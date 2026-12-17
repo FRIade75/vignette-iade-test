@@ -693,6 +693,19 @@ html{
     <p>Pour notre mémoire EIADE nous cherchons à observer votre prise en charge lors de cette phase.</p>
     <p>Afin de simplifier la prise en main de notre outil nous avons réalisé un tutoriel, cliquez ci-dessous pour le découvrir.</p>
     <button class="btn btn-primaire" onclick="App.ouvrirTutoriel()">Découvrir le tutoriel</button>
+    <div id="bloc-tutoriel-video" class="panneau" style="display:none; margin-top:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <b class="panneau-titre" style="margin:0;">Tutoriel vidéo de prise en main</b>
+        <button type="button" class="btn-retour" style="width:auto; padding:6px 12px; margin:0;" onclick="App.fermerTutoriel()">Fermer</button>
+      </div>
+      <video id="vid-tutoriel" controls preload="metadata" playsinline style="width:100%; max-height:420px; border-radius:8px; background:#060a10; display:block;" src="./tutoriel.mp4">
+        Votre navigateur ne supporte pas la lecture vidéo HTML5.
+      </video>
+      <p id="tutoriel-secours" class="note" style="display:none; margin-top:8px;">
+        La vidéo <code>./tutoriel.mp4</code> est introuvable à côté de la page ou n'a pas pu être chargée. Vérifiez que le fichier <code>tutoriel.mp4</code> est bien présent dans le même dossier sur GitHub Pages (ou renseignez le chemin de la vidéo).
+      </p>
+      <button type="button" class="btn btn-primaire" style="margin-top:10px;" onclick="App.fermerTutoriel(); App.aller('profil');">Passer au profil</button>
+    </div>
     <p>Ceci reste une simulation, certaines actions ne sont pas disponibles.</p>
     <p>Merci d'avance pour votre participation !</p>
   </section>
@@ -744,12 +757,8 @@ html{
       <label for="q-visc">Dernière fois que vous avez pris en charge une chirurgie viscérale</label>
       <select id="q-visc">
         <option value="">Choisir</option>
-        <option>Cette semaine</option>
-        <option>Ce mois-ci</option>
-        <option>Dans les six derniers mois</option>
-        <option>Entre six mois et deux ans</option>
-        <option>Il y a plus de deux ans</option>
-        <option>Jamais</option>
+        <option>Moins de 2 ans</option>
+        <option>Plus de 2 ans</option>
       </select>
     </div>
 
@@ -757,12 +766,8 @@ html{
       <label for="q-ortho">Dernière fois que vous avez pris en charge une chirurgie orthopédique</label>
       <select id="q-ortho">
         <option value="">Choisir</option>
-        <option>Cette semaine</option>
-        <option>Ce mois-ci</option>
-        <option>Dans les six derniers mois</option>
-        <option>Entre six mois et deux ans</option>
-        <option>Il y a plus de deux ans</option>
-        <option>Jamais</option>
+        <option>Moins de 2 ans</option>
+        <option>Plus de 2 ans</option>
       </select>
     </div>
 
@@ -903,8 +908,8 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v294";
-const VERSION_DATE = "2026-12-16";
+const VERSION = "v296";
+const VERSION_DATE = "2026-12-17";
 
 // ============================================================================
 // COUCHE 1 — DATA : Données pures des cas cliniques, molécules et règles
@@ -1848,7 +1853,7 @@ const DATA = (function(){
   });
 
   const REPONSES_AUTORISEES_2ANS = Object.freeze([
-    "Cette semaine", "Ce mois-ci", "Dans les six derniers mois", "Entre six mois et deux ans"
+    "Moins de 2 ans"
   ]);
 
   const CIBLE_CLASSE = Object.freeze({
@@ -7726,13 +7731,28 @@ const UI = (function(){
     return {nom:d.nom, reponse:rep || "Non renseigné"};
   }
 
+  function fermerTutoriel(){
+    const box = $("bloc-tutoriel-video");
+    const vid = $("vid-tutoriel");
+    if(vid){ try{ vid.pause(); }catch(e){} }
+    if(box) box.style.display = "none";
+  }
   function ouvrirTutoriel(){
     const pa = participant(), pr = pa.profil || {};
     S.participant = pa;
     if(pr.experience && pr.viscerale && pr.orthopedique){
       S.profil = {experience:pr.experience, viscerale:pr.viscerale, orthopedique:pr.orthopedique};
     }
-    aller("profil");
+    const box = $("bloc-tutoriel-video");
+    const vid = $("vid-tutoriel");
+    const sec = $("tutoriel-secours");
+    if(!box || !vid){ aller("profil"); return; }
+    const estOuvert = box.style.display !== "none";
+    if(estOuvert){ fermerTutoriel(); return; }
+    box.style.display = "block";
+    if(sec) sec.style.display = "none";
+    vid.onerror = function(){ if(sec) sec.style.display = "block"; };
+    try{ vid.load(); const prm = vid.play(); if(prm && prm.catch) prm.catch(()=>{}); }catch(e){}
   }
   function commencer(){
     const pa = participant(), pr = pa.profil || {};
@@ -8265,7 +8285,7 @@ const UI = (function(){
   }catch(e){}
 
   return {
-    aller, montrerHub, montrerDossier, dessinerScope, dessinerRespi,
+    aller, ouvrirTutoriel, fermerTutoriel, montrerHub, montrerDossier, dessinerScope, dessinerRespi,
     commencer, reinitialiserEssais, corrigerProfil, ouvrirCode, fermerCode, validerCode,
     validerProfil, choisirCas, consulterDossier, retourHub, ecartSeuil, demarrerScene, retourEtape,
     toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, arreterRemifentanil,
