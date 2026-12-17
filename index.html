@@ -932,7 +932,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v304";
+const VERSION = "v305";
 const VERSION_DATE = "2026-12-17";
 
 // ============================================================================
@@ -1345,20 +1345,20 @@ const DATA = (function(){
     ["Peropératoire",[
       "2 500 mL de Ringer lactate passés au total",
       "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
-      "Noradrénaline diluée (10 µg/mL) débutée en fin d'intervention, titrée à 60 mL/h pour soutenir la pression"
+      "Noradrénaline diluée (10 µg/mL) débutée en fin d'intervention, titrée à 50 mL/h pour soutenir la pression"
     ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être divisée par deux, de 60 à 30 mL/h.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être réduite de 50 à 30 mL/h.",
   etapes:{
     debut:{
       etat:{fc:82, pas:75, pad:51, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:60, apres:30, minutes:0},
+            nadArret:{debit:50, apres:30, minutes:0},
             remplVol:2500, remplVp:625, remplVi:1875,
             hb:9.5,
             pniS:75, pniD:51},
@@ -7987,13 +7987,14 @@ const UI = (function(){
         });
         const ref = TELEMETRY.referenceClinique(v);
         const r0 = v.repos||{}, e0 = ((v.etapes||{}).debut||{}).etat || {};
-        const r = {pas:(e0.pas!=null?e0.pas:r0.pas), pad:(e0.pad!=null?e0.pad:r0.pad), fc:(e0.fc!=null?e0.fc:r0.fc)};
+        const init = ENGINE.enBac(()=>{ ENGINE.initialiserCas(S.vignette, "debut"); const p = ENGINE.P(); return {pas:Math.round(p.pas), pad:Math.round(p.pad), fc:Math.round(p.fc), sexe:p.sexe}; });
+        const r = {pas:(init.pas!=null?init.pas:(e0.pas!=null?e0.pas:r0.pas)), pad:(init.pad!=null?init.pad:(e0.pad!=null?e0.pad:r0.pad)), fc:(init.fc!=null?init.fc:(e0.fc!=null?e0.fc:r0.fc))};
         const z=$("dos-seuil-repos");
         if(z && r.pas!=null){
           const amb = x => '<span style="color:#ff9d5c;font-weight:600;font-variant-numeric:tabular-nums">'+x+'</span>';
           const txtRef = (ref && ref.pas!=null)
             ? ((v.ref==="bloc" ? "Entrée au bloc : " : "Référence : ")+amb(ref.pas+"/"+ref.pad)+" (PAM "+amb(Math.round((ref.pas+2*ref.pad)/3))+"), FC "+amb(ref.fc)+"/min. ") : "";
-          z.innerHTML = txtRef+"Vous le prenez à "+amb(r.pas+"/"+r.pad)+" (PAM "+amb(Math.round((r.pas+2*r.pad)/3))+") pour "+amb(r.fc)+" de fréquence"
+          z.innerHTML = txtRef+(init.sexe==="F" ? "Vous la prenez à " : "Vous le prenez à ")+amb(r.pas+"/"+r.pad)+" (PAM "+amb(Math.round((r.pas+2*r.pad)/3))+") pour "+amb(r.fc)+" de fréquence"
             + (e0.nadDebit ? ", sous noradrénaline à "+amb(e0.nadDebit)+" mL/h."
                : e0.nadArret ? (e0.nadArret.apres
                                   ? ", la noradrénaline venant d'être "+(e0.nadArret.debit === 2*e0.nadArret.apres ? "divisée par deux" : "réduite")+" (de "+amb(e0.nadArret.debit)+" à "+amb(e0.nadArret.apres)+" mL/h)."
