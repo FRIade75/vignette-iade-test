@@ -932,7 +932,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v301";
+const VERSION = "v304";
 const VERSION_DATE = "2026-12-17";
 
 // ============================================================================
@@ -1345,20 +1345,20 @@ const DATA = (function(){
     ["Peropératoire",[
       "2 500 mL de Ringer lactate passés au total",
       "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
-      "Noradrénaline diluée (10 µg/mL) débutée en fin d'intervention, titrée à 50 mL/h pour soutenir la pression"
+      "Noradrénaline diluée (10 µg/mL) débutée en fin d'intervention, titrée à 60 mL/h pour soutenir la pression"
     ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être divisée par deux, de 50 à 25 mL/h.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) vient d'être divisée par deux, de 60 à 30 mL/h.",
   etapes:{
     debut:{
       etat:{fc:82, pas:75, pad:51, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:50, apres:25, minutes:0},
+            nadArret:{debit:60, apres:30, minutes:0},
             remplVol:2500, remplVp:625, remplVi:1875,
             hb:9.5,
             pniS:75, pniD:51},
@@ -2558,7 +2558,7 @@ const ENGINE = (function(){
     const mode = opt.modeForce || P.mode;
     const spontane = (mode==="PSV" || mode==="Man/Spon" || mode==="Extubé");
     const controle = (mode==="VC" || mode==="VC-AF" || mode==="PC");
-    const synchro  = controle && (P.synchro==null || P.synchro >= 0.5);
+    const synchro  = controle && (mode==="VC-AF" || P.synchro==null || P.synchro >= 0.5);
     const rrMin = (P.rrMin!=null ? P.rrMin : 10);
     const frPatient = Math.max(P.fr||14, 1);
     const secours = (mode==="PSV") && frPatient < rrMin;
@@ -2930,7 +2930,7 @@ const ENGINE = (function(){
   function avancerRespi(dt){
     const spontane = (P.mode==="PSV" || P.mode==="Man/Spon" || P.mode==="Extubé");
     const controle = !spontane;
-    const synchro = controle && (P.synchro==null || P.synchro >= 0.5);
+    const synchro = controle && (P.mode==="VC-AF" || P.synchro==null || P.synchro >= 0.5);
     const frPat = Math.max(4, P.fr||12);
     RESPI.phase += dt/Math.max(1.0, RESPI.T);
     if(RESPI.phase < 1) return;
@@ -6362,6 +6362,7 @@ const UI = (function(){
     P.nmtBras = brasEnMouvement();
     if(!auto) TELEMETRY.noter("moniteur", "Mesure TOF déclenchée à la main");
     const el=$("nmt-case"); if(el) el.innerHTML=rendreNmt();
+    const bt=$("btn-tof"); if(bt) bt.textContent='Mesure TOF en cours…';
     const sessionDebut = S.debutISO;
     setTimeout(function(){
       if(S.debutISO !== sessionDebut || ENGINE.P().mode === "Extubé") return;
@@ -6374,6 +6375,7 @@ const UI = (function(){
         if(!auto) TELEMETRY.noter("moniteur", "TOF = "+P.tofCompte+"/4"+(P.tofRatio!=null?" · "+Math.round(P.tofRatio*100)+" %":""), "");
       }
       const el2=$("nmt-case"); if(el2) el2.innerHTML=rendreNmt();
+      const bt2=$("btn-tof"); if(bt2) bt2.textContent=P.tofFait ? 'Remesurer le TOF' : 'Mesurer le TOF';
     }, auto ? 2200 : 4000);
   }
 
@@ -6410,8 +6412,8 @@ const UI = (function(){
         '<div class="c-pni'+(alPni?" pni-alarme":"")+'" id="pni-case" onclick="App.lancerPni()">'+rendrePni()+'</div>'+
       '</div>'+
       '<div class="touches">'+
-        '<button class="touche-active" onclick="App.lancerTof()">'+(P.nmtEnCours ? 'Mesure TOF en cours…' : (P.tofFait ? 'Remesurer le TOF' : 'Mesurer le TOF'))+'</button>'+
-        '<button class="touche-active" onclick="App.lancerPni()">'+(P.pniEnCours ? 'Mesure PNI en cours…' : 'Démarrer PNI')+'</button>'+
+        '<button id="btn-tof" class="touche-active" onclick="App.lancerTof()">'+(P.nmtEnCours ? 'Mesure TOF en cours…' : (P.tofFait ? 'Remesurer le TOF' : 'Mesurer le TOF'))+'</button>'+
+        '<button id="btn-pni" class="touche-active" onclick="App.lancerPni()">'+(P.pniEnCours ? 'Mesure PNI en cours…' : 'Démarrer PNI')+'</button>'+
       '</div>';
 
     const dureeFc = ()=> (ENGINE.P().acr && ENGINE.P().acr.rythme!=="AESP") ? 1.0 : 60/Math.max(ENGINE.P().fc,25);
@@ -6467,6 +6469,10 @@ const UI = (function(){
     const pc = $("pni-case");
     if(pc){ pc.innerHTML = rendrePni();
       pc.classList.toggle("pni-alarme", !aArtere() && !P.pniEnCours && !P.pniEchec && (P.pniS>AL.sysHaute || P.pniS<AL.sysBasse)); }
+    const bt = $("btn-tof");
+    if(bt) bt.textContent = P.nmtEnCours ? 'Mesure TOF en cours…' : (P.tofFait ? 'Remesurer le TOF' : 'Mesurer le TOF');
+    const bp = $("btn-pni");
+    if(bp) bp.textContent = P.pniEnCours ? 'Mesure PNI en cours…' : 'Démarrer PNI';
   }
 
   // Respirateur & alarmes ventilatoires
@@ -6850,6 +6856,7 @@ const UI = (function(){
     if(m==="Man/Spon"){ if(P.pepMachine==null) P.pepMachine = P.pep||0; P.pep = 0; }
     else if(P.pepMachine!=null){ P.pep = P.pepMachine; P.pepMachine = null; }
     if(m==="PC") P.pinsp = Math.max(Math.max(7, (P.pep||0) + 3), P.pinsp || 15);
+    if(m==="VC-AF") P.synchro = 1;
     if(["PC","VC-AF","VC"].indexOf(m)>=0) P.ti = tiPourIE2();
     ENGINE.couperCycle();
     recalerAlarmes();
