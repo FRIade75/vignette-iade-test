@@ -716,25 +716,26 @@ html{
     <p>Pour notre mémoire EIADE nous cherchons à observer votre prise en charge lors de cette phase.</p>
     <p>Afin de simplifier la prise en main de notre outil nous avons réalisé un tutoriel, cliquez ci-dessous pour le découvrir.</p>
     <button class="btn btn-primaire" onclick="App.ouvrirTutoriel()">Découvrir le tutoriel</button>
-    <div id="bloc-tutoriel-video" class="tut-overlay" role="dialog" aria-modal="true" aria-label="Tutoriel vidéo">
-      <div class="tut-video-wrap" id="tut-video-wrap">
-        <video id="vid-tutoriel" controls preload="metadata" playsinline src="./tutoriel.mp4">
-          Votre navigateur ne supporte pas la lecture vidéo HTML5.
-        </video>
-      </div>
-      <div class="tut-pied">
-        <p id="tutoriel-secours" class="note" style="display:none; margin:0;">
-          La vidéo <code>./tutoriel.mp4</code> est introuvable à côté de la page ou n'a pas pu être chargée.
-        </p>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <button type="button" class="btn-retour" style="flex:0 0 auto; width:auto; margin:0;" onclick="App.fermerTutoriel()">Fermer</button>
-          <button type="button" class="btn btn-primaire" style="flex:1 1 auto; margin:0;" onclick="App.fermerTutoriel(); App.aller('profil');">Passer au profil</button>
-        </div>
-      </div>
-    </div>
     <p>Ceci reste une simulation, certaines actions ne sont pas disponibles.</p>
     <p>Merci d'avance pour votre participation !</p>
   </section>
+
+  <div id="bloc-tutoriel-video" class="tut-overlay" role="dialog" aria-modal="true" aria-label="Tutoriel vidéo">
+    <div class="tut-video-wrap" id="tut-video-wrap">
+      <video id="vid-tutoriel" controls preload="metadata" playsinline src="./tutoriel.mp4">
+        Votre navigateur ne supporte pas la lecture vidéo HTML5.
+      </video>
+    </div>
+    <div class="tut-pied">
+      <p id="tutoriel-secours" class="note" style="display:none; margin:0;">
+        La vidéo <code>./tutoriel.mp4</code> est introuvable à côté de la page ou n'a pas pu être chargée.
+      </p>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button type="button" class="btn-retour" style="flex:0 0 auto; width:auto; margin:0;" onclick="App.fermerTutoriel(true)">Fermer</button>
+        <button type="button" class="btn btn-primaire" style="flex:1 1 auto; margin:0;" onclick="App.fermerTutoriel(false); App.aller('profil');">Passer au profil</button>
+      </div>
+    </div>
+  </div>
 
   <section id="ec-profil" class="ecran">
     <h1>Votre profil</h1>
@@ -934,7 +935,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v297";
+const VERSION = "v298";
 const VERSION_DATE = "2026-12-17";
 
 // ============================================================================
@@ -7767,13 +7768,14 @@ const UI = (function(){
       }
     }catch(e){}
   }
-  function fermerTutoriel(){
+  function fermerTutoriel(retourAccueil){
     quitterPleinEcranNative();
     const box = $("bloc-tutoriel-video");
     const vid = $("vid-tutoriel");
     if(vid){ try{ vid.pause(); }catch(e){} }
     if(box) box.classList.remove("ouvert");
-    majEtatThemeBouton();
+    if(retourAccueil) aller("accueil");
+    else majEtatThemeBouton();
   }
   function ouvrirTutoriel(){
     const pa = participant(), pr = pa.profil || {};
