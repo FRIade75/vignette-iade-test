@@ -932,7 +932,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v299";
+const VERSION = "v301";
 const VERSION_DATE = "2026-12-17";
 
 // ============================================================================
@@ -1215,7 +1215,7 @@ const DATA = (function(){
      pertes insensibles -640 mL (4 mL/kg/h sur 2 h 30), 0,60 MAC à l'ouverture, douleur 0,15, agitationReveil 0,15.
      Sonia présente ses comorbidités ASA III sans HTA (repos 100/58, FC 75, comme Camille) : petite dose d'IEC
      (iec_faible) + cortisol_bas + insuffisance_renale + neuropathie_autonome ;
-     à l'ouverture de la scène, sa noradrénaline (10 µg/mL) est réduite de 155 à 75 mL/h. */
+     à l'ouverture de la scène, sa noradrénaline (10 µg/mL) est réduite de 140 à 70 mL/h. */
   traits:["insuffisance_renale","cortisol_bas","neuropathie_autonome","iec_faible"],
 
   preop:{bloc:{pas:100, pad:58, fc:75}},
@@ -1266,20 +1266,20 @@ const DATA = (function(){
     ["Peropératoire",[
       "2 500 mL de Ringer lactate passés au total",
       "Pas de transfusion (Hb de contrôle à 9,5 g/dL)",
-      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 155 mL/h en peropératoire puis réduite à 75 mL/h juste avant l'ouverture"
+      "Noradrénaline diluée (10 µg/mL) débutée en cours d'intervention, titrée à 140 mL/h en peropératoire puis réduite à 70 mL/h juste avant l'ouverture"
     ]],
     ["Fin d'intervention","Paracétamol 1 g et kétoprofène 100 mg IV administrés 30 min avant la fermeture du sévoflurane"],
     ["Monitorage","ECG, SpO2, PNI automatique toutes les minutes, capnographie, TOF. Pas de pression artérielle invasive"],
     ["Température","36,1 °C"]
   ],
-  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) a été réduite de 155 à 75 mL/h juste avant l'ouverture.",
+  intro:"Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais. La décurarisation est faite. La noradrénaline (10 µg/mL) a été réduite de 140 à 70 mL/h juste avant l'ouverture.",
   etapes:{
     debut:{
       etat:{fc:79, pas:80, pad:56, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:8,
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
-            nadArret:{debit:155, apres:75, minutes:0},
+            nadArret:{debit:140, apres:70, minutes:0},
             remplVol:2500, remplVp:675, remplVi:1518,
             hb:9.5,
             pniS:80, pniD:56},
