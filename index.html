@@ -123,6 +123,29 @@ button{font-family:inherit;}
 }
 .marque-fin{display:block; font-size:.68rem; color:var(--texte-doux); margin-top:3px; font-weight:400;}
 
+.tut-overlay{
+  position:fixed; inset:0; z-index:90;
+  background:#060a10;
+  display:none; flex-direction:column; justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  gap:10px;
+}
+.tut-overlay.ouvert{display:flex;}
+.tut-video-wrap{
+  position:relative; flex:1 1 auto; min-height:0; width:100%;
+  display:flex; align-items:center; justify-content:center;
+  background:#000; border-radius:10px; overflow:hidden;
+}
+.tut-video-wrap video{
+  width:100%; height:100%; max-width:100%; max-height:100%;
+  object-fit:contain; display:block; background:#000;
+}
+.tut-pied{
+  flex:0 0 auto; width:100%;
+  display:flex; flex-direction:column; gap:8px;
+  z-index:2;
+}
+
 /* Dossier patient */
 .dossier{background:var(--surface); border:1px solid var(--bord); border-radius:10px; overflow:hidden; margin:14px 0 18px;}
 .dossier-ligne{display:grid; grid-template-columns:136px 1fr; gap:12px; padding:11px 14px; border-bottom:1px solid var(--bord); font-size:.95rem; line-height:1.45;}
@@ -693,18 +716,21 @@ html{
     <p>Pour notre mémoire EIADE nous cherchons à observer votre prise en charge lors de cette phase.</p>
     <p>Afin de simplifier la prise en main de notre outil nous avons réalisé un tutoriel, cliquez ci-dessous pour le découvrir.</p>
     <button class="btn btn-primaire" onclick="App.ouvrirTutoriel()">Découvrir le tutoriel</button>
-    <div id="bloc-tutoriel-video" class="panneau" style="display:none; margin-top:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <b class="panneau-titre" style="margin:0;">Tutoriel vidéo de prise en main</b>
-        <button type="button" class="btn-retour" style="width:auto; padding:6px 12px; margin:0;" onclick="App.fermerTutoriel()">Fermer</button>
+    <div id="bloc-tutoriel-video" class="tut-overlay" role="dialog" aria-modal="true" aria-label="Tutoriel vidéo">
+      <div class="tut-video-wrap" id="tut-video-wrap">
+        <video id="vid-tutoriel" controls preload="metadata" playsinline src="./tutoriel.mp4">
+          Votre navigateur ne supporte pas la lecture vidéo HTML5.
+        </video>
       </div>
-      <video id="vid-tutoriel" controls preload="metadata" playsinline style="width:100%; max-height:420px; border-radius:8px; background:#060a10; display:block;" src="./tutoriel.mp4">
-        Votre navigateur ne supporte pas la lecture vidéo HTML5.
-      </video>
-      <p id="tutoriel-secours" class="note" style="display:none; margin-top:8px;">
-        La vidéo <code>./tutoriel.mp4</code> est introuvable à côté de la page ou n'a pas pu être chargée. Vérifiez que le fichier <code>tutoriel.mp4</code> est bien présent dans le même dossier sur GitHub Pages (ou renseignez le chemin de la vidéo).
-      </p>
-      <button type="button" class="btn btn-primaire" style="margin-top:10px;" onclick="App.fermerTutoriel(); App.aller('profil');">Passer au profil</button>
+      <div class="tut-pied">
+        <p id="tutoriel-secours" class="note" style="display:none; margin:0;">
+          La vidéo <code>./tutoriel.mp4</code> est introuvable à côté de la page ou n'a pas pu être chargée.
+        </p>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button type="button" class="btn-retour" style="flex:0 0 auto; width:auto; margin:0;" onclick="App.fermerTutoriel()">Fermer</button>
+          <button type="button" class="btn btn-primaire" style="flex:1 1 auto; margin:0;" onclick="App.fermerTutoriel(); App.aller('profil');">Passer au profil</button>
+        </div>
+      </div>
     </div>
     <p>Ceci reste une simulation, certaines actions ne sont pas disponibles.</p>
     <p>Merci d'avance pour votre participation !</p>
@@ -908,7 +934,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v296";
+const VERSION = "v297";
 const VERSION_DATE = "2026-12-17";
 
 // ============================================================================
@@ -7731,11 +7757,23 @@ const UI = (function(){
     return {nom:d.nom, reponse:rep || "Non renseigné"};
   }
 
+  function quitterPleinEcranNative(){
+    try{
+      if(document.fullscreenElement && document.exitFullscreen){
+        const p = document.exitFullscreen();
+        if(p && p.catch) p.catch(()=>{});
+      } else if(document.webkitFullscreenElement && document.webkitExitFullscreen){
+        document.webkitExitFullscreen();
+      }
+    }catch(e){}
+  }
   function fermerTutoriel(){
+    quitterPleinEcranNative();
     const box = $("bloc-tutoriel-video");
     const vid = $("vid-tutoriel");
     if(vid){ try{ vid.pause(); }catch(e){} }
-    if(box) box.style.display = "none";
+    if(box) box.classList.remove("ouvert");
+    majEtatThemeBouton();
   }
   function ouvrirTutoriel(){
     const pa = participant(), pr = pa.profil || {};
@@ -7747,12 +7785,16 @@ const UI = (function(){
     const vid = $("vid-tutoriel");
     const sec = $("tutoriel-secours");
     if(!box || !vid){ aller("profil"); return; }
-    const estOuvert = box.style.display !== "none";
-    if(estOuvert){ fermerTutoriel(); return; }
-    box.style.display = "block";
+    document.querySelectorAll(".ecran").forEach(e=>e.classList.remove("actif"));
+    box.classList.add("ouvert");
+    majEtatThemeBouton("tutoriel");
     if(sec) sec.style.display = "none";
     vid.onerror = function(){ if(sec) sec.style.display = "block"; };
-    try{ vid.load(); const prm = vid.play(); if(prm && prm.catch) prm.catch(()=>{}); }catch(e){}
+    try{
+      vid.load();
+      const prm = vid.play();
+      if(prm && prm.catch) prm.catch(()=>{});
+    }catch(e){}
   }
   function commencer(){
     const pa = participant(), pr = pa.profil || {};
