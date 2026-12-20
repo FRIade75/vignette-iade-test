@@ -824,7 +824,7 @@ html{
           <span class="seuil-boite">
             <input id="q-seuil-var-pct" type="number" inputmode="numeric" min="0" max="100" step="1"><u>± %</u></span></span>
       </div>
-      <label>À quels seuils <b>renoncez-vous à extuber</b> ?</label>
+      <label>À quels seuils <b>considérez-vous ce patient instable hémodynamiquement</b> ?</label>
       <div class="seuil-paire">
         <span class="seuil-champ"><label for="q-seuil-pam-bas">PAM minimale</label>
           <span class="seuil-boite">
@@ -924,7 +924,7 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v308";
+const VERSION = "v312";
 const VERSION_DATE = "2026-12-20";
 
 // ============================================================================
@@ -936,79 +936,73 @@ const DATA = (function(){
 {
   id:"V0", code:"0", prenom:"Test", role:"prise en main", analysee:false, ref:"bloc",
 
-  titre:"Test — 80 ans, fin d'hépatectomie",
+  titre:"Test — 76 ans, fin d'hépatectomie",
   sousTitre:"Patient test · prise en main de l'outil · non analysée",
 
   salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:true,
-  traits:["age_avance","ieC_ara2","hta"],
+  traits:["age_avance","ieC_ara2","hta","coronarien"],
 
-  preop:{bloc:{pas:162, pad:72, fc:74}},
+  preop:{bloc:{pas:162, pad:80, fc:74}},
 
-  repos:{fc:74, pas:162, pad:72},
-  douleur:0.50, agitationReveil:0.25,
-  siteDouleur:{geste:"vers son flanc droit", zone:"du site opératoire"},
-  volemie:-750,
+  repos:{fc:74, pas:162, pad:80},
+  douleur:0.75, agitationReveil:0.30,
+  siteDouleur:{geste:"vers son hypochondre droit", zone:"de la cicatrice sous-costale"},
+  volemie:-250,
   peroperatoire:[
-
     {produit:"Sufentanil", parKg:0.2,  plafond:15, tAvant:240},
     {produit:"Kétamine",   parKg:0.15, plafond:15, tAvant:240},
-
     {simple:"Paracétamol 1 g", tAvant:40},
-    {nom:"Infiltration des orifices de trocart", effet:{analgesie:0.30}, tAvant:15, delai:0, duree:null}
+    {produit:"Propofol",   dose:30,    tAvant:1.5}
   ],
   dossier:[
-    ["Patient","Homme, 80 ans, 72 kg, 172 cm"],
+    ["Patient","Homme, 76 ans, 74 kg, 173 cm"],
     ["ASA","III"],
-    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 162/72 mmHg (PAM 102), FC 74/min</span>"],
+    ["Constantes d'entrée au bloc","<span class=\"dos-const\">PA 162/80 mmHg (PAM 107), FC 74/min</span>"],
     ["Antécédents",[
-      "Hypertension artérielle",
+      "Hypertension artérielle ancienne",
+      "Cardiopathie ischémique stentée il y a 4 ans, stable asymptomatique",
       "Diabète de type 2",
       "Insuffisance rénale chronique modérée",
-      "Ancien fumeur",
       "Métastase hépatique unique d'un cancer colique opéré il y a deux ans"
     ]],
     ["Traitements",[
       "Périndopril 5 mg/j — pris le matin de l'intervention",
-      "Metformine 850 mg matin et soir — non prise le matin, suspendue la veille",
+      "Acide acétylsalicylique 75 mg/j — pris le matin de l'intervention",
+      "Metformine 850 mg matin et soir — suspendue la veille",
       "Atorvastatine 20 mg/j — prise la veille au soir",
-      "Pas d'autre traitement au long cours"
+      "Pas de bêtabloquant"
     ]],
     ["Chirurgie",[
-      "Résection du lobe hépatique droit sous cœlioscopie, 4 h (clampage pédiculaire intermittent)",
-      "Pertes évaluées à 500 mL"
+      "Hépatectomie droite (4 h, clampage pédiculaire intermittent)",
+      "Pertes sanguines évaluées à 600 mL"
     ]],
     ["Anesthésie",[
-      "Induction : propofol 100 mg, sufentanil 14 µg, kétamine 10 mg, rocuronium 40 mg",
-      "Entretien au sévoflurane (aucune réinjection de morphinique ni de kétamine pendant le clampage)",
+      "Induction : propofol 100 mg, sufentanil 15 µg, kétamine 10 mg, rocuronium 40 mg",
+      "Entretien : sévoflurane (pas de réinjection de morphinique pendant le clampage)",
+      "Un bolus de propofol 30 mg a été fait il y a 1 min 30 pour une toux à la fermeture cutanée",
       "Décurarisation faite"
     ]],
     ["Peropératoire",[
-      "Hypovolémie permissive pendant la résection (abaissement de la PVC pour limiter le saignement de tranche)",
-      "Noradrénaline diluée (10 µg/mL, 60 mL/h) débutée à la 20e minute, toujours en cours",
-      "Volémie non restaurée après la transsection"
+      "Hypovolémie permissive pendant la transsection, partiellement compensée en fin d'intervention (déficit résiduel modéré)",
+      "Noradrénaline diluée (10 µg/mL) utilisée pendant le clampage, sevrée avant la fermeture"
     ]],
     ["Fin d'intervention",[
-      "Paracétamol 1 g donné 30 min avant la fin (pas d'AINS : résection hépatique et insuffisance rénale ; pas de morphine, par crainte d'un réveil retardé)",
-      "Infiltration des orifices de trocart à la ropivacaïne (pas de péridurale)"
+      "Paracétamol 1 g donné 40 min avant la fin (pas d'AINS : résection hépatique et insuffisance rénale ; pas de morphine ni de péridurale)"
     ]],
-    ["Monitorage","ECG, SpO2, capnographie, TOF, PNI, et cathéter artériel radial posé en début d'intervention"],
+    ["Monitorage","ECG, SpO2, capnographie, TOF, PNI et cathéter artériel radial (KTA) posé en début d'intervention"],
     ["Température","36,2 °C"]
   ],
-  intro:"Première situation : elle sert à prendre l'outil en main. Tout est utilisable — les produits du plateau et de l'armoire, la seringue de noradrénaline, la PNI, le TOF, les examens, les réglages du respirateur, l'extubation. Vous venez de fermer le vaporisateur, d'ouvrir le débit de gaz frais et de couper à l'instant la noradrénaline (elle tournait à 60 mL/h).",
+  intro:"Première situation : elle sert à prendre l'outil en main. Tout est utilisable — les produits du plateau et de l'armoire, la seringue de noradrénaline, la PNI, le TOF, les examens, les réglages du respirateur, l'extubation. Vous venez de fermer le vaporisateur et d'ouvrir le débit de gaz frais ; la noradrénaline a été sevrée en fin de fermeture et un bolus de 30 mg de propofol vient d'être fait il y a 1 min 30 sur une toux à la peau.",
   etapes:{
     debut:{
-
-      etat:{fc:90, pas:163, pad:88, spo2:99, fr:12, st:0, agitation:1, tofCompte:4, tofRatio:0.95,
+      etat:{fc:80, pas:88, pad:38, spo2:99, fr:12, st:0, agitation:0, tofCompte:4, tofRatio:0.95,
             etco2:36, paco2:39, compliance:54, resistance:9,
-            mode:"VC-AF", vt:440, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
-            sevoIn:0, sevoEt:0.84, sevoTissu:1.15, sevoCe:0.84, sevoFi:0.84, dgf:10.0, temperature:36.2, shunt:0.08,
-            hb:11.0,
-
-            nadArret:{debit:60, apres:0, minutes:0},
-            pniS:163, pniD:88},
-
-      vitesse:{fc:0.4, pas:0.17, pad:0.11, spo2:0.1, fr:0.3},
-      texte:"Le patient est immobile, ventilé en volume contrôlé. La seringue de noradrénaline vient d'être coupée.",
+            mode:"VC-AF", vt:460, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
+            sevoIn:0, sevoEt:0.84, sevoTissu:1.10, sevoCe:0.84, sevoFi:0.84, dgf:10.0, temperature:36.2, shunt:0.08,
+            hb:11.2,
+            pniS:88, pniD:38},
+      vitesse:{fc:0.4, pas:0.25, pad:0.15, spo2:0.1, fr:0.3},
+      texte:"Le patient est immobile, ventilé en volume contrôlé, sous cathéter artériel radial.",
       examens:{
         "État de conscience":["",false],
         "Déglutition et réflexes de protection":["",false],
@@ -4007,13 +4001,14 @@ const ENGINE = (function(){
       S.mapSet = null; S.tonus = null; S.sympathique = 0; S.tExtub = null;
       S.fatigueToux = 0; S.touxFin = null;
       S.veCentrale = null; S.eveilCortical = null; S.recrutementResp = 0.10;
-      S.dureeHorsAbs = 0; S.dureeHorsRel = 0;
+      S.dureeHorsAbs = 0;
       S.nActions = 0; S.actionsAuDebut = 0; S.sensInstab = null;
       S.dHypotension = 0; S.dHypoxie = 0; S.dDemande = 0; S.analgRef = null;
       S.dernierVaso = null; S.canuleRejetee = null;
       S.hemo = null; S.precharge = null; S.douleurDyn = null; S.agitationDyn = null;
       S.remplSceneVol = 0; S.remplSceneBolus = 0;
-      S.cumulPamBas = 0; S.nadSceneUg = 0; S.nadDebitOuverture = 0;
+      S.cumulPamBas = 0; S.cumulPasHaut = 0; S.cumulFcHaut = 0;
+      S.nadSceneUg = 0; S.nadDebitOuverture = 0;
       S.agitationAffichee = null;
 
       HIST.length = 0;
@@ -4837,8 +4832,8 @@ const ENGINE = (function(){
       tenirSevo(90, 1.0);
       return {pas:P.pas, pad:P.pad, pam:(P.pas+2*P.pad)/3, fc:P.fc, ic:indexCardiaque()};
     });
-    pose("Raymond (-750 mL, IEC, sans NAD) à 1 MAC : PAD >= 25 mmHg", ray.pad >= 25, Math.round(ray.pad) + " mmHg");
-    pose("Raymond (-750 mL, IEC, sans NAD) à 1 MAC : IC >= 1,8 L/min/m2", ray.ic >= 1.8, Math.round(ray.ic*100)/100 + " L/min/m2");
+    pose("Test (-250 mL, IEC, sans NAD) à 1 MAC : PAD >= 25 mmHg", ray.pad >= 25, Math.round(ray.pad) + " mmHg");
+    pose("Test (-250 mL, IEC, sans NAD) à 1 MAC : IC >= 1,8 L/min/m2", ray.ic >= 1.8, Math.round(ray.ic*100)/100 + " L/min/m2");
     return {version:VERSION, ok:l.every(x => x.ok), lignes:l, sain:sain, raymond:ray};
   }
 
@@ -5395,18 +5390,11 @@ const TELEMETRY = (function(){
       S.jalons.seuilFc100 = t; noter("JALON", "t_seuil_fc_100 — FC dépasse 100/min");
     }
 
-    S.dureeHorsRel = nm.relOpOk ? 0 : ((S.dureeHorsRel||0) + pas);
-    if(!S.jalons.instabRel1min && S.dureeHorsRel >= 60){
-      S.jalons.instabRel1min = t;
-      const hors = [];
-      if(!nm.pasOk) hors.push("PAS");
-      if(!nm.fcOk)  hors.push("FC");
-      noter("JALON", "t_instab_rel_1min — Variation > 20 % ("+hors.join(", ")+") persistante > 1 min");
-    }
-
     S.dureeHorsAbs = nm.absOk ? 0 : ((S.dureeHorsAbs||0) + pas);
-    if(nm.pamBasAbs) S.cumulPamBas = (S.cumulPamBas||0) + pas;
-    const instableMaintenant = (S.dureeHorsAbs >= NORMES.dureeSeuilAbs) || (S.dureeHorsRel >= 60);
+    if(nm.pamBasAbs)  S.cumulPamBas  = (S.cumulPamBas||0)  + pas;
+    if(nm.pasHautAbs) S.cumulPasHaut = (S.cumulPasHaut||0) + pas;
+    if(nm.fcHautAbs)  S.cumulFcHaut  = (S.cumulFcHaut||0)  + pas;
+    const instableMaintenant = (S.dureeHorsAbs >= NORMES.dureeSeuilAbs);
     const sens = nm.pasHautAbs ? "haut" : (nm.pamBasAbs ? "bas" : null);
     if(!S.jalons.instabiliteOp && instableMaintenant){
       S.jalons.instabiliteOp = t;
@@ -5417,7 +5405,6 @@ const TELEMETRY = (function(){
       if(nm.pasHautAbs) motifs.push("PAS > 160");
       if(nm.fcBasAbs)   motifs.push("FC < 45");
       if(nm.fcHautAbs)  motifs.push("FC > 100");
-      if(S.dureeHorsRel >= 60) motifs.push("±20 % > 1 min");
       noter("JALON", "t_instabilite_op — Instabilité hémodynamique ("+motifs.join(", ")+")");
     }
     if(S.jalons.instabiliteOp != null && sens && S.sensInstab && sens !== S.sensInstab
@@ -5433,7 +5420,7 @@ const TELEMETRY = (function(){
       S.jalons.instabiliteSpontanee = S.jalons.instabiliteOp;
       S.jalons.instabiliteOp = null;
       S.sensInstab = null;
-      S.dureeHorsAbs = 0; S.dureeHorsRel = 0;
+      S.dureeHorsAbs = 0;
       noter("JALON", "t_instabilite_retiree — retour spontane dans les normes sans aucune action : l'episode n'est pas une instabilite");
     }
 
@@ -5503,6 +5490,8 @@ const TELEMETRY = (function(){
       +" | fin_dans_20="+(nmFin.relOpOk?"oui":"non")
       +" | rempl_scene_ml="+Math.round(S.remplSceneVol||0)
       +" | duree_pam_sous_65_s="+Math.round(S.cumulPamBas||0)
+      +" | duree_pas_sup_160_s="+Math.round(S.cumulPasHaut||0)
+      +" | duree_fc_sup_100_s="+Math.round(S.cumulFcHaut||0)
       +" | nad_debit_ouverture_ml_h="+Math.round(S.nadDebitOuverture||0)
       +" | nad_debit_fin_ml_h="+Math.round(P.nadDebit||0)
       +" | nad_scene_perf_ug="+Math.round(S.nadSceneUg||0)
@@ -8113,7 +8102,7 @@ const UI = (function(){
     const rb=$("btn-retour-etape"); if(rb) rb.hidden=true;
     S.etape="debut"; S.historique=[]; S.finDemandee = false;
     S.debutISO = new Date().toISOString(); S.fuseauMin = -new Date().getTimezoneOffset();
-    S.mainCycle = null; S.dernierRegard = null; S.debutRegard = null; S.toucheEnCours = null; S.phaseForce = null; S.derniereObservation = null; S.jalons = {}; S.dureeHorsRel = 0;
+    S.mainCycle = null; S.dernierRegard = null; S.debutRegard = null; S.toucheEnCours = null; S.phaseForce = null; S.derniereObservation = null; S.jalons = {};
     S.marAppele = false; S.premiereAction = false; S.premiereActionPression = false; S.premiereActionHemo = false; S.premierDiagnostic = false;
     S.bolusNadVu = null;
     chargerEtape(); aller("scene");
