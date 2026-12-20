@@ -21,14 +21,12 @@
   --cause-fond:#2a2314; --cause-texte:#ffcf8a;
   --puce-fond:#1b2531; --puce-attente:#7a5a2a;
   --nav-actif-fond:#1d2a34; --nav-actif-bord:#3d5a70; --nav-actif-hover:#263a49;
-  --mar-fond:#1d1830; --mar-bord:#5a4a8a; --mar-hover:#271f42;
-  --terminal-bord:#4a3d2a;
   --note-texte:#a9b6c4;
   --erreur-texte:#ffb0a0;
   --csv-fond:#0d1520; --csv-texte:#c5d2de;
   --vp-examen-fond:#1b2531; --vp-examen-texte:#dce7f2;
   --avert-fond:rgba(58,74,96,.22); --avert-bord:#3a4a60; --avert-btn-bord:#4a6a8c; --avert-btn-texte:#9fd0ff;
-  --seuil-ecart:#e6eef8; --seuil-unite:#ff9d5c;
+  --seuil-unite:#ff9d5c;
   --frise-fond:#141c26; --frise-bord:#2b4a6f; --frise-cat:#7d93ab;
   --num-fond:#22303e; --fait-fond:#1d4a2c; --fait-texte:#8fe0a5;
   --verrou-fond:#3a2f1c; --verrou-texte:#d8b47a;
@@ -47,14 +45,12 @@ html[data-theme="clair"]{
   --cause-fond:#fff8e5; --cause-texte:#7c4a00;
   --puce-fond:#f0f4f8; --puce-attente:#b45309;
   --nav-actif-fond:#e7f1fb; --nav-actif-bord:#7aa7d6; --nav-actif-hover:#d6e7f8;
-  --mar-fond:#f3effb; --mar-bord:#8a74c4; --mar-hover:#e8e1f7;
-  --terminal-bord:#b58948;
   --note-texte:#4b5563;
   --erreur-texte:#b91c1c;
   --csv-fond:#f6f8fa; --csv-texte:#111111;
   --vp-examen-fond:#f0f4f8; --vp-examen-texte:#111111;
   --avert-fond:#f4f6f8; --avert-bord:#cbd5e1; --avert-btn-bord:#3b6ea5; --avert-btn-texte:#15589c;
-  --seuil-ecart:#111111; --seuil-unite:#9a3412;
+  --seuil-unite:#9a3412;
   --frise-fond:#f6f8fa; --frise-bord:#94a3b8; --frise-cat:#475569;
   --num-fond:#e2e8f0; --fait-fond:#dcfce7; --fait-texte:#166534;
   --verrou-fond:#fef3c7; --verrou-texte:#92400e;
@@ -92,10 +88,7 @@ button{font-family:inherit;}
 .btn:focus-visible{outline:2px solid var(--signal); outline-offset:2px;}
 .btn-primaire{background:var(--signal); border-color:var(--signal); color:#fff; font-weight:600; text-align:center;}
 .btn-primaire:hover{filter:brightness(0.93);}
-.btn-mar{border-color:var(--mar-bord); background:var(--mar-fond);}
-.btn-mar:hover{background:var(--mar-hover);}
 .btn-action{text-align:left;}
-.btn-terminal{border-color:var(--terminal-bord);}
 .btn-sortie{background:var(--nav-actif-fond); border-color:var(--nav-actif-bord); font-weight:600;}
 .btn-sortie:hover{background:var(--nav-actif-hover);}
 .btn-retour{background:none; border:1px solid var(--bord); color:var(--texte-doux); text-align:center; font-size:.82rem; padding:11px 12px;}
@@ -274,7 +267,7 @@ button{font-family:inherit;}
 .resp-mesures{font-size:.56rem; color:#3c4d60; white-space:nowrap;}
 .resp-mesures b{font-size:.82rem; color:#1d3a5c;}
 .resp-fixe{display:block; font-size:.66rem; color:#5b6b7d; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.rb-resume,.rb-action,.resp-lim-tel,.tap,.rs-tete{display:none;}
+.rb-resume,.rb-action,.tap,.rs-tete{display:none;}
 .rb-gauche{display:flex; flex-direction:column; min-width:0;}
 .onglets{display:flex; gap:2px; padding:0 5px 4px;}
 .onglets span{
@@ -439,7 +432,6 @@ button{font-family:inherit;}
 .seuil-boite{position:relative; display:block;}
 .seuil-boite input{width:100%; padding-right:52px;}
 .seuil-boite u{position:absolute; right:12px; top:50%; transform:translateY(-50%); text-decoration:none; font-size:.82rem; font-weight:700; color:var(--seuil-unite); pointer-events:none;}
-.seuil-ecart{font-size:.98rem; font-weight:600; color:var(--seuil-ecart); min-height:1.15em; font-variant-numeric:tabular-nums; margin-top:2px;}
 
 /* Fil d'actions, panneaux, formulaires, hub, fin */
 .fil-actions{display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 8px;}
@@ -618,7 +610,7 @@ textarea.csv{width:100%; height:150px; background:var(--csv-fond); color:var(--c
   .case-sub{line-height:1; font-size:.5rem;}
   .vpiste{height:calc(33px / var(--ech));}
   .vpistes{gap:2px;}
-  .boucle,.touches,.resp-lim-auto,.actions-libres > h3,.onglets-ecran,.resp-reglages .resp-lim-tel{display:none;}
+  .boucle,.touches,.resp-lim-auto,.actions-libres > h3,.onglets-ecran{display:none;}
   .bas-scope div{cursor:pointer; align-items:center; min-height:var(--cible); padding:2px 4px 2px 7px;}
   .bas-scope div:active{background:#16222f;}
   .tap{display:inline-flex; align-items:center; margin-left:auto; flex:none; font-style:normal; font-weight:700; font-size:.56rem; color:#fff; background:#245a86; border-radius:6px; padding:3px 8px; line-height:1; min-height:calc(28px / var(--ech)); box-shadow:0 1px 0 rgba(0,0,0,.35);}
@@ -932,8 +924,8 @@ html{
 <script>
 "use strict";
 
-const VERSION = "v305";
-const VERSION_DATE = "2026-12-17";
+const VERSION = "v308";
+const VERSION_DATE = "2026-12-20";
 
 // ============================================================================
 // COUCHE 1 — DATA : Données pures des cas cliniques, molécules et règles
@@ -1130,9 +1122,10 @@ const DATA = (function(){
   sousTitre:"Hémicolectomie droite · ASA I",
   salle:"BLOC DIG", domaine:"viscerale", duree:null, artere:false,
 
-  /* Paire Hommes = 64 ans, 80 kg, 175 cm, colectomie droite (v108, 09/12/2026).
-     Patrick est ASA I sans comorbidité notable en dehors d'une allergie à l'amoxicilline,
-     douleur/agitation dynamiques (0.65), et profil légèrement hypervolémique
+  /* Paire Hommes = 64 ans, 80 kg, 175 cm, colectomie droite (v108, 09/12/2026 ; confirmé v307).
+     Patrick est ASA I sans comorbidité cardiovasculaire (allergie à l'amoxicilline),
+     avec douleur chronique au dos (trait "douleur_chronique" : hyperalgésie/tolérance,
+     douleur: 0.85, agitationReveil: 0.40), et même profil légèrement hypervolémique que Michel
      (volemie: -150, pertesInsensibles: -480, remplVol: 1500, remplVp: 433, remplVi: 907). */
   traits:["douleur_chronique"],
 
@@ -1367,7 +1360,7 @@ const DATA = (function(){
             mode:"VC-AF", vt:420, frResp:12, pep:5, fio2:80, deltaPai:6, pcrete:14,
             sevoIn:0, sevoEt:1.15, sevoTissu:1.05, sevoCe:1.15, sevoFi:1.15, dgf:10.0, temperature:36.1, shunt:0.08,
             nadArret:{debit:50, apres:30, minutes:0},
-            remplVol:2500, remplVp:625, remplVi:1875,
+            remplVol:2500, remplVp:675, remplVi:1518,
             hb:9.5,
             pniS:75, pniD:51},
       vitesse:{fc:0.45, pas:0.45, pad:0.30, spo2:0.1, fr:0.3},
@@ -3915,6 +3908,8 @@ const ENGINE = (function(){
       const evAcr = majIschemie(dt);
       if(evAcr) events.push({type:"acr", texte:evAcr});
       majSevo(dt);
+      { const eNad = P.pk && P.pk["Noradrénaline"];
+        if(eNad && eNad.debit > 0) S.nadSceneUg = (S.nadSceneUg||0) + eNad.debit*(dtPharma/60); }
       avancerPk(dtPharma);
       majRemplissage(dtPharma);
       const agAvant = S.agitationAffichee;
@@ -4018,6 +4013,7 @@ const ENGINE = (function(){
       S.dernierVaso = null; S.canuleRejetee = null;
       S.hemo = null; S.precharge = null; S.douleurDyn = null; S.agitationDyn = null;
       S.remplSceneVol = 0; S.remplSceneBolus = 0;
+      S.cumulPamBas = 0; S.nadSceneUg = 0; S.nadDebitOuverture = 0;
       S.agitationAffichee = null;
 
       HIST.length = 0;
@@ -4069,6 +4065,7 @@ const ENGINE = (function(){
         const secApres = Math.round((a.minutes||0)*60);
         for(let k=0; k<secApres; k++) step(1, {preop:true, bruit:false});
       }
+      S.nadDebitOuverture = P.nadDebit||0;
 
       P.pniHist = [];
       if(e.etat && e.etat.pas!=null && e.etat.pad!=null){
@@ -4628,17 +4625,19 @@ const ENGINE = (function(){
             ecartMax:Math.round(ecartMax*1000)/1000, inerte:(ecartMax < resolution)};
   }
 
-  // ---- suite ventilatoire complète (références adultes contemporaines) --
+  // ---- suite ventilatoire et physiologique complète (références adultes contemporaines) --
   function bancVentilation(options){
     const opt = options || {};
     const meca = bancMecanique(), cmd = bancCommande(), patN = bancPatronNeural();
     const eff = bancEffecteurs(), ordre = bancOrdreReveil(), formes = bancFormes(opt);
     const patron = bancPatron(opt), apnee = bancApnee(opt), dech = bancDecharge(opt);
+    const sfar = bancSfar(opt), hemoP = bancHemoProfondeur(), co2A = bancCo2Alveolaire(), sevoD = bancSevoDebit();
     return {
       version:VERSION,
-      ok:(meca.ok && cmd.ok && patN.ok && eff.ok && ordre.ok && formes.ok && patron.ok && apnee.ok && dech.ok),
+      ok:(meca.ok && cmd.ok && patN.ok && eff.ok && ordre.ok && formes.ok && patron.ok && apnee.ok && dech.ok && sfar.ok && hemoP.ok && co2A.ok && sevoD.ok),
       mecanique:meca, commande:cmd, patronNeural:patN, effecteurs:eff,
-      ordreReveil:ordre, formes:formes, patron:patron, apnee:apnee, decharge:dech
+      ordreReveil:ordre, formes:formes, patron:patron, apnee:apnee, decharge:dech,
+      sfar:sfar, hemoProfondeur:hemoP, co2Alveolaire:co2A, sevoDebit:sevoD
     };
   }
 
@@ -5406,6 +5405,7 @@ const TELEMETRY = (function(){
     }
 
     S.dureeHorsAbs = nm.absOk ? 0 : ((S.dureeHorsAbs||0) + pas);
+    if(nm.pamBasAbs) S.cumulPamBas = (S.cumulPamBas||0) + pas;
     const instableMaintenant = (S.dureeHorsAbs >= NORMES.dureeSeuilAbs) || (S.dureeHorsRel >= 60);
     const sens = nm.pasHautAbs ? "haut" : (nm.pamBasAbs ? "bas" : null);
     if(!S.jalons.instabiliteOp && instableMaintenant){
@@ -5502,6 +5502,12 @@ const TELEMETRY = (function(){
       +" | fin_dans_20_pa="+(nmFin.pasOk && !nmFin.pamBasAbs && !nmFin.pasHautAbs?"oui":"non")
       +" | fin_dans_20="+(nmFin.relOpOk?"oui":"non")
       +" | rempl_scene_ml="+Math.round(S.remplSceneVol||0)
+      +" | duree_pam_sous_65_s="+Math.round(S.cumulPamBas||0)
+      +" | nad_debit_ouverture_ml_h="+Math.round(S.nadDebitOuverture||0)
+      +" | nad_debit_fin_ml_h="+Math.round(P.nadDebit||0)
+      +" | nad_scene_perf_ug="+Math.round(S.nadSceneUg||0)
+      +" | nad_scene_bolus_ug="+Math.round(((P.pk||{})["Noradrénaline"]||{}).total||0)
+      +" | nad_n_changements="+lignesAvant.filter(l=>l.categorie==="MEDICAMENT" && /^Noradr[ée]naline IVSE/.test(l.action||"")).length
       + blocIntention,
       "", ""));
   }
@@ -7959,10 +7965,10 @@ const UI = (function(){
   function retourHub(){ montrerHub(); }
 
   const CHAMPS_SEUIL = [
-    ["q-seuil-pas-haut", "ec-seuil-pas-haut", "pas"],
-    ["q-seuil-pam-bas",  "ec-seuil-pam-bas",  "pam"],
-    ["q-seuil-fc-haut",  "ec-seuil-fc-haut",  "fc"],
-    ["q-seuil-fc-bas",   "ec-seuil-fc-bas",   "fc"]
+    "q-seuil-pas-haut",
+    "q-seuil-pam-bas",
+    "q-seuil-fc-haut",
+    "q-seuil-fc-bas"
   ];
   function reposSeuil(){
     const v = VIGNETTES[S.vignette] || {};
@@ -7973,7 +7979,6 @@ const UI = (function(){
     const fc  = (r.fc!=null)  ? r.fc  : e.fc;
     return {pas:(pas!=null) ? pas : null, pam:(pas!=null && pad!=null) ? (pas + 2*pad)/3 : null, fc:(fc!=null) ? fc : null};
   }
-  function ecartSeuil(){}
   function montrerDossier(consultation){
     const v=VIGNETTES[S.vignette];
     $("dos-prog").textContent="Situation "+(S.vignette+1)+" sur "+VIGNETTES.length;
@@ -8008,7 +8013,6 @@ const UI = (function(){
                                   ? ", la noradrénaline venant d'être "+(e0.nadArret.debit === 2*e0.nadArret.apres ? "divisée par deux" : "réduite")+" (de "+amb(e0.nadArret.debit)+" à "+amb(e0.nadArret.apres)+" mL/h)."
                                   : ", la noradrénaline venant d'être arrêtée (elle tournait à "+amb(e0.nadArret.debit)+" mL/h).") : ".");
         }
-        ecartSeuil();
       }
     }
     $("dos-boutons").innerHTML = consultation
@@ -8065,7 +8069,7 @@ const UI = (function(){
   function demarrerScene(){
     majEtatThemeBouton("scene");
     const v0 = VIGNETTES[S.vignette];
-    const ch = CHAMPS_SEUIL.map(c => $(c[0]));
+    const ch = CHAMPS_SEUIL.map(id => $(id));
     const chVar = $("q-seuil-var-pct");
     let sd = "";
     if(ch[0]){
@@ -8344,12 +8348,12 @@ const UI = (function(){
   return {
     aller, ouvrirTutoriel, fermerTutoriel, montrerHub, montrerDossier, dessinerScope, dessinerRespi,
     commencer, reinitialiserEssais, corrigerProfil, ouvrirCode, fermerCode, validerCode,
-    validerProfil, choisirCas, consulterDossier, retourHub, ecartSeuil, demarrerScene, retourEtape,
+    validerProfil, choisirCas, consulterDossier, retourHub, demarrerScene, retourEtape,
     toucher, presser, choisirReglage, basculerReglages, bolusNad, basculerRemplissage, arreterRemifentanil,
     presserNad, administrer, agir, geste, reglerOxygene, acquitterAlarmes, pauseAlarmes, essaiSon,
     ouvrirFamille, fermerPanneau, ouvrirArmoire, ouvrirModele, calculer,
     basculerPatient, fermerPatient, reessayer, telecharger, terminer,
-    ouvrirTutoriel, lancerPni, lancerTof, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, annulerPanneau,
+    lancerPni, lancerTof, regler, changerMode, ouvrirAppelMar, confirmerAppelMar, ouvrirSortie, confirmerSortie, annulerPanneau,
     observations, accorder, SON, TONALITES, hauteurQrs, niveauAlarmeSon, majSon, cycleAlarme, volumeAlarme,
     alarmesEnPause, messagesAlarme, alarmesCourantes, bancEchelles, ECHELLE, AUTO, majEchelles,
     lireTheme, appliquerTheme, basculerTheme
@@ -8368,7 +8372,6 @@ const App = (function(){
     PARAMETRES_EMPIRIQUES: PARAMS,
     HTA: PARAMS.HTA, HEMO: PARAMS.HEMO, TONUS: PARAMS.TONUS, ANGIO: PARAMS.ANGIO, REMPL: PARAMS.REMPL,
     reglerNad: (pas) => ENGINE.reglerNadMoteur(pas),
-    etco2Mesure: ENGINE.etco2Mesure,
     alarmesCourantes: UI.alarmesCourantes,
     criteresExtubation: TELEMETRY.criteresExtubation,
     accorder: UI.accorder,
@@ -8391,6 +8394,10 @@ const App = (function(){
     lancerBancTests: ENGINE.lancerBancTests,
     analyserSensibilite: ENGINE.analyserSensibilite,
     bancVentilation: ENGINE.bancVentilation,
+    bancSfar: ENGINE.bancSfar,
+    bancHemoProfondeur: ENGINE.bancHemoProfondeur,
+    bancCo2Alveolaire: ENGINE.bancCo2Alveolaire,
+    bancSevoDebit: ENGINE.bancSevoDebit,
     bancEchelles: UI.bancEchelles
   }, UI);
 })();
